@@ -7,7 +7,7 @@ import type { useAccount } from './account'
 
 type Acc = ReturnType<typeof useAccount>
 const msg = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again.')
-const needsReauth = (e: unknown) => /requires-recent-login/i.test(String((e as { code?: string })?.code ?? '') + msg(e))
+const needsReauth = (e: unknown) => /requires-recent-login|needs-password/i.test(String((e as { code?: string })?.code ?? '') + msg(e))
 
 function wipeLocalAndReload() {
   sonaqKeys().forEach((k) => localStorage.removeItem(k))
@@ -41,8 +41,7 @@ export function AccountSection({ acc }: { acc: Acc }) {
     if (!cloud.deleteAccount) return
     setBusy(true); setErr('')
     try {
-      if (reauth && pw && cloud.reauthWithPassword) await cloud.reauthWithPassword(pw)
-      await cloud.deleteAccount({ clearLocal: eraseLocal })
+      await cloud.deleteAccount({ clearLocal: eraseLocal, password: reauth && pw ? pw : undefined })
       toast('Account deleted', 'ok')
       close()
     } catch (e) {
@@ -99,7 +98,7 @@ export function AccountSection({ acc }: { acc: Acc }) {
           <TextField label="New password (8+ characters)" type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
         </div>
         {err && <p role="alert" className="mt-3 text-meta text-off">{err}</p>}
-        <Button className="mt-5" full loading={busy} disabled={!cur || next.length < 8} onClick={() => guard(async () => { await cloud.reauthWithPassword?.(cur); await cloud.changePassword!(next) }, 'Password changed')}>Update password</Button>
+        <Button className="mt-5" full loading={busy} disabled={!cur || next.length < 8} onClick={() => guard(async () => { await cloud.changePassword!(cur, next) }, 'Password changed')}>Update password</Button>
       </Sheet>
 
       <ConfirmSheet open={sheet === 'signout'} onClose={close} title="Sign out?" tone="neutral" confirmLabel="Sign out"

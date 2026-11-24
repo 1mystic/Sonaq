@@ -6,6 +6,7 @@ export interface CloudUser {
   displayName?: string | null
   email?: string | null
   providerData?: { providerId: string }[]
+  providerId?: 'password' | 'google.com' | 'unknown' | string
 }
 export interface CloudValue {
   user?: CloudUser | null
@@ -13,10 +14,10 @@ export interface CloudValue {
   lastSyncedAt?: number | null
   syncNow?: () => Promise<unknown> | unknown
   signOut?: () => Promise<unknown> | unknown
-  deleteAccount?: (o: { clearLocal: boolean }) => Promise<unknown>
+  deleteAccount?: (o: { clearLocal: boolean; password?: string }) => Promise<unknown>
   reauthWithPassword?: (pw: string) => Promise<unknown>
   updateDisplayName?: (n: string) => Promise<unknown>
-  changePassword?: (next: string) => Promise<unknown>
+  changePassword?: (current: string, next: string) => Promise<unknown>
 }
 
 // import.meta.glob tolerates files that do not exist yet (unlike a literal dynamic import).
@@ -61,7 +62,7 @@ export function useAccount() {
     cloud: value,
     available: !!cloudHook,
     signedIn: !!value.user,
-    isPasswordUser: !!value.user?.providerData?.some((p) => p.providerId === 'password'),
+    isPasswordUser: value.user?.providerId === 'password' || !!value.user?.providerData?.some((p) => p.providerId === 'password'),
     Card: cardComp,
     bridge,
   }

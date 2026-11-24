@@ -78,4 +78,5 @@ Each agent owned the paths listed. If a session ended mid-way, re-run the agent 
 - Commits: **single line, no co-author**. GitHub Actions: **manual only** (no push triggers).
 - **No em dashes** in text. **Icons, not emoji.**
 - Sunleaf styles are never used. Its content lives in the Keys course only.
+- Firebase: stay on the FREE Spark plan only (Auth + Firestore + Hosting). No Cloud Storage or Functions; recordings stay on the device.
 - Keep `DESIGN.md` v2 rules: one apricot accent, glassy, consistent hover/entrance motion, both themes, responsive 360–1920.
