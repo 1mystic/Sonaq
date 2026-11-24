@@ -71,7 +71,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - name: Android SDK (preinstalled on runner): accept licenses, ensure platform 36
+      - name: Android SDK, accept licenses and ensure platform 36
         run: |
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
