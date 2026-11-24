@@ -44,7 +44,7 @@ export default function LessonPage() {
   if (!lesson) {
     return (
       <Screen width="focus">
-        <TopBar title="Lesson" onBack={() => nav(KEYS_BASE)} />
+        <TopBar title="Lesson" backTo={KEYS_BASE} />
         <EmptyState icon={<BookOpen />} title="Lesson not found" action={<Button variant="surface" onClick={() => nav(KEYS_BASE)}>Back to course</Button>} />
       </Screen>
     )
@@ -127,7 +127,7 @@ export default function LessonPage() {
 
   return (
     <Screen>
-      <TopBar title={mod.title} onBack={() => nav(KEYS_BASE)} />
+      <TopBar title={mod.title} backTo={KEYS_BASE} />
       {aside ? <TwoPane className="mt-2" main={main} aside={aside} /> : <div className="mt-2">{main}</div>}
     </Screen>
   )

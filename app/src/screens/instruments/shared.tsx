@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Reveal, Screen, TopBar } from '@/ui'
 
 /** Common frame for instrument tools: top bar with back to the hub, optional lead text. */
 export function ToolShell({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
-  const nav = useNavigate()
   return (
     <Screen>
-      <TopBar title={title} onBack={() => nav('/instruments')} />
+      <TopBar title={title} backTo={'/instruments'} />
       {lead && <Reveal><p className="mt-1 max-w-[60ch] text-meta text-fg-2">{lead}</p></Reveal>}
       <div className="mt-4">{children}</div>
     </Screen>

@@ -194,7 +194,7 @@ export default function LessonScreen() {
   if (!lesson) {
     return (
       <Screen width="focus">
-        <TopBar title="Lesson" onBack={() => nav('/learn')} />
+        <TopBar title="Lesson" backTo={'/learn'} />
         <EmptyState icon={<BookOpen />} title="Lesson not found" action={<Button variant="surface" onClick={() => nav('/learn')}>Back to Learn</Button>} />
       </Screen>
     )
@@ -215,7 +215,7 @@ export default function LessonScreen() {
 
   return (
     <Screen width="focus">
-      <TopBar title={lesson.title} onBack={() => nav(`/learn/${lesson.module}`)} />
+      <TopBar title={lesson.title} backTo={`/learn/${lesson.module}`} />
       <div className="sticky top-0 z-10 -mx-5 bg-ink-900/80 px-5 py-2 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10 backdrop-blur">
         <ProgressBar value={phase === 'read' ? progress : 1} label="Lesson progress" />
       </div>

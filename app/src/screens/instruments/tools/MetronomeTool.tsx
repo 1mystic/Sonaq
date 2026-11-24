@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Hand, Layers, Play, Square } from 'lucide-react'
 import { Button, ConsoleButton, ConsolePanel, Knob, Led, LedReadout, Reveal, Screen, TopBar } from '@/ui'
 import { createTapTempo, resumeAudio, useMetronome } from '@/audio'
@@ -15,7 +14,6 @@ const SUB_LABEL: Record<number, string> = { 1: 'Beats', 2: 'Eighths', 3: 'Triple
 const clampBpm = (n: number) => Math.max(40, Math.min(220, Math.round(n)))
 
 export default function MetronomeTool() {
-  const nav = useNavigate()
   const m = useMetronome()
   const [bpm, setBpm] = useState(90)
   const [sig, setSig] = useState<(typeof SIGS)[number]>(SIGS[2])
@@ -51,7 +49,7 @@ export default function MetronomeTool() {
 
   return (
     <Screen>
-      <TopBar title="Metronome" onBack={() => nav('/instruments')} />
+      <TopBar title="Metronome" backTo={'/instruments'} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8">
       <Reveal><ConsolePanel className="mt-4">
         <div className="flex items-center justify-between">

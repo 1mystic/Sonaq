@@ -1,4 +1,5 @@
 import { Compass, Mic, Play, Settings } from 'lucide-react'
+import { Screen, TopBar } from '@/ui'
 import { Logo, LogoMark, Wordmark } from './index'
 import { apricot, canvas, tagline } from './brand'
 
@@ -23,8 +24,9 @@ function Panel({ title, children, theme }: { title: string; children: React.Reac
 
 export default function BrandKit() {
   return (
-    <div className="mx-auto max-w-[1120px] overflow-x-clip px-5 py-8 lg:px-10">
-      <Logo size={44} />
+    <Screen className="overflow-x-clip">
+      <TopBar title="Brand kit" />
+      <div className="mt-4"><Logo size={44} /></div>
       <p className="text-body text-fg-2 mt-3">{tagline}</p>
       <div className="mt-8 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Panel title="Tile / glass / mono (dark)" theme="dark">
@@ -73,6 +75,6 @@ export default function BrandKit() {
           </div>
         </Panel>
       </div>
-    </div>
+    </Screen>
   )
 }

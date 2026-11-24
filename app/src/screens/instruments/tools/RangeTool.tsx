@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Mic, RotateCcw, Save, Square } from 'lucide-react'
 import { Button, Card, ConsoleButton, ConsolePanel, KeyboardViz, LCD, Led, LedReadout, ProgressBar, RegisterMapViz, Reveal, Screen, TopBar, useToast } from '@/ui'
 import { midiToNote, resumeAudio, usePitch } from '@/audio'
@@ -10,7 +9,6 @@ const STABLE_MS = 400
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 export default function RangeTool() {
-  const nav = useNavigate()
   const { toast } = useToast()
   const patch = useUser((s) => s.patch)
   const [on, setOn] = useState(false)
@@ -62,7 +60,7 @@ export default function RangeTool() {
 
   return (
     <Screen>
-      <TopBar title="Range" onBack={() => nav('/instruments')} />
+      <TopBar title="Range" backTo={'/instruments'} />
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
       <div>
       <Reveal><ConsolePanel className="mt-4">

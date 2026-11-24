@@ -15,15 +15,14 @@ export default function SongDetail() {
   const { id } = useParams()
   const nav = useNavigate()
   const { song, update, player, mono, loading, error } = useSongPlayer(id)
-  const back = () => nav('/songs')
 
   if (loading || !song || !player) {
     return (
       <Screen>
-        <TopBar title="Song Studio" onBack={back} />
+        <TopBar title="Song Studio" backTo="/songs" />
         {error ? (
           <Card className="mx-auto mt-8 max-w-[520px]">
-            <EmptyState icon={<Music2 />} title="Could not open this song" body={error} action={<Button onClick={back}>Back to library</Button>} />
+            <EmptyState icon={<Music2 />} title="Could not open this song" body={error} action={<Button onClick={() => nav('/songs')}>Back to library</Button>} />
           </Card>
         ) : (
           <p className="mt-10 text-center text-meta text-fg-2" aria-live="polite">Opening song...</p>
@@ -31,7 +30,7 @@ export default function SongDetail() {
       </Screen>
     )
   }
-  return <Studio song={song} update={update} player={player} mono={mono} onBack={back} />
+  return <Studio song={song} update={update} player={player} mono={mono} />
 }
 
 interface StudioProps {
@@ -39,10 +38,9 @@ interface StudioProps {
   update: (p: Partial<Song> | ((s: Song) => Partial<Song>)) => void
   player: NonNullable<ReturnType<typeof useSongPlayer>['player']>
   mono: ReturnType<typeof useSongPlayer>['mono']
-  onBack: () => void
 }
 
-function Studio({ song, update, player, mono, onBack }: StudioProps) {
+function Studio({ song, update, player, mono }: StudioProps) {
   const latency = useSettings((s) => s.latencyOffsetMs)
   const pState = usePlayerState(player)
   const pos = usePosition(player)
@@ -211,7 +209,7 @@ function Studio({ song, update, player, mono, onBack }: StudioProps) {
 
   return (
     <Screen>
-      <TopBar title={song.title} onBack={onBack} />
+      <TopBar title={song.title} backTo="/songs" />
       <div className="mb-5 flex flex-wrap items-center gap-2 lg:-mt-2">
         {song.artist && <span className="text-meta text-fg-2">{song.artist}</span>}
         <Badge>{Math.round(song.bpm)} BPM</Badge>

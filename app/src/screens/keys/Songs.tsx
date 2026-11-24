@@ -26,7 +26,7 @@ export function SongList() {
   const list = KEYS_SONGS.filter((s) => !lvl || s.level === lvl)
   return (
     <Screen>
-      <TopBar title="Songs" onBack={() => nav(KEYS_BASE)} />
+      <TopBar title="Songs" backTo={KEYS_BASE} />
       <Reveal>
         <p className="mt-2 max-w-[72ch] text-body text-fg-2">Every piece shows its score. <b className="font-semibold text-fg">Listen</b> first, then switch to <b className="font-semibold text-fg">Wait mode</b>: the music waits until you press the right key.</p>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by level">
@@ -61,7 +61,7 @@ export function SongPlayer() {
   const song = id ? getKeysSong(id) : undefined
   if (!song) {
     return (
-      <Screen><TopBar title="Song" onBack={() => nav(`${KEYS_BASE}/songs`)} />
+      <Screen><TopBar title="Song" backTo={`${KEYS_BASE}/songs`} />
         <EmptyState icon={<Music />} title="Song not found" action={<Button variant="surface" onClick={() => nav(`${KEYS_BASE}/songs`)}>All songs</Button>} />
       </Screen>
     )
@@ -71,7 +71,6 @@ export function SongPlayer() {
 
 function Player({ songId }: { songId: string }) {
   const song = getKeysSong(songId)!
-  const nav = useNavigate()
   const input = useKeyInput()
   const kb = useRef<KeyboardHandle>(null)
   const labels = useKeys((s) => s.labels)
@@ -222,7 +221,7 @@ function Player({ songId }: { songId: string }) {
 
   return (
     <Screen>
-      <TopBar title={song.title} onBack={() => nav(`${KEYS_BASE}/songs`)} />
+      <TopBar title={song.title} backTo={`${KEYS_BASE}/songs`} />
       <Reveal>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <Level n={song.level} />

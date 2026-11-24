@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { AlertTriangle, Clock, Lightbulb, MicOff, X } from 'lucide-react'
+import { AlertTriangle, Clock, Lightbulb, MicOff } from 'lucide-react'
 import { openMic, resumeAudio } from '@/audio'
 import type { Exercise, Mechanic } from '@/types'
-import { Badge, Button, Card, IconButton, Tag, cn } from '@/ui'
+import { Badge, BackButton, Button, Card, Tag, cn } from '@/ui'
 import type { Zone } from '@/ui'
 
 export type MicNeed = 'none' | 'required' | 'optional'
@@ -49,10 +49,9 @@ export default function Intro({ exercise, positionLabel, onStart, onExit }: {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="grid h-14 grid-cols-[48px_1fr_48px] items-center gap-2">
-        <IconButton icon={<X />} aria-label="Close exercise" onClick={onExit} />
-        <p className="text-meta text-fg-2 text-center font-mono">{positionLabel ?? ''}</p>
-        <span />
+      <header className="flex h-14 items-center gap-3 lg:h-16">
+        <BackButton onClick={onExit} />
+        <p className="text-meta text-fg-2 flex-1 font-mono">{positionLabel ?? ''}</p>
       </header>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">

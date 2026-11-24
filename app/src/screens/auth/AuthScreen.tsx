@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, User as UserIcon, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, User as UserIcon, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { Logo } from '@/brand'
-import { Button, Reveal, Screen, SegmentedControl, Stagger, cn } from '@/ui'
+import { BackButton, Button, Reveal, Screen, SegmentedControl, Stagger, cn } from '@/ui'
 import { ensureCloud, useCloud } from '@/store/cloud'
 import { useUser } from '@/store/user'
 
@@ -90,10 +90,8 @@ export default function AuthScreen() {
   const google = () => void run('google', async (a) => { await a.signInWithGoogle() })
 
   return (
-    <Screen width="focus" className="flex flex-col pt-4">
-      <button type="button" onClick={leave} aria-label="Go back" className="interactive surface-2 -ml-1 flex size-12 items-center justify-center rounded-md text-fg">
-        <ArrowLeft className="size-[22px] stroke-[1.75]" />
-      </button>
+    <Screen width="focus" className="flex flex-col">
+      <div className="flex h-14 items-center lg:h-16"><BackButton onClick={leave} /></div>
 
       <Stagger className="mt-6 flex flex-1 flex-col">
         <Reveal className="flex flex-col items-center text-center">

@@ -77,7 +77,7 @@ export default function Session() {
   if (!session || !items.length) {
     return (
       <Screen width="focus">
-        <TopBar title="Today's session" onBack={() => nav('/')} />
+        <TopBar title="Today's session" backTo={'/'} />
         <EmptyState
           icon={<Sparkles />}
           title={session ? 'No plan yet' : 'Preparing your plan'}
@@ -93,7 +93,7 @@ export default function Session() {
 
   return (
     <Screen width="focus">
-      <TopBar title="Today's session" onBack={() => nav('/')} />
+      <TopBar title="Today's session" backTo={'/'} />
       <Reveal className="mt-4">
         <p className="text-meta text-fg-2">{session.focusMessage}</p>
         <div className="mt-3 flex items-center gap-2">

@@ -22,7 +22,7 @@ export default function Home() {
 
   return (
     <Screen>
-      <TopBar title="Keys course" onBack={() => nav('/instruments')} />
+      <TopBar title="Keys course" backTo={'/instruments'} />
       <Reveal>
         <Card variant="hero" className="mt-2">
           <div className="grid items-center gap-5 lg:grid-cols-[1fr_auto]">

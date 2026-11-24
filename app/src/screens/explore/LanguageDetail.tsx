@@ -16,7 +16,7 @@ export default function LanguageDetail() {
   if (!pack) {
     return (
       <Screen>
-        <TopBar title="World Voice" onBack={() => nav('/languages')} />
+        <TopBar title="World Voice" backTo={'/languages'} />
         <EmptyState icon={<Globe />} title="Language not found" action={<Button variant="surface" onClick={() => nav('/languages')}>All languages</Button>} />
       </Screen>
     )
@@ -30,7 +30,7 @@ export default function LanguageDetail() {
 
   return (
     <Screen>
-      <TopBar title={pack.name} onBack={() => nav('/languages')} />
+      <TopBar title={pack.name} backTo={'/languages'} />
       <Reveal>
         <div className="mt-4 flex items-center gap-4">
           <LangBadge code={pack.code} size="lg" />

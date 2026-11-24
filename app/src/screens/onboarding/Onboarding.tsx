@@ -1,8 +1,7 @@
 import { useCallback, useState, type ComponentType } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ProgressBar, IconButton, Screen } from '@/ui'
-import { ArrowLeft } from 'lucide-react'
+import { BackButton, ProgressBar, Screen } from '@/ui'
 import { useUser } from '@/store'
 import { defaultProfile } from '@/engine'
 import { stopAll } from '@/audio'
@@ -69,9 +68,9 @@ export default function Onboarding() {
   const showBack = idx > 0 || useUser.getState().profile.onboarded
   return (
     <Screen width="focus">
-      <div className="flex h-14 items-center gap-3">
-        <div className="w-12">
-          {showBack && <IconButton icon={<ArrowLeft />} aria-label="Back" variant="ghost" onClick={back} />}
+      <div className="flex h-14 items-center gap-3 lg:h-16">
+        <div className="w-11 shrink-0">
+          {showBack && <BackButton onClick={back} />}
         </div>
         <ProgressBar className="flex-1" value={(idx + 1) / STEPS.length} label={`Step ${idx + 1} of ${STEPS.length}`} />
         <span className="w-12 text-right font-mono text-meta tabular-nums text-fg-2">{idx + 1}/{STEPS.length}</span>

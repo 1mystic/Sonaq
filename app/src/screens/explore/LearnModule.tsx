@@ -16,14 +16,14 @@ export default function LearnModule() {
   if (!mod) {
     return (
       <Screen>
-        <TopBar title="Learn" onBack={() => nav('/learn')} />
+        <TopBar title="Learn" backTo={'/learn'} />
         <EmptyState icon={<BookOpen />} title="Module not found" />
       </Screen>
     )
   }
   return (
     <Screen>
-      <TopBar title={mod.title} onBack={() => nav('/learn')} />
+      <TopBar title={mod.title} backTo={'/learn'} />
       <Reveal>
       <div className="mt-4 flex items-center gap-4">
         <span className="surface-2 inline-flex size-16 shrink-0 items-center justify-center rounded-xl [&>svg]:size-7 [&>svg]:stroke-[1.75]">{iconByName(mod.icon)}</span>

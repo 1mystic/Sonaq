@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AudioWaveform, ChevronRight, Flame, History, Mic, Music2, Settings, Timer } from 'lucide-react'
-import { Avatar, Badge, Card, EmptyState, ListRow, Reveal, Screen, SectionHeader, Stagger, StatTile, TopBar, cn } from '@/ui'
+import { ChevronRight, Flame, History, Mic, Music2, Settings, Timer } from 'lucide-react'
+import { Avatar, Badge, Card, ListRow, Reveal, Screen, StatTile, TopBar, cn } from '@/ui'
 import { useProgress, useUser } from '@/store'
 import { AccountCard } from '@/screens/auth/AccountCard'
 import { careerTracks, getExercise } from '@/content'
@@ -21,6 +21,9 @@ function Row({ icon, title, value, onClick }: { icon: ReactNode; title: string; 
   )
 }
 
+const CARD = 'surface-1 h-full rounded-xl p-5'
+const QUICK = ['Theme', 'Practice', 'Audio', 'Data']
+
 export default function Profile() {
   const nav = useNavigate()
   const profile = useUser((s) => s.profile)
@@ -31,55 +34,71 @@ export default function Profile() {
   const week = useMemo(() => weeklyMinutes(history, Date.now()).total, [history])
   const pb = useMemo(() => personalBests(history), [history])
   const track = careerTracks.find((t) => t.id === profile.trackId)
-  const recent = useMemo(() => history.slice(-10).reverse(), [history])
+  const recent = useMemo(() => history.slice(-5).reverse(), [history])
   const bestPitch = pb.bestInTunePct !== undefined ? `${Math.round(pb.bestInTunePct)}%` : '-'
+  const since = profile.createdAt ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : null
 
   return (
     <Screen>
       <TopBar title="Profile" />
 
-      <div className="lg:mt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-        <div className="min-w-0">
-          <Reveal className="mt-4 flex flex-col items-center">
-            <div className="relative flex size-40 items-center justify-center" aria-hidden={false}>
-              <span className="absolute inset-0 rounded-full border border-line opacity-40" />
-              <span className="absolute inset-4 rounded-full border border-line opacity-70" />
-              <span className="absolute inset-8 rounded-full border border-line-strong" />
-              <Avatar name={profile.name || 'You'} size={64} className="relative" />
-            </div>
-            <Card className="-mt-2 w-full rounded-xl p-5 text-center">
-              <h1 className="text-title font-bold">{profile.name || 'Singer'}</h1>
-              <p className="mt-1 text-meta text-fg-2">
-                {profile.voiceType !== 'unknown' ? `${cap(profile.voiceType)} (estimate)` : 'Voice type not measured yet'}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                {track && <Badge tone="accent">{track.title}</Badge>}
-                {profile.range && <Badge>{profile.range.low} - {profile.range.high}</Badge>}
+      <div className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-6">
+        {/* Identity hero: avatar + name on the left, stats on the right (lg), stacked below on phones and tablets */}
+        <Reveal className="md:col-span-2">
+          <Card padded={false} className="grid gap-5 rounded-xl p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center lg:gap-8 lg:p-6">
+            <div className="flex min-w-0 items-center gap-4 lg:gap-5">
+              <div className="relative flex size-20 shrink-0 items-center justify-center">
+                <span className="absolute inset-0 rounded-full border border-line opacity-50" />
+                <span className="absolute inset-1.5 rounded-full border border-line-strong" />
+                <Avatar name={profile.name || 'You'} size={64} className="relative" />
               </div>
-            </Card>
-          </Reveal>
+              <div className="min-w-0">
+                <h2 className="text-title truncate font-bold">{profile.name || 'Singer'}</h2>
+                <p className="text-meta text-fg-2 mt-0.5">
+                  {profile.voiceType !== 'unknown' ? `${cap(profile.voiceType)} (estimate)` : 'Voice type not measured yet'}
+                  {since ? ` · Member since ${since}` : ''}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {track && <Badge tone="accent">{track.title}</Badge>}
+                  {profile.range && <Badge>{profile.range.low} - {profile.range.high}</Badge>}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <StatTile icon={<Flame />} value={streak.current} label="day streak" />
+              <StatTile icon={<Music2 />} value={history.length} label="exercises" />
+              <StatTile icon={<Timer />} value={week} label="min / week" />
+            </div>
+          </Card>
+        </Reveal>
 
-          <Stagger className="mt-8 grid grid-cols-3 gap-3" itemClassName="h-full [&>*]:h-full">
-            <StatTile icon={<Flame />} value={streak.current} label="day streak" />
-            <StatTile icon={<Music2 />} value={history.length} label="exercises" />
-            <StatTile icon={<Timer />} value={week} label="min / week" />
-          </Stagger>
+        <Reveal className="md:col-start-1 md:row-start-4"><AccountCard /></Reveal>
 
-          <Reveal className="mt-8"><AccountCard /></Reveal>
+        <Reveal className="md:col-start-2 md:row-start-2">
+          <div className={CARD}>
+            <h2 className="text-section mb-4 font-semibold">Personal bests</h2>
+            <div className="grid grid-cols-3 gap-3">
+              <StatTile value={pb.lowest ?? profile.range?.low ?? '-'} label="lowest note" />
+              <StatTile value={pb.highest ?? profile.range?.high ?? '-'} label="highest note" />
+              <StatTile value={bestPitch} label="best in tune" />
+            </div>
+          </div>
+        </Reveal>
 
-          <Reveal className="mt-8">
-            <SectionHeader title="Skills" />
+        <Reveal className="md:col-start-1 md:row-span-2 md:row-start-2">
+          <div className={CARD}>
+            <h2 className="text-section mb-4 font-semibold">Skills</h2>
             {skills.length === 0 ? (
-              <EmptyState icon={<AudioWaveform />} title="No skills yet" body="Finish setup and your first session to see your skills grow." />
+              <p className="text-meta text-fg-2">Finish setup and your first session to see your skills grow.</p>
             ) : (
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-5">
                 {SKILL_GROUPS.map((g) => {
                   const rows = g.skills.map((k) => skills.find((s) => s.skill === k)).filter((s): s is NonNullable<typeof s> => !!s)
                   if (!rows.length) return null
                   return (
                     <div key={g.id}>
-                      <h3 className="mb-3 text-meta font-semibold text-fg-2">{g.title}</h3>
-                      <div className="surface-1 grid grid-cols-1 gap-4 rounded-xl p-4 md:grid-cols-2 md:gap-x-8">
+                      <h3 className="text-meta text-fg-2 mb-3 font-semibold">{g.title}</h3>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-8">
                         {rows.map((s) => <SkillBar key={s.skill} skill={s.skill} value={s.mastery} />)}
                       </div>
                     </div>
@@ -87,25 +106,16 @@ export default function Profile() {
                 })}
               </div>
             )}
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
 
-        <div className="min-w-0">
-          <Reveal className="mt-8 lg:mt-4">
-            <SectionHeader title="Personal bests" />
-            <div className="grid grid-cols-3 gap-3">
-              <StatTile value={pb.lowest ?? profile.range?.low ?? '-'} label="lowest note" />
-              <StatTile value={pb.highest ?? profile.range?.high ?? '-'} label="highest note" />
-              <StatTile value={bestPitch} label="best in tune" />
-            </div>
-          </Reveal>
-
-          <Reveal className="mt-8">
-            <SectionHeader title="Recent practice" />
+        <Reveal className="md:col-start-2 md:row-start-3">
+          <div className={CARD}>
+            <h2 className="text-section mb-4 font-semibold">Recent practice</h2>
             {recent.length === 0 ? (
-              <EmptyState icon={<History />} title="Nothing yet" body="Your last 10 exercises will show up here." />
+              <p className="text-meta text-fg-2 flex items-center gap-2"><History className="size-4" aria-hidden /> Your last exercises will show up here.</p>
             ) : (
-              <Stagger className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2">
                 {recent.map((r, i) => {
                   const ex = getExercise(r.exerciseId)
                   return (
@@ -119,16 +129,23 @@ export default function Profile() {
                     />
                   )
                 })}
-              </Stagger>
+              </div>
             )}
-          </Reveal>
+          </div>
+        </Reveal>
 
-          <Reveal className="mt-8">
-            <Row icon={<Settings />} title="Settings" value="Theme, practice, audio, data" onClick={() => nav('/settings')} />
-          </Reveal>
-        </div>
+        <Reveal className="md:col-start-2 md:row-start-4">
+          <div className={CARD}>
+            <h2 className="text-section mb-4 font-semibold">Settings</h2>
+            <Row icon={<Settings />} title="Settings" value="Preferences and data" onClick={() => nav('/settings')} />
+            <div className="mt-3 flex flex-wrap gap-2">
+              {QUICK.map((q) => (
+                <button key={q} type="button" onClick={() => nav('/settings')} className="surface-2 interactive text-meta h-11 rounded-md px-4 font-medium">{q}</button>
+              ))}
+            </div>
+          </div>
+        </Reveal>
       </div>
-
     </Screen>
   )
 }

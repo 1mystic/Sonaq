@@ -1,10 +1,11 @@
 import { useId } from 'react'
 import { motion } from 'motion/react'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Star } from 'lucide-react'
 import { cn } from './cn'
 import { IconButton } from './controls'
+import { hasInAppHistory, parentOf } from './backNav'
 
 /* ---------------- Screen ---------------- */
 /**
@@ -75,25 +76,37 @@ export function Tag({ zone, children, className }: { zone: Zone; children?: Reac
   )
 }
 
+/* ---------------- BackButton ---------------- */
+/** The one back arrow. Pops in-app history when there is some, otherwise goes to the route's logical parent (or `to`). */
+export function BackButton({ to, onClick, className }: { to?: string; onClick?: () => void; className?: string }) {
+  const nav = useNavigate()
+  const { pathname } = useLocation()
+  const go = () => {
+    if (onClick) return onClick()
+    if (hasInAppHistory()) return nav(-1)
+    nav(to ?? parentOf(pathname), { replace: true })
+  }
+  return <IconButton icon={<ArrowLeft size={20} strokeWidth={1.75} />} aria-label="Back" size={44} variant="surface" onClick={go} className={cn('shrink-0', className)} />
+}
+
 /* ---------------- TopBar ---------------- */
-export interface TopBarProps { title: string; onBack?: () => void; action?: ReactNode; className?: string }
-export function TopBar(props: TopBarProps) {
-  const { title, onBack, action, className } = props
+export interface TopBarProps { title: string; /** Show the back arrow (default true). */ back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; className?: string }
+export function TopBar({ title, back = true, onBack, backTo, action, className }: TopBarProps) {
   return (
-    <header className={cn('grid h-14 grid-cols-[48px_1fr_auto] items-center gap-2 lg:h-16 lg:grid-cols-[auto_1fr_auto] lg:gap-3', !onBack && 'lg:grid-cols-[1fr_auto]', className)}>
-      {onBack ? <IconButton icon={<ArrowLeft />} aria-label="Back" onClick={onBack} className="lg:size-11" /> : <span className="lg:hidden" />}
-      <h1 className="truncate text-center text-section font-semibold lg:text-left lg:text-title">{title}</h1>
-      <div className="flex min-w-12 justify-end">{action}</div>
+    <header className={cn('flex h-14 items-center gap-3 lg:h-16', className)}>
+      {back && <BackButton to={backTo} onClick={onBack} />}
+      <h1 className="min-w-0 flex-1 truncate text-section font-semibold lg:text-title">{title}</h1>
+      {action && <div className="flex shrink-0 justify-end">{action}</div>}
     </header>
   )
 }
 
-/** The one header every screen uses: title, optional back, optional one-line subtitle, optional action. */
-export function PageHeader({ title, subtitle, onBack, action, className }: { title: string; subtitle?: string; onBack?: () => void; action?: ReactNode; className?: string }) {
+/** The one header every screen uses: back arrow, title, optional one-line subtitle, optional action. */
+export function PageHeader({ title, subtitle, back, onBack, backTo, action, className }: { title: string; subtitle?: string; back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; className?: string }) {
   return (
     <>
-      <TopBar title={title} onBack={onBack} action={action} className={className} />
-      {subtitle && <p className="text-meta text-fg-2 mb-2 -mt-1 text-center lg:mt-0 lg:text-left">{subtitle}</p>}
+      <TopBar title={title} back={back} onBack={onBack} backTo={backTo} action={action} className={className} />
+      {subtitle && <p className="text-meta text-fg-2 mb-2 -mt-1 lg:mt-0">{subtitle}</p>}
     </>
   )
 }
@@ -125,7 +138,7 @@ export function Card({ variant = 'default', padded = true, interactive, classNam
     <div
       {...(clickable && rest.role == null ? { role: 'button', tabIndex: 0, onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } } } : {})}
       className={cn(
-        'surface-1 relative rounded-xl',
+        'surface-1 relative isolate rounded-xl',
         variant === 'hero' && 'rounded-2xl shadow-e2',
         padded && (variant === 'hero' ? 'p-5' : 'p-4'),
         interactive && 'interactive lift cursor-pointer',
@@ -133,8 +146,10 @@ export function Card({ variant = 'default', padded = true, interactive, classNam
       )}
       {...rest}
     >
-      {variant !== 'default' && <div className="bg-accent-soft pointer-events-none absolute inset-0 rounded-[inherit] opacity-80" aria-hidden />}
-      <div className="relative">{children}</div>
+      {/* Glow sits behind content (isolate + -z-1), so children render directly and the
+          Card's own flex/grid className applies to them. */}
+      {variant !== 'default' && <div className="bg-accent-soft pointer-events-none absolute inset-0 -z-[1] rounded-[inherit] opacity-80" aria-hidden />}
+      {children}
     </div>
   )
 }

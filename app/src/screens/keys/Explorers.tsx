@@ -35,7 +35,6 @@ function useKb() {
 }
 
 export function Chords() {
-  const nav = useNavigate()
   const { input, kb, labels } = useKb()
   const [root, setRoot] = useState(0)
   const [type, setType] = useState('')
@@ -59,7 +58,7 @@ export function Chords() {
 
   return (
     <Screen>
-      <TopBar title="Chord explorer" onBack={() => nav(KEYS_BASE)} />
+      <TopBar title="Chord explorer" backTo={KEYS_BASE} />
       <div className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6">
         <Reveal>
           <Card className="[&>:last-child]:space-y-5">
@@ -104,7 +103,6 @@ export function Chords() {
 }
 
 export function Scales() {
-  const nav = useNavigate()
   const { input, kb, labels } = useKb()
   const [root, setRoot] = useState(0)
   const [si, setSi] = useState(0)
@@ -129,7 +127,7 @@ export function Scales() {
 
   return (
     <Screen>
-      <TopBar title="Scales & ragas" onBack={() => nav(KEYS_BASE)} />
+      <TopBar title="Scales & ragas" backTo={KEYS_BASE} />
       <div className="mt-2 grid gap-4 lg:grid-cols-2 lg:gap-6">
         <Reveal>
           <Card className="[&>:last-child]:space-y-5">
@@ -174,7 +172,7 @@ export function Practice() {
   const [mode, setMode] = useState<'names' | 'sargam'>('names')
   return (
     <Screen>
-      <TopBar title="Practice" onBack={() => nav(KEYS_BASE)} />
+      <TopBar title="Practice" backTo={KEYS_BASE} />
       <div className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-6 lg:items-start">
         <Reveal>
           <Card variant="hero" className="[&>:last-child]:space-y-4">
@@ -205,13 +203,12 @@ export function Practice() {
 }
 
 export function Reading() {
-  const nav = useNavigate()
   const { input, kb, labels } = useKb()
   const [clef, setClef] = useState<Clef>('treble')
   const pool = clef === 'bass' ? 'E2 F2 G2 A2 B2 C3 D3 E3 F3 G3 A3 B3 C4' : 'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5'
   return (
     <Screen>
-      <TopBar title="Note reading" onBack={() => nav(KEYS_BASE)} />
+      <TopBar title="Note reading" backTo={KEYS_BASE} />
       <div className="mt-2 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-6 lg:items-start">
         <Reveal>
           <Card variant="hero" className="[&>:last-child]:space-y-4">

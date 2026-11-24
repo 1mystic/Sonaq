@@ -35,7 +35,7 @@ export default function TrackDetail() {
   if (!track) {
     return (
       <Screen>
-        <TopBar title="Track" onBack={() => nav('/tracks')} />
+        <TopBar title="Track" backTo={'/tracks'} />
         <EmptyState icon={<Target />} title="Track not found" action={<Button variant="surface" onClick={() => nav('/tracks')}>All tracks</Button>} />
       </Screen>
     )
@@ -54,7 +54,7 @@ export default function TrackDetail() {
 
   return (
     <Screen>
-      <TopBar title={track.title} onBack={() => nav('/tracks')} />
+      <TopBar title={track.title} backTo={'/tracks'} />
 
       <Reveal><Card variant="hero" className="mt-4">
         <span className="surface-2 mb-4 inline-flex size-14 items-center justify-center rounded-md [&>svg]:size-6 [&>svg]:stroke-[1.75]">{iconByName(track.icon)}</span>

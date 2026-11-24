@@ -30,11 +30,11 @@ export default function ArchiveDetail() {
   }, [id])
   useEffect(() => { if (take) { setTitle(take.title); setNotes(take.notes ?? '') } }, [take?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (take === undefined) return <Screen><TopBar title="Take" onBack={() => nav('/archive')} /></Screen>
+  if (take === undefined) return <Screen><TopBar title="Take" backTo={'/archive'} /></Screen>
   if (take === null) {
     return (
       <Screen>
-        <TopBar title="Take" onBack={() => nav('/archive')} />
+        <TopBar title="Take" backTo={'/archive'} />
         <EmptyState title="Recording not found" body="It may have been deleted, or it was recorded on another device." action={<Button onClick={() => nav('/archive')}>Back to archive</Button>} />
       </Screen>
     )
@@ -171,7 +171,7 @@ export default function ArchiveDetail() {
 
   return (
     <Screen>
-      <TopBar title={take.title} onBack={() => nav('/archive')} />
+      <TopBar title={take.title} backTo={'/archive'} />
       <TwoPane main={main} aside={aside} className="mt-2" />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Delete this recording?">
         <p className="text-meta text-fg-2">The audio and its analysis will be removed from this device. This cannot be undone.</p>

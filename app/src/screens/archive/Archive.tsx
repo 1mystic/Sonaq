@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Heart, Mic, Pause, Play, ShieldCheck } from 'lucide-react'
 import { requestPersist, storageEstimate, useTakes } from '@/archive'
 import type { Take, TakeFilter } from '@/archive'
-import { Button, Card, Chip, EmptyState, ResponsiveGrid, Reveal, Screen, SearchBar, SectionHeader, Stagger, Tag, TopBar, cn, useToast } from '@/ui'
+import { Button, Card, Chip, EmptyState, ResponsiveGrid, Reveal, Screen, SearchBar, SectionHeader, Stagger, Tag, TopBar, useToast } from '@/ui'
 import { TakeRecorder } from './TakeRecorder'
 import { LineChart, Sparkline, fmtBytes, fmtDate, fmtDur, keyMetric, useTakeAudio } from './bits'
 
@@ -112,19 +112,31 @@ export default function Archive() {
       <Reveal className="mt-10">
         <SectionHeader title="Progress" />
         <ResponsiveGrid base={1} md={3}>
-          <LineChart label="Range span (semitones)" points={series.span} />
-          <LineChart label="Stability (cents drift, lower is steadier)" points={series.stab} invert />
-          <LineChart label="In tune (%)" points={series.tune} unit="%" />
+          <LineChart label="Range span" hint="Semitones between your lowest and highest notes" points={series.span} />
+          <LineChart label="Stability" hint="Cents of drift on held notes, lower is steadier" points={series.stab} unit="¢" invert />
+          <LineChart label="In tune" hint="Share of sung time within 25 cents" points={series.tune} unit="%" />
         </ResponsiveGrid>
-        <Card className={cn('mt-4 flex flex-col gap-3 sm:flex-row sm:items-center')}>
-          <ShieldCheck className="size-6 shrink-0 text-fg-2" aria-hidden />
-          <div className="min-w-0 flex-1 text-meta text-fg-2">
+        <div className="surface-1 mt-4 grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-4 gap-y-4 rounded-xl p-5 sm:grid-cols-[44px_minmax(0,1fr)_auto]">
+          <span className="surface-2 flex size-11 items-center justify-center rounded-md text-violet" aria-hidden>
+            <ShieldCheck className="size-5" strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
             <p className="text-body font-semibold text-fg">Recordings stay on this device</p>
-            <p>They are excluded from cloud sync, so clearing browser data can remove them.{storage ? ` Using ${fmtBytes(storage.usage)}${storage.quota ? ` of ${fmtBytes(storage.quota)}` : ''}.` : ''}</p>
+            <p className="text-meta text-fg-2 mt-0.5">Not included in cloud sync. Clearing browser data can remove them.</p>
+            {storage && (
+              <div className="mt-3 max-w-md">
+                <div className="bg-ink-700 h-1.5 overflow-hidden rounded-full shadow-inset">
+                  <div className="bg-accent h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, storage.quota ? (storage.usage / storage.quota) * 100 : 0))}%` }} />
+                </div>
+                <p className="text-micro text-fg-3 mt-1.5 font-mono">{fmtBytes(storage.usage)}{storage.quota ? ` of ${fmtBytes(storage.quota)} used` : ' used'}</p>
+              </div>
+            )}
           </div>
-          {storage && !storage.persisted && <Button size="sm" variant="surface" onClick={() => void persist()}>Protect storage</Button>}
-          {storage?.persisted && <span className="text-meta text-ok">Protected</span>}
-        </Card>
+          <div className="col-span-2 sm:col-span-1 sm:justify-self-end">
+            {storage && !storage.persisted && <Button size="md" variant="surface" className="w-full sm:w-auto" onClick={() => void persist()}>Protect storage</Button>}
+            {storage?.persisted && <span className="text-meta text-ok inline-flex items-center gap-1.5"><ShieldCheck className="size-4" /> Protected</span>}
+          </div>
+        </div>
       </Reveal>
     </Screen>
   )
