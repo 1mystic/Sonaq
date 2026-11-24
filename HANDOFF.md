@@ -49,6 +49,10 @@ Each agent owned the paths listed. If a session ended mid-way, re-run the agent 
 - Firebase keys were removed from the repo (env-based, `.env.local` gitignored, `.env.example` committed, `google-services.json` untracked). They still exist in older git history (public identifiers, not private keys). Option: purge history with git-filter-repo plus force push, only with the user's go-ahead.
 - Later phase planned: Song Studio (PLAN.md section 9).
 
+## 2d. Session 2 (in progress)
+- Routes wired by the lead: /archive, /archive/:id, /songs, /songs/:id (stub screens replaced by their agents).
+- Agents running: voice-archive (resumed; owns app/src/archive/**, screens/archive/**, also builds TakeRecorder), song-studio (owns app/src/songs/**, screens/songs/**), nav-ux (owns App.tsx, ui/**, other screens, e2e/smoke.mjs; writes docs/UX-AUDIT.md). If cut off, resume each with "continue from current files".
+
 ## 2c. NEXT SESSION, START HERE
 1. **Navigation and reachability audit** (PLAN.md section 10): check that every view and feature is reachable and the UX flow is clean on phone and wide screens. **Also remove redundant items** (duplicate entry points, overlapping screens like Tools vs Instruments and Recorder vs Archive, repeated headers, dead code and unused components). Build the reachability matrix, decide the bottom-nav vs "More" structure, fix dead ends, add routes to the e2e smoke test.
 2. Finish the **Voice Archive screens** (agent was cut off by the rate limit).

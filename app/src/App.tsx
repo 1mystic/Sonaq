@@ -32,6 +32,10 @@ const Showcase = lazy(() => import('@/ui/Showcase'))
 const BrandKit = lazy(() => import('@/brand/BrandKit'))
 const AuthScreen = lazy(() => import('@/screens/auth/AuthScreen'))
 const SettingsScreen = lazy(() => import('@/screens/settings/Settings'))
+const Archive = lazy(() => import('@/screens/archive/Archive'))
+const ArchiveDetail = lazy(() => import('@/screens/archive/ArchiveDetail'))
+const Songs = lazy(() => import('@/screens/songs/Songs'))
+const SongDetail = lazy(() => import('@/screens/songs/SongDetail'))
 
 const NAV = [
   { to: '/', icon: <HomeIcon size={22} strokeWidth={1.75} />, label: 'Home', end: true },
@@ -178,6 +182,10 @@ function Shell() {
           <Route path="/brand" element={<BrandKit />} />
           <Route path="/auth" element={<AuthScreen />} />
           <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/archive" element={<Archive />} />
+          <Route path="/archive/:id" element={<ArchiveDetail />} />
+          <Route path="/songs" element={<Songs />} />
+          <Route path="/songs/:id" element={<SongDetail />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </PageTransition>
