@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+*.log
+# Synth prototype — imported later into Instrument mode
+Sunleaf Keys.zip

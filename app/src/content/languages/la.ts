@@ -1,0 +1,238 @@
+import type { LanguagePack } from '@/types'
+
+/* Ecclesiastical (Church) Latin pronunciation. Texts are public-domain liturgical phrases. */
+
+const la: LanguagePack = {
+  code: 'la',
+  name: 'Latin',
+  nativeName: 'Latina',
+  flag: '🏛️',
+  whyItHelps:
+    'Ecclesiastical Latin has pure, even vowels and a clear, forward consonant set, which suits choral blend. Singing it trains a uniform vowel across a section, sustained breath and tone, and the open, resonant sound that choirs use to match one another.',
+  skills: ['resonance', 'tone', 'breath', 'diction'],
+  phonemes: [
+    {
+      sound: 'a',
+      romanization: 'a',
+      ipa: 'a',
+      englishHint: 'an open "ah", as in "father"',
+      tip: 'Keep the jaw open and the tone forward. Choir blend depends on every singer using this same vowel.',
+    },
+    {
+      sound: 'e',
+      romanization: 'e',
+      ipa: 'e / ɛ',
+      englishHint: 'a pure "e", close to "ay" without the glide, or open like "bed"',
+      tip: 'Choose one shade for the whole group and keep it pure. Do not add an English "ay" tail.',
+    },
+    {
+      sound: 'i',
+      romanization: 'i',
+      ipa: 'i',
+      englishHint: 'a pure "ee", as in "see", shorter',
+      tip: 'Keep it high and bright but not thin. No slide into "ee-yuh".',
+    },
+    {
+      sound: 'o',
+      romanization: 'o',
+      ipa: 'ɔ',
+      englishHint: 'an open "aw", as in "law"',
+      tip: 'Open the jaw and round the lips lightly. Avoid a closed "oh".',
+    },
+    {
+      sound: 'u',
+      romanization: 'u',
+      ipa: 'u',
+      englishHint: 'a pure "oo", as in "food", without the glide',
+      tip: 'Round the lips forward and keep the tone focused. Do not darken it into a hollow sound.',
+    },
+    {
+      sound: 'c (before e, i)',
+      romanization: 'c (soft)',
+      ipa: 'tʃ',
+      englishHint: 'a "ch" as in "church"',
+      tip: 'Use a light, forward "ch" before e and i. Before a, o, u it is a hard k.',
+    },
+    {
+      sound: 'gn',
+      romanization: 'gn',
+      ipa: 'ɲ',
+      englishHint: 'the "ny" in "canyon"',
+      tip: 'Keep the sound soft and the following vowel open. Do not add an extra "g".',
+    },
+  ],
+  exercises: [
+    {
+      id: 'lang-la-choral-vowels',
+      title: 'Choral Vowels: a e i o u',
+      summary: 'Sing the five Latin vowels as a unified choral vowel pattern.',
+      category: 'multilingual',
+      skills: ['resonance', 'tone', 'diction'],
+      level: 2,
+      durationSec: 180,
+      syllable: 'a',
+      instructions: [
+        'Sing a, e, i, o, u on the pattern shown, one vowel per note.',
+        'Shape each vowel the same way every time so it matches a choir.',
+        'Keep the tone steady and forward through every change.',
+        'Repeat, transposing up one step each time.',
+      ],
+      why:
+        'Choirs blend by matching vowels, and this pattern trains one uniform shape across the five vowels. Singing it steadily builds the even tone that makes a section sound like one voice.',
+      tips: ['Imagine the vowel landing in the same place for everyone in the section.'],
+      mechanic: {
+        kind: 'pattern',
+        pattern: [0, 2, 4, 2, 0],
+        noteMs: 650,
+        syllables: ['a', 'e', 'i', 'o', 'u'],
+        step: 1,
+        reps: 6,
+        startAt: 'mid',
+      },
+      tags: ['choir', 'sovt-friendly'],
+      language: 'la',
+    },
+    {
+      id: 'lang-la-kyrie-eleison',
+      title: 'Kyrie Eleison',
+      summary: 'Read the liturgical phrase "Kyrie eleison" with clear, even vowels.',
+      category: 'multilingual',
+      skills: ['diction', 'pace', 'resonance'],
+      level: 2,
+      durationSec: 150,
+      instructions: [
+        'Read Kyrie eleison slowly, one clear vowel per syllable.',
+        'Keep the stress on the first syllable of each word.',
+        'Sing the phrase on one pitch, keeping the vowels identical.',
+        'Repeat the phrase with the same shape every time.',
+      ],
+      why:
+        'Kyrie eleison is a common liturgical phrase that sits well in the choral register. Singing it on steady vowels trains forward tone and breath pacing for long phrases.',
+      tips: ['Keep the "y" in Kyrie as a clear "ee" sound, not "ü".'],
+      mechanic: {
+        kind: 'read',
+        lines: [
+          { text: 'Kyrie eleison', romanization: 'Kyrie eleison', ipa: 'ˈki.ri.e e.leˈi.son', translation: 'Lord, have mercy', focus: 'even vowels, stress on Ky- and -lei-' },
+        ],
+        record: true,
+        showPitch: true,
+      },
+      tags: ['choir', 'liturgical'],
+      language: 'la',
+    },
+    {
+      id: 'lang-la-alleluia',
+      title: 'Alleluia',
+      summary: 'Sing the word "Alleluia" with a bright, open vowel shape.',
+      category: 'multilingual',
+      skills: ['resonance', 'agility', 'pitch'],
+      level: 2,
+      durationSec: 150,
+      instructions: [
+        'Read Alleluia (al-le-lu-ia) on a comfortable pitch.',
+        'Keep the vowels open and bright, with the stress on the third syllable.',
+        'Sing the word on a short melodic arch, keeping the tone forward.',
+        'Repeat, transposing up one step each time.',
+      ],
+      why:
+        'Alleluia is a joyful word that calls for bright, forward vowels and brief, agile melismas in many settings. Practising it builds brightness and quick, clean note changes.',
+      tips: ['Keep the lips and jaw still on the same vowels across the word.'],
+      mechanic: {
+        kind: 'read',
+        lines: [
+          { text: 'Alleluia', romanization: 'Alleluia', ipa: 'al.le.ˈlu.ja', translation: 'Praise the Lord', focus: 'bright open vowels, stress on -lu-' },
+        ],
+        record: true,
+        showPitch: true,
+      },
+      tags: ['choir', 'liturgical'],
+      language: 'la',
+    },
+    {
+      id: 'lang-la-choir-blend-sustain',
+      title: 'Choir Blend: Sustained O',
+      summary: 'Hold a rounded, open "o" steadily, matching a section in one shape.',
+      category: 'multilingual',
+      skills: ['breath', 'tone', 'resonance'],
+      level: 2,
+      durationSec: 150,
+      syllable: 'o',
+      instructions: [
+        'Sing an open "o" (ɔ) on a comfortable mid pitch.',
+        'Hold it steady for eight seconds with the shape unchanged.',
+        'Imagine blending with the voices around you and matching their vowel.',
+        'Repeat three times, then try one semitone higher.',
+      ],
+      why:
+        'Sustaining one shape for a long time builds breath support and a steady tone. Holding an open vowel also helps the voice blend with others instead of standing out.',
+      tips: ['If the sound tightens, let the jaw drop a little and keep the air moving.'],
+      cautions: ['Stop if the throat feels strained or the tone wobbles.'],
+      mechanic: {
+        kind: 'sustain',
+        offset: 0,
+        seconds: 8,
+        reps: 3,
+      },
+      tags: ['choir', 'sovt-friendly'],
+      language: 'la',
+    },
+    {
+      id: 'lang-la-dona-nobis-pacem',
+      title: 'Dona Nobis Pacem',
+      summary: 'Sing the closing phrase "Dona nobis pacem" with a unified choral vowel.',
+      category: 'multilingual',
+      skills: ['diction', 'resonance', 'breath'],
+      level: 3,
+      durationSec: 180,
+      instructions: [
+        'Read Dona nobis pacem (grant us peace) at a slow pace.',
+        'Sing the phrase on a simple rising line, one syllable per note.',
+        'Keep the vowels pure and the consonants light.',
+        'Breathe only at the phrase boundary and sustain the final vowel.',
+      ],
+      why:
+        'This phrase is a classic choral closing, so singing it builds phrase-length breath planning and the even vowel colour that choirs need for blend. It also trains the light, forward c and n articulation of Church Latin.',
+      tips: ['Let the final "em" fade without pushing the sound.'],
+      mechanic: {
+        kind: 'read',
+        lines: [
+          { text: 'Dona nobis pacem', romanization: 'Dona nobis pacem', ipa: 'ˈdo.na ˈno.bis ˈpa.tʃem', translation: 'grant us peace', focus: 'soft c before e, even vowels' },
+        ],
+        record: true,
+        showPitch: true,
+      },
+      tags: ['choir', 'liturgical'],
+      language: 'la',
+    },
+    {
+      id: 'lang-la-soft-c-g',
+      title: 'Soft C and G: Gloria and Cena',
+      summary: 'Contrast hard and soft c and g before different vowels.',
+      category: 'multilingual',
+      skills: ['diction', 'resonance'],
+      level: 2,
+      durationSec: 120,
+      instructions: [
+        'Read Gloria (glory) with a hard g before the o.',
+        'Read cena (dinner) with a soft c before the e.',
+        'Alternate the two words, keeping the vowels steady.',
+      ],
+      why:
+        'Church Latin softens c and g before e and i but keeps them hard before a, o, and u. Practising the contrast sharpens consonant placement and keeps the vowel forward after each sound.',
+      tips: ['A soft c is light and forward, never a hiss.'],
+      mechanic: {
+        kind: 'read',
+        lines: [
+          { text: 'Gloria', romanization: 'Gloria', ipa: 'ˈɡlɔ.rja', translation: 'glory', focus: 'hard g before o' },
+          { text: 'cena', romanization: 'cena', ipa: 'ˈtʃe.na', translation: 'dinner', focus: 'soft c before e' },
+        ],
+        record: true,
+        showPitch: false,
+      },
+      tags: ['speech', 'quiet'],
+      language: 'la',
+    },
+  ],
+}
+
+export default la
