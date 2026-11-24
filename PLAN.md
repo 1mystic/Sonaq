@@ -235,4 +235,10 @@ Bottom nav: Home · Practice · Learn · Profile (Tools are reached from Home an
 4. **Entry points:** Home quick actions for the top tasks; Settings and Account reachable from every screen (sidebar footer on desktop, a visible entry on mobile); Archive and Song Studio entries in Practice and Home.
 5. **Screen-by-screen UX pass at 360, 390, 768, 1024, 1280, 1920** in both themes: layout, spacing, empty states, dead ends (screens with no way onward), sticky footers vs bottom nav, keyboard and focus order, tap target size, contrast.
 6. **Flows to test end to end:** first run (onboarding to first session), daily practice, finding a lesson, changing track, using a tool, recording and reviewing a take, signing in and syncing, changing settings and theme, deleting an account.
-7. **Deliverables:** a short audit report, fixes for every gap found, the new routes added to `app/e2e/smoke.mjs`, and screenshots at each width saved for the README.
+7. **Remove redundancy:** during the audit, find and remove or merge duplicates so each thing has one clear home.
+   - the same action offered in several places with no added value (for example Settings reachable from three spots on one screen, or several cards linking to the same page)
+   - overlapping screens (Tools vs Instruments tuner and metronome, Recorder tool vs Voice Archive, Profile settings vs the Settings page)
+   - repeated headers, titles and sections on a single screen; empty or placeholder UI; unused routes, components, CSS utilities and dead code
+   - near-identical components that should be one shared component
+   - Decide per case: keep one, link the others to it, or delete. Record each removal in the audit report.
+8. **Deliverables:** a short audit report, fixes for every gap found, the new routes added to `app/e2e/smoke.mjs`, and screenshots at each width saved for the README.

@@ -50,7 +50,7 @@ Each agent owned the paths listed. If a session ended mid-way, re-run the agent 
 - Later phase planned: Song Studio (PLAN.md section 9).
 
 ## 2c. NEXT SESSION, START HERE
-1. **Navigation and reachability audit** (PLAN.md section 10): check that every view and feature is reachable and the UX flow is clean on phone and wide screens. Build the reachability matrix, decide the bottom-nav vs "More" structure, fix dead ends, add routes to the e2e smoke test.
+1. **Navigation and reachability audit** (PLAN.md section 10): check that every view and feature is reachable and the UX flow is clean on phone and wide screens. **Also remove redundant items** (duplicate entry points, overlapping screens like Tools vs Instruments and Recorder vs Archive, repeated headers, dead code and unused components). Build the reachability matrix, decide the bottom-nav vs "More" structure, fix dead ends, add routes to the e2e smoke test.
 2. Finish the **Voice Archive screens** (agent was cut off by the rate limit).
 3. Re-run the **UI consistency audit** at all widths.
 4. Plan and later build **Song Studio** (PLAN.md section 9): import your own song, guided learning, feedback from recordings.
