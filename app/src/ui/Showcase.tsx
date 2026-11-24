@@ -4,7 +4,7 @@ import {
   Avatar, Badge, BottomNav, Button, Card, Carousel, Chip, ConsoleButton, ConsolePanel, EmptyState, IconButton,
   Knob, LCD, ResponsiveGrid, TwoPane, Reveal, Stagger, Led, LedReadout, ListRow, MediaTile, MicButton, ProgressBar, ProgressRing, Screen, SearchBar,
   SectionHeader, SegmentedControl, Sheet, StatTile, Stars, Tabs, Tag, ToastProvider, Toaster, ToggleSwitch, TopBar,
-  useToast, PitchTrace, Visual,
+  useToast, PitchTrace, Visual, Select,
 } from './index'
 import type { PitchFrame } from '../types'
 
@@ -15,6 +15,7 @@ function Demo() {
   const [q, setQ] = useState('')
   const [chip, setChip] = useState(true)
   const [sheet, setSheet] = useState(false)
+  const [sel, setSel] = useState('b')
   const [mic, setMic] = useState(false)
   const [knob, setKnob] = useState(120)
   const [tog, setTog] = useState(true)
@@ -106,6 +107,14 @@ function Demo() {
       </div>
       <EmptyState icon={<Library />} title="Nothing here yet" body="Complete an exercise to see it here." />
       <Sheet open={sheet} onClose={() => setSheet(false)} title="Bottom sheet"><p className="text-body text-fg-2">Drag down or press Escape to close.</p></Sheet>
+
+      {h('Select')}
+      <div className="grid max-w-sm gap-3" data-testid="select-demo">
+        <Select label="Key" value={sel} onChange={setSel} options={[
+          { value: 'a', label: 'Alpha', description: 'First option' }, { value: 'b', label: 'Bravo' },
+          { value: 'c', label: 'Charlie', disabled: true }, { value: 'd', label: 'Delta' }]} />
+        <Select size="sm" aria-label="Small" value={sel} onChange={setSel} options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Bravo' }]} />
+      </div>
 
       {h('Console')}
       <ConsolePanel>

@@ -170,7 +170,7 @@ jobs:
           SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           NOTE="Signed with the Sonaq release key."
-          [ "$SIGNED" = "true" ] || NOTE="⚠️ Signed with a debug key (no release secrets configured). Uninstall older builds before installing."
+          [ "$SIGNED" = "true" ] || NOTE="Signed with a development key. The app is identical; if you installed an earlier build, uninstall it first before installing this one."
           cat > notes.md <<EOF
           ## Sonaq v${{ inputs.version }}
 

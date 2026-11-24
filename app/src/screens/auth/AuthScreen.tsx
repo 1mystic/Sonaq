@@ -1,10 +1,40 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Eye, EyeOff, Lock, Mail, User as UserIcon, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react'
-import { Logo } from '@/brand'
-import { BackButton, Button, Reveal, Screen, SegmentedControl, Stagger, cn } from '@/ui'
+import { Eye, EyeOff, Lock, Mail, User as UserIcon, ShieldCheck, AlertCircle, CheckCircle2, CloudUpload, Flame, LockKeyhole } from 'lucide-react'
+import { Logo, LogoMark, Wordmark } from '@/brand'
+import { BackButton, Button, Reveal, SegmentedControl, Stagger, cn } from '@/ui'
+import { hasInAppHistory } from '@/ui/backNav'
+import { PitchDemo } from '@/screens/landing/PitchDemo'
 import { ensureCloud, useCloud } from '@/store/cloud'
 import { useUser } from '@/store/user'
+
+const BENEFITS = [
+  { icon: CloudUpload, title: 'Sync across devices', body: 'Pick up your plan on your phone, tablet or laptop.' },
+  { icon: Flame, title: 'Keep your streak safe', body: 'Progress and skill levels are backed up automatically.' },
+  { icon: LockKeyhole, title: 'Your audio stays yours', body: 'Recordings are never uploaded. Only progress syncs.' },
+]
+
+function BrandPanel() {
+  return (
+    <aside className="relative hidden overflow-hidden bg-[#0C0D11] text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_20%_0%,rgb(216_173_140/0.28),transparent_70%),radial-gradient(50%_40%_at_90%_100%,rgb(216_173_140/0.14),transparent_70%)]" aria-hidden />
+      <span className="relative inline-flex items-center gap-3"><LogoMark size={44} /><Wordmark size={26} className="text-white" /></span>
+      <div className="relative">
+        <h2 className="max-w-[16ch] text-[2.75rem] leading-[1.04] font-bold tracking-[-0.035em] xl:text-[3.25rem]">Train the <span className="text-accent italic">voice</span> that moves you.</h2>
+        <p className="mt-4 max-w-[44ch] text-[1.0625rem] text-white/65">A free account keeps your daily plan and progress with you everywhere.</p>
+        <ul className="mt-8 flex max-w-[460px] flex-col gap-5">
+          {BENEFITS.map((b) => (
+            <li key={b.title} className="flex gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-[rgb(216_173_140/0.4)] bg-[rgb(216_173_140/0.12)] text-[#D8AD8C]" aria-hidden><b.icon size={22} strokeWidth={1.75} /></span>
+              <span><span className="block font-semibold">{b.title}</span><span className="text-meta mt-0.5 block text-white/60">{b.body}</span></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="relative max-w-[520px] rounded-2xl border border-white/10 bg-white/5 p-2 shadow-e3"><PitchDemo height={150} /></div>
+    </aside>
+  )
+}
 
 type Mode = 'signin' | 'signup'
 type AuthApi = typeof import('@/firebase/auth')
@@ -20,12 +50,15 @@ function GoogleG({ size = 20 }: { size?: number }) {
   )
 }
 
-function Field({ icon, trailing, children }: { icon: ReactNode; trailing?: ReactNode; children: ReactNode }) {
+function Field({ id, label, icon, trailing, children }: { id: string; label: string; icon: ReactNode; trailing?: ReactNode; children: ReactNode }) {
   return (
-    <div className="field flex h-14 items-center gap-3 rounded-full px-5">
-      <span className="text-fg-3 [&>svg]:size-[18px] [&>svg]:stroke-[1.75]" aria-hidden>{icon}</span>
-      {children}
-      {trailing}
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-meta text-fg-2 px-1 font-medium">{label}</label>
+      <div className="field flex h-14 items-center gap-3 rounded-full px-5">
+        <span className="text-fg-3 [&>svg]:size-[18px] [&>svg]:stroke-[1.75]" aria-hidden>{icon}</span>
+        {children}
+        {trailing}
+      </div>
     </div>
   )
 }
@@ -36,8 +69,9 @@ export default function AuthScreen() {
   const [params] = useSearchParams()
   const rawNext = params.get('next') ?? '/'
   const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/'
-  const { user } = useCloud()
-  const [mode, setMode] = useState<Mode>('signin')
+  const { user, status } = useCloud()
+  const onboarded = useUser((s) => s.profile.onboarded)
+  const [mode, setMode] = useState<Mode>(params.get('mode') === 'signup' ? 'signup' : 'signin')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -54,9 +88,16 @@ export default function AuthScreen() {
     return () => { live = false }
   }, [])
 
-  useEffect(() => { if (user) nav(next, { replace: true }) }, [user, nav, next])
+  // After sign-in, wait briefly for the cloud profile to arrive, then go Home (onboarded) or to onboarding.
+  const [grace, setGrace] = useState(false)
+  useEffect(() => { if (!user) return; const t = window.setTimeout(() => setGrace(true), 3500); return () => window.clearTimeout(t) }, [user])
+  useEffect(() => {
+    if (!user || (status === 'syncing' && !grace)) return
+    const dest = onboarded ? (next === '/onboarding' ? '/' : next) : next === '/' ? '/onboarding' : next
+    nav(dest, { replace: true })
+  }, [user, status, grace, onboarded, next, nav])
 
-  const leave = () => (window.history.length > 1 ? nav(-1) : nav('/', { replace: true }))
+  const leave = () => (hasInAppHistory() ? nav(-1) : nav(onboarded ? '/' : '/welcome', { replace: true }))
 
   const run = async (kind: 'email' | 'google' | 'reset', fn: (a: AuthApi) => Promise<void>) => {
     setError(null); setInfo(null); setBusy(kind)
@@ -72,6 +113,7 @@ export default function AuthScreen() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (!email.trim() || !password) return setError('Enter your email and password.')
     if (mode === 'signup' && password.length < 6) return setError('Choose a password with at least 6 characters.')
     void run('email', async (a) => {
       if (mode === 'signup') {
@@ -90,83 +132,90 @@ export default function AuthScreen() {
   const google = () => void run('google', async (a) => { await a.signInWithGoogle() })
 
   return (
-    <Screen width="focus" className="flex flex-col">
-      <div className="flex h-14 items-center lg:h-16"><BackButton onClick={leave} /></div>
+    <div className="bg-app min-h-dvh lg:grid lg:grid-cols-2">
+      <BrandPanel />
+      <main className="safe-top flex min-h-dvh flex-col px-5 pb-12 md:px-8 lg:px-12 lg:pt-8">
+        <div className="flex h-14 items-center lg:h-16"><BackButton onClick={leave} /></div>
 
-      <Stagger className="mt-6 flex flex-1 flex-col">
-        <Reveal className="flex flex-col items-center text-center">
-          <Logo size={44} />
-          <h1 className="mt-6 text-title">{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h1>
-          <p className="mt-2 max-w-[34ch] text-meta text-fg-2">
-            {mode === 'signin' ? 'Sign in to sync your practice across devices.' : 'Back up your progress and pick up on any device.'}
-          </p>
-        </Reveal>
+        <Stagger className="mx-auto mt-4 flex w-full max-w-[440px] flex-1 flex-col lg:mt-8 lg:justify-center">
+          <Reveal className="flex flex-col items-center text-center">
+            <Logo size={44} className="lg:hidden" />
+            <h1 className="text-title mt-6 lg:mt-0 lg:text-[2rem]">{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h1>
+            <p className="text-meta text-fg-2 mt-2 max-w-[34ch]">
+              {mode === 'signin' ? 'Sign in to sync your practice across devices.' : 'Back up your progress and pick up on any device.'}
+            </p>
+          </Reveal>
 
-        <Reveal className="mt-8">
-          <SegmentedControl<Mode>
-            aria-label="Sign in or create account"
-            value={mode}
-            onChange={(m) => { setMode(m); setError(null); setInfo(null) }}
-            options={[{ value: 'signin', label: 'Sign in' }, { value: 'signup', label: 'Create account' }]}
-          />
-        </Reveal>
+          <Reveal className="mt-8">
+            <SegmentedControl<Mode>
+              aria-label="Sign in or create account"
+              value={mode}
+              onChange={(m) => { setMode(m); setError(null); setInfo(null) }}
+              options={[{ value: 'signin', label: 'Sign in' }, { value: 'signup', label: 'Create account' }]}
+            />
+          </Reveal>
 
-        <Reveal className="mt-6">
-          <Button variant="white" size="lg" full onClick={google} loading={busy === 'google'} disabled={!!busy} icon={<GoogleG />} className="[&>span]:!stroke-0">
-            Continue with Google
-          </Button>
-        </Reveal>
-
-        <Reveal className="my-6 flex items-center gap-4" aria-hidden>
-          <span className="h-px flex-1 bg-line" /><span className="text-micro text-fg-3">OR</span><span className="h-px flex-1 bg-line" />
-        </Reveal>
-
-        <Reveal>
-          <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-            {mode === 'signup' && (
-              <Field icon={<UserIcon />}>
-                <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" aria-label="Name" />
-              </Field>
-            )}
-            <Field icon={<Mail />}>
-              <input className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" inputMode="email" aria-label="Email" required />
-            </Field>
-            <Field
-              icon={<Lock />}
-              trailing={
-                <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="-mr-2 flex size-11 items-center justify-center rounded-full text-fg-2 hover:text-fg">
-                  {show ? <EyeOff className="size-[18px] stroke-[1.75]" /> : <Eye className="size-[18px] stroke-[1.75]" />}
-                </button>
-              }
-            >
-              <input className={inputCls} type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} aria-label="Password" required />
-            </Field>
-
-            {mode === 'signin' && (
-              <button type="button" onClick={forgot} disabled={!!busy} className="self-end px-2 py-1 text-meta text-fg-2 underline-offset-4 hover:text-fg hover:underline">
-                {busy === 'reset' ? 'Sending...' : 'Forgot password?'}
-              </button>
-            )}
-
-            <div role="status" aria-live="polite" className={cn((error || info) && 'mt-1')}>
-              {error && <p className="flex items-start gap-2 rounded-lg bg-[color-mix(in_oklab,var(--color-off)_14%,transparent)] px-4 py-3 text-meta text-fg"><AlertCircle className="mt-0.5 size-4 shrink-0 text-off" aria-hidden />{error}</p>}
-              {info && <p className="flex items-start gap-2 rounded-lg bg-[color-mix(in_oklab,var(--color-ok)_14%,transparent)] px-4 py-3 text-meta text-fg"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />{info}</p>}
-            </div>
-
-            <Button type="submit" size="lg" full loading={busy === 'email'} disabled={!!busy} className="mt-1">
-              {mode === 'signin' ? 'Sign in' : 'Create account'}
+          <Reveal className="mt-6">
+            <Button variant="white" size="lg" full onClick={google} loading={busy === 'google'} disabled={!!busy} icon={<GoogleG />} className="[&>span]:!stroke-0">
+              Continue with Google
             </Button>
-          </form>
-        </Reveal>
+          </Reveal>
 
-        <Reveal className="mt-8 flex flex-col items-center gap-3 text-center">
-          <p className="flex max-w-[40ch] items-start gap-2 text-meta text-fg-2">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Your practice data syncs securely to your account. You can keep using Sonaq without an account.
-          </p>
-          <Button variant="ghost" onClick={leave}>Continue without account</Button>
-        </Reveal>
-      </Stagger>
-    </Screen>
+          <Reveal className="my-6 flex items-center gap-4" aria-hidden>
+            <span className="h-px flex-1 bg-line" /><span className="text-micro text-fg-3">OR</span><span className="h-px flex-1 bg-line" />
+          </Reveal>
+
+          <Reveal>
+            <form onSubmit={submit} className="flex flex-col gap-4" noValidate aria-label={mode === 'signin' ? 'Sign in with email' : 'Create account with email'}>
+              {mode === 'signup' && (
+                <Field id="auth-name" label="Name" icon={<UserIcon />}>
+                  <input id="auth-name" name="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="name" />
+                </Field>
+              )}
+              <Field id="auth-email" label="Email" icon={<Mail />}>
+                <input id="auth-email" name="email" className={inputCls} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} required aria-invalid={!!error || undefined} aria-describedby={error ? 'auth-error' : undefined} />
+              </Field>
+              <Field
+                id="auth-password"
+                label="Password"
+                icon={<Lock />}
+                trailing={
+                  <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} className="text-fg-2 hover:text-fg -mr-2 flex size-11 items-center justify-center rounded-full">
+                    {show ? <EyeOff className="size-[18px] stroke-[1.75]" /> : <Eye className="size-[18px] stroke-[1.75]" />}
+                  </button>
+                }
+              >
+                <input id="auth-password" name="password" className={inputCls} type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={mode === 'signup' ? 'At least 6 characters' : 'Your password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required minLength={mode === 'signup' ? 6 : undefined} aria-invalid={!!error || undefined} aria-describedby={error ? 'auth-error' : undefined} />
+              </Field>
+
+              {mode === 'signin' && (
+                <button type="button" onClick={forgot} disabled={!!busy} className="text-meta text-fg-2 hover:text-fg -mt-1 self-end px-2 py-1 underline-offset-4 hover:underline">
+                  {busy === 'reset' ? 'Sending...' : 'Forgot password?'}
+                </button>
+              )}
+
+              <div id="auth-error" role="alert" aria-live="assertive" className={cn(error && 'mt-1')}>
+                {error && <p className="text-meta text-fg flex items-start gap-2 rounded-lg bg-[color-mix(in_oklab,var(--color-off)_14%,transparent)] px-4 py-3"><AlertCircle className="text-off mt-0.5 size-4 shrink-0" aria-hidden />{error}</p>}
+              </div>
+              <div role="status" aria-live="polite" className={cn(info && 'mt-1')}>
+                {info && <p className="text-meta text-fg flex items-start gap-2 rounded-lg bg-[color-mix(in_oklab,var(--color-ok)_14%,transparent)] px-4 py-3"><CheckCircle2 className="text-ok mt-0.5 size-4 shrink-0" aria-hidden />{info}</p>}
+              </div>
+
+              <Button type="submit" size="lg" full loading={busy === 'email'} disabled={!!busy}>
+                {mode === 'signin' ? 'Sign in' : 'Create account'}
+              </Button>
+            </form>
+          </Reveal>
+
+          <Reveal className="mt-8 flex flex-col items-center gap-3 text-center">
+            <p className="text-meta text-fg-2 flex max-w-[40ch] items-start gap-2">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+              Your practice data syncs securely to your account. You can keep using Sonaq without an account.
+            </p>
+            <Button variant="ghost" onClick={() => nav(onboarded ? '/' : '/onboarding')}>Continue without account</Button>
+          </Reveal>
+        </Stagger>
+      </main>
+    </div>
   )
 }

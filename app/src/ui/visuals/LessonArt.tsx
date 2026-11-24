@@ -17,10 +17,8 @@ function rng(seed: string) {
 
 const W = 200
 const H = 150
-/* Every motif is drawn in a 140x92 box that is centred (and nudged below the module chip)
-   inside the 200x150 canvas, so all lessons share one safe area and visual weight. */
-const BX = 30
-const BY = 42
+/* Every motif is drawn in a 140x92 box, scaled to 80% and centred below the module chip,
+   so all lessons share one safe area and visual weight. Style matches StepArt (thin apricot strokes, dot grid). */
 
 type Motif = (p: { r: () => number }) => React.ReactElement
 
@@ -46,7 +44,7 @@ const PitchEar: Motif = ({ r }) => {
   return (
     <g>
       {[16, 36, 56, 76].map((y) => <line key={y} x1="0" x2="140" y1={y} y2={y} className="la-grid" />)}
-      <path d={'M' + pts.map((p) => `${p.x} ${p.y}`).join(' L')} className="la-soft" />
+      <path d={'M' + pts.map((p) => `${p.x} ${p.y}`).join(' L')} className="la-soft la-dash" />
       {pts.map((p, i) => <ellipse key={i} cx={p.x} cy={p.y} rx="6" ry="4.4" transform={`rotate(-18 ${p.x} ${p.y})`} className={i === steps - 1 ? 'la-fill' : 'la-strong'} />)}
     </g>
   )
@@ -60,7 +58,7 @@ const Rhythm: Motif = ({ r }) => {
       {hits.map((on, i) => {
         const x = 12 + i * 16
         const h = i % 4 === 0 ? 50 : on ? 24 + r() * 16 : 9
-        return <line key={i} x1={x} x2={x} y1={82} y2={82 - h} className={i % 4 === 0 ? 'la-strong' : 'la-soft'} style={{ strokeWidth: i % 4 === 0 ? 4 : 3 }} />
+        return <line key={i} x1={x} x2={x} y1={82} y2={82 - h} className={i % 4 === 0 ? 'la-strong' : 'la-soft'} style={{ strokeWidth: i % 4 === 0 ? 3 : 2 }} />
       })}
       {[0, 4].map((i) => <circle key={i} cx={12 + i * 16} cy={12} r="4.5" className="la-fill" />)}
     </g>
@@ -95,7 +93,7 @@ const ToneStyle: Motif = ({ r }) => {
       <line x1="0" x2="140" y1="46" y2="46" className="la-grid" />
       <path d={wave(28, f, 0)} className="la-strong" />
       <path d={wave(15, f * 2, 1)} className="la-soft" />
-      <path d={wave(7, f * 3, 2)} className="la-soft" style={{ opacity: 0.5 }} />
+      <path d={wave(7, f * 3, 2)} className="la-soft la-dash" />
     </g>
   )
 }
@@ -107,7 +105,7 @@ const SpeechActing: Motif = ({ r }) => (
     {Array.from({ length: 9 }, (_, i) => {
       const h = 8 + r() * 44
       const x = 62 + i * 9
-      return <line key={i} x1={x} x2={x} y1={40 - h / 2} y2={40 + h / 2} className={i % 3 === 1 ? 'la-strong' : 'la-soft'} style={{ strokeWidth: 3 }} />
+      return <line key={i} x1={x} x2={x} y1={40 - h / 2} y2={40 + h / 2} className={i % 3 === 1 ? 'la-strong' : 'la-soft'} style={{ strokeWidth: 2 }} />
     })}
   </g>
 )
@@ -135,30 +133,29 @@ export function LessonArt({ module, seed, className }: LessonArtProps) {
   const Motif = MOTIF[module] ?? VoiceBasics
   const { text, Icon } = LABEL[module] ?? LABEL['voice-basics']
   const gid = `la-g-${hash(seed)}`
-  const gx = 0.42 + r() * 0.16
+  const gx = 0.47 + r() * 0.06
   return (
     <div className={`relative ${className ?? 'size-full'}`} aria-hidden>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 size-full">
         <style>{`
-          .la-strong{fill:none;stroke:var(--color-violet);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
-          .la-soft{fill:none;stroke:var(--color-flare);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
-          .la-grid{stroke:var(--color-fg);stroke-opacity:.1;stroke-width:1}
+          .la-strong{fill:none;stroke:var(--color-violet);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+          .la-soft{fill:none;stroke:var(--color-violet);stroke-width:1;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+          .la-dash{stroke-dasharray:3 4}
+          .la-grid{stroke:var(--color-fg);stroke-opacity:.12;stroke-width:1;stroke-dasharray:2 4}
           .la-fill{fill:var(--color-violet);stroke:none}
-          .la-motif{filter:drop-shadow(0 0 5px color-mix(in oklab,var(--color-violet) 45%,transparent))}
-          :root[data-theme="light"] .la-strong{stroke:var(--color-iris)}
-          :root[data-theme="light"] .la-soft{stroke:var(--color-violet);opacity:.85}
-          :root[data-theme="light"] .la-fill{fill:var(--color-iris)}
-          :root[data-theme="light"] .la-motif{filter:none}
         `}</style>
         <defs>
-          <radialGradient id={gid} cx={gx} cy="0.58" r="0.5">
-            <stop offset="0" stopColor="var(--color-violet)" stopOpacity="0.34" />
-            <stop offset="0.6" stopColor="var(--color-violet)" stopOpacity="0.1" />
+          <radialGradient id={gid} cx={gx} cy="0.56" r="0.5">
+            <stop offset="0" stopColor="var(--color-violet)" stopOpacity="0.28" />
             <stop offset="1" stopColor="var(--color-violet)" stopOpacity="0" />
           </radialGradient>
+          <pattern id={`${gid}-d`} width="12" height="12" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r="0.8" fill="var(--color-fg-3)" opacity=".35" />
+          </pattern>
         </defs>
+        <rect width={W} height={H} fill={`url(#${gid}-d)`} />
         <rect width={W} height={H} fill={`url(#${gid})`} />
-        <g className="la-motif" transform={`translate(${BX} ${BY})`}><Motif r={r} /></g>
+        <g transform={`translate(100 86) scale(0.8) translate(${-70} ${-46})`}><Motif r={r} /></g>
       </svg>
       <span className="text-fg-2 border-line absolute left-2.5 top-2.5 inline-flex h-5 items-center gap-1 rounded-full border bg-[var(--glass-bg)] pl-1.5 pr-2 text-[11px] font-semibold leading-none tracking-wide backdrop-blur-sm">
         <Icon className="size-3 text-violet [&]:stroke-[2]" />

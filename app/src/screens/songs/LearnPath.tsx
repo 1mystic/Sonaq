@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AlertCircle, ArrowRight, Check, Ear, Headphones, Mic, Music, Play, Repeat2, Square, Turtle, Waves } from 'lucide-react'
 import { midiToNote, playNote } from '@/audio'
 import { getExercise } from '@/content'
-import { Badge, Button, Card, Chip, PitchTrace, ProgressRing, StatTile, cn, useToast } from '@/ui'
+import { Badge, Button, Card, Chip, PitchTrace, ProgressRing, Select, StatTile, cn, useToast } from '@/ui'
 import type { PitchTarget } from '@/ui'
 import { useSettings } from '@/store'
 import { beatTimes, contourToNotes, notesToPhrases } from '@/songs/analysis'
@@ -215,21 +215,20 @@ export function LearnPath({ song, update, player, state, position, run, sections
         {practice && <Badge tone="accent">Best {practice.bestScore}</Badge>}
       </div>
 
-      <label className="mt-3 block text-meta text-fg-2">
-        Section
-        <select
-          value={whole ? '__all' : selectedId}
-          onChange={(e) => {
-            if (run.running) run.stop()
-            if (e.target.value === '__all') setStep('full')
-            else { onSelect(e.target.value); if (step === 'full') setStep('along') }
-          }}
-          className="field mt-1 h-12 w-full rounded-md px-3 text-body text-fg"
-        >
-          {sections.map((s) => <option key={s.id} value={s.id}>{s.name} ({fmtTime(s.start)} to {fmtTime(s.end)})</option>)}
-          <option value="__all">Whole song</option>
-        </select>
-      </label>
+      <Select
+        className="mt-3"
+        label="Section"
+        value={whole ? '__all' : selectedId}
+        onChange={(v) => {
+          if (run.running) run.stop()
+          if (v === '__all') setStep('full')
+          else { onSelect(v); if (step === 'full') setStep('along') }
+        }}
+        options={[
+          ...sections.map((s) => ({ value: s.id, label: `${s.name} (${fmtTime(s.start)} to ${fmtTime(s.end)})` })),
+          { value: '__all', label: 'Whole song' },
+        ]}
+      />
 
       <ol className="mt-4 grid grid-cols-5 gap-1.5" aria-label="Learning steps">
         {STEPS.map((s, i) => {

@@ -15,7 +15,7 @@ const PROFILE = {
   dailyMinutes: 20, languages: ['en', 'ja', 'hi'], toneDeafConcern: false, createdAt: 1700000000000, onboarded: true,
 }
 const ROUTES = [
-  '/', '/session', '/practice', '/learn', '/learn/voice-basics', '/lesson/les-voice-basics-registers', '/tracks', '/tracks/voice-actor', '/tracks/executive-presence',
+  '/', '/welcome', '/session', '/practice', '/learn', '/learn/voice-basics', '/lesson/les-voice-basics-registers', '/tracks', '/tracks/voice-actor', '/tracks/executive-presence',
   '/languages', '/languages/zh', '/studio', '/archive', '/songs', '/profile', '/settings', '/auth', '/brand',
   '/instruments', '/instruments/tuner', '/instruments/chords', '/instruments/piano', '/instruments/pitch-pipe', '/instruments/drone', '/instruments/transpose', '/instruments/tempo',
   '/instruments/metronome', '/instruments/range', '/instruments/keys',
@@ -46,15 +46,15 @@ async function session(theme, viewport) {
   return { ctx, page }
 }
 
-// 1. Fresh visitor lands on onboarding
+// 1. Fresh visitor lands on the welcome page
 {
   const ctx = await browser.newContext({ viewport: VIEWPORTS.mobile })
   const page = await ctx.newPage()
-  page.on('pageerror', (e) => failures.push(`pageerror onboarding: ${e.message}`))
+  page.on('pageerror', (e) => failures.push(`pageerror welcome: ${e.message}`))
   await page.goto(BASE + '/')
   await page.waitForTimeout(800)
-  if (!page.url().includes('/onboarding')) failures.push('fresh user was not redirected to /onboarding')
-  await page.screenshot({ path: `${OUT}/onboarding-mobile.png` })
+  if (!page.url().includes('/welcome')) failures.push('fresh user was not redirected to /welcome')
+  await page.screenshot({ path: `${OUT}/welcome-mobile.png` })
   await ctx.close()
 }
 

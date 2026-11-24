@@ -6,10 +6,11 @@ import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2,
 import { BottomNav, PageTransition, Sheet, Sidebar, ToastProvider, Toaster } from '@/ui'
 import { Logo } from '@/brand'
 import { useUser, useProgress, useStreak, useSettings, applyTheme, applyAppearance } from '@/store'
-import { initCloudSync } from '@/store/cloud'
+import { initCloudSync, useCloudStore } from '@/store/cloud'
 import { setMasterVolume, setRmsGate } from '@/audio'
 
 const Home = lazy(() => import('@/screens/Home'))
+const Landing = lazy(() => import('@/screens/landing/Landing'))
 const Onboarding = lazy(() => import('@/screens/onboarding/Onboarding'))
 const Session = lazy(() => import('@/screens/Session'))
 const Profile = lazy(() => import('@/screens/Profile'))
@@ -171,11 +172,27 @@ function MoreButton() {
 }
 
 /** Full-screen flows hide the bottom nav. */
-const NO_NAV = [/^\/auth/, /^\/onboarding/, /^\/session/, /^\/exercise\//, /^\/lesson\//, /^\/dev/]
+const NO_NAV = [/^\/welcome/, /^\/auth/, /^\/onboarding/, /^\/session/, /^\/exercise\//, /^\/lesson\//, /^\/dev/]
+
+/** Where a visitor with no finished onboarding belongs: signed-in users finish onboarding, new visitors see the landing page. */
+function EntryRedirect() {
+  const user = useCloudStore((s) => s.user)
+  const status = useCloudStore((s) => s.status)
+  // A signed-in user's profile may still be arriving from the cloud: wait before deciding.
+  const [waited, setWaited] = useState(false)
+  useEffect(() => { const t = window.setTimeout(() => setWaited(true), 4000); return () => window.clearTimeout(t) }, [])
+  if (user && status === 'syncing' && !waited) return <div className="bg-app min-h-dvh" />
+  return <Navigate to={user ? '/onboarding' : '/welcome'} replace />
+}
 
 function RequireOnboarded({ children }: { children: ReactNode }) {
   const onboarded = useUser((s) => s.profile.onboarded)
-  return onboarded ? <>{children}</> : <Navigate to="/onboarding" replace />
+  return onboarded ? <>{children}</> : <EntryRedirect />
+}
+
+function FallbackRoute() {
+  const onboarded = useUser((s) => s.profile.onboarded)
+  return onboarded ? <Navigate to="/" replace /> : <EntryRedirect />
 }
 
 function Shell() {
@@ -211,6 +228,7 @@ function Shell() {
       <Suspense fallback={<div className="bg-app min-h-dvh" />}>
         <PageTransition key={pathname}>
         <Routes>
+          <Route path="/welcome" element={<Landing />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/" element={<RequireOnboarded><Home /></RequireOnboarded>} />
           <Route path="/session" element={<RequireOnboarded><Session /></RequireOnboarded>} />
@@ -240,7 +258,7 @@ function Shell() {
           <Route path="/archive/:id" element={<ArchiveDetail />} />
           <Route path="/songs" element={<Songs />} />
           <Route path="/songs/:id" element={<SongDetail />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<FallbackRoute />} />
         </Routes>
         </PageTransition>
       </Suspense>
