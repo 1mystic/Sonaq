@@ -242,3 +242,9 @@ Bottom nav: Home · Practice · Learn · Profile (Tools are reached from Home an
    - near-identical components that should be one shared component
    - Decide per case: keep one, link the others to it, or delete. Record each removal in the audit report.
 8. **Deliverables:** a short audit report, fixes for every gap found, the new routes added to `app/e2e/smoke.mjs`, and screenshots at each width saved for the README.
+
+---
+
+## 11. Later phase: VoxSense ML model (plan only)
+
+An on-device (browser WASM, ONNX Runtime Web) vocal technique and quality model: register (continuous chest to head), technique tags and an advisory strain score. It is trained on the Kaggle free tier, using a WavLM/MERT teacher distilled into a tiny student. The student uses a novel **Pitch-Conditioned Register Gating** mechanism (F0-FiLM, pitch-adversarial branch and ordinal register prototypes). The full lifecycle, datasets, cleaning, transforms, training notebooks, evaluation, go/no-go gates and integration plan are in [docs/ML-PLAN.md](docs/ML-PLAN.md). It is integrated only if the gates pass.
