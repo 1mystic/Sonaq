@@ -36,7 +36,7 @@ const lessons: Lesson[] = [
       { type: 'text', md: 'Many people say "I am tone deaf". The science says that is rare. **Congenital amusia**, a true difficulty perceiving pitch differences, affects roughly **1.5%** of people. Meanwhile around **10 to 15%** of adults are what researchers call **poor-pitch singers**.' },
       { type: 'text', md: 'Poor-pitch singers can usually hear that notes differ. The gap is in the **mapping** between what they hear and how to move their voice to match it. Mapping is a skill, and skills can be trained.' },
       { type: 'visual', visual: { kind: 'pitch-ladder', notes: ['C4', 'D4', 'E4', 'F4', 'G4'], highlight: 'E4' }, caption: 'Seeing your pitch against a target (like a ladder) gives your brain the missing feedback.' },
-      { type: 'callout', tone: 'tip', md: 'Research on pitch training reports bigger gains when learners get **visual feedback** of their pitch than with listening alone. That is why Resona shows your pitch live.' },
+      { type: 'callout', tone: 'tip', md: 'Research on pitch training reports bigger gains when learners get **visual feedback** of their pitch than with listening alone. That is why Sonaq shows your pitch live.' },
       { type: 'listen', label: 'Is the second note higher or lower?', notes: ['C4', 'G4'], bpm: 60 },
       { type: 'text', md: '**Start small**\n1. Tell higher from lower.\n2. Slide your voice and stop when it matches.\n3. Match single notes.\n4. Match short patterns.\nGo slowly, in a low and comfortable range.' },
       { type: 'callout', tone: 'warning', md: 'This app is not a diagnosis. If you cannot enjoy music or recognise familiar tunes at all, a hearing professional can check for amusia or hearing issues.' },

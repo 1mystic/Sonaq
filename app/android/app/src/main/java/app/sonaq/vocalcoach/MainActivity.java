@@ -1,4 +1,4 @@
-package app.resona.vocalcoach;
+package app.sonaq.vocalcoach;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -13,12 +13,12 @@ const arc = (r: number) => {
   return `M${x} ${y1}A${r} ${r} 0 0 1 ${x} ${y2}`
 }
 
-/** The Resona mark: stem + two resonance arcs. 'tile' (default) is the app-icon tile, 'glass' the bare gradient mark, 'mono' uses currentColor. */
+/** The Sonaq mark: stem + two resonance arcs. 'tile' (default) is the app-icon tile, 'glass' the bare gradient mark, 'mono' uses currentColor. */
 export function LogoMark({ size = 36, className, variant = 'tile' }: LogoMarkProps) {
   const id = useId().replace(/:/g, '')
   const stroke = variant === 'mono' ? 'currentColor' : `url(#g${id})`
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" className={className} role="img" aria-label="Resona" style={{ flexShrink: 0 }}>
+    <svg width={size} height={size} viewBox="0 0 48 48" className={className} role="img" aria-label="Sonaq" style={{ flexShrink: 0 }}>
       <defs>
         <linearGradient id={`g${id}`} x1="10" y1="8" x2="36" y2="40" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FFFFFF" /><stop offset=".5" stopColor="#EFDCCB" /><stop offset="1" stopColor="#D8AD8C" />
@@ -48,7 +48,7 @@ export function LogoMark({ size = 36, className, variant = 'tile' }: LogoMarkPro
 export function Wordmark({ size = 20, className }: { size?: number; className?: string }) {
   return (
     <span className={'font-sans font-bold leading-none ' + (className ?? '')} style={{ fontSize: size, letterSpacing: '-0.035em', fontWeight: 700 }}>
-      Resona
+      Sonaq
     </span>
   )
 }

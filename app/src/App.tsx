@@ -2,8 +2,8 @@
    each path below MUST default-export a React component. HashRouter = works in Capacitor (file://). */
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, SlidersHorizontal, Piano, Play, Flame } from 'lucide-react'
-import { BottomNav, Sidebar, ToastProvider, Toaster } from '@/ui'
+import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, SlidersHorizontal, Piano, Play, Flame, Sun, Moon, Settings } from 'lucide-react'
+import { BottomNav, PageTransition, Sidebar, ToastProvider, Toaster } from '@/ui'
 import { Logo } from '@/brand'
 import { useUser, useProgress, useStreak, useSettings, applyTheme } from '@/store'
 
@@ -25,7 +25,7 @@ const Tuner = lazy(() => import('@/screens/tools/Tuner'))
 const MetronomeTool = lazy(() => import('@/screens/tools/MetronomeTool'))
 const RangeTool = lazy(() => import('@/screens/tools/RangeTool'))
 const RecorderTool = lazy(() => import('@/screens/tools/RecorderTool'))
-const Instruments = lazy(() => import('@/screens/Instruments'))
+const InstrumentsRouter = lazy(() => import('@/screens/instruments/InstrumentsRouter'))
 const Showcase = lazy(() => import('@/ui/Showcase'))
 const BrandKit = lazy(() => import('@/brand/BrandKit'))
 
@@ -45,7 +45,7 @@ const EXPLORE = [
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-3" aria-label="Resona home">
+    <Link to="/" className="flex items-center gap-3" aria-label="Sonaq home">
       <Logo size={36} />
     </Link>
   )
@@ -65,6 +65,48 @@ function SidebarFooter() {
         <span className="bg-accent inline-flex size-8 items-center justify-center rounded-full transition group-hover:scale-105"><Play size={14} className="fill-current" /></span>
       </div>
     </Link>
+  )
+}
+
+/** Light/dark toggle. Flips the *resolved* theme (system → explicit). */
+function useThemeToggle() {
+  const theme = useSettings((x) => x.theme)
+  const set = useSettings((x) => x.set)
+  const prefersLight = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches
+  const isLight = theme === 'light' || (theme === 'system' && prefersLight)
+  return { isLight, toggle: () => set({ theme: isLight ? 'dark' : 'light' }) }
+}
+
+function ThemeIconButton({ className }: { className?: string }) {
+  const { isLight, toggle } = useThemeToggle()
+  const label = isLight ? 'Switch to dark theme' : 'Switch to light theme'
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className={'interactive text-fg-2 hover:text-fg inline-flex items-center justify-center rounded-full [&>svg]:stroke-[1.75] ' + (className ?? 'size-14 [&>svg]:size-[22px]')}
+    >
+      {isLight ? <Moon /> : <Sun />}
+    </button>
+  )
+}
+
+function SidebarSettings() {
+  const { isLight } = useThemeToggle()
+  return (
+    <div className="mt-3 flex items-center gap-2">
+      <Link
+        to="/profile"
+        className="interactive text-fg-2 hover:text-fg text-body flex h-11 flex-1 items-center gap-3 rounded-md px-3 font-medium"
+      >
+        <Settings size={20} strokeWidth={1.75} />
+        <span className="truncate">Settings</span>
+        <span className="text-meta text-fg-3 ml-auto">{isLight ? 'Light' : 'Dark'}</span>
+      </Link>
+      <ThemeIconButton className="surface-2 size-11 rounded-md [&>svg]:size-5" />
+    </div>
   )
 }
 
@@ -95,9 +137,10 @@ function Shell() {
 
   return (
     <>
-      {showNav && <Sidebar primary={NAV} secondary={EXPLORE} brand={<Brand />} footer={onboarded ? <SidebarFooter /> : undefined} />}
+      {showNav && <Sidebar primary={NAV} secondary={EXPLORE} brand={<Brand />} footer={<>{onboarded && <SidebarFooter />}<SidebarSettings /></>} />}
       <div className={showNav ? 'lg:pl-[248px]' : undefined}>
       <Suspense fallback={<div className="bg-app min-h-dvh" />}>
+        <PageTransition key={pathname}>
         <Routes>
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/" element={<RequireOnboarded><Home /></RequireOnboarded>} />
@@ -117,14 +160,15 @@ function Shell() {
           <Route path="/tools/range" element={<RangeTool />} />
           <Route path="/tools/recorder" element={<RecorderTool />} />
           <Route path="/profile" element={<RequireOnboarded><Profile /></RequireOnboarded>} />
-          <Route path="/instruments" element={<Instruments />} />
+          <Route path="/instruments/*" element={<InstrumentsRouter />} />
           <Route path="/dev/ui" element={<Showcase />} />
           <Route path="/brand" element={<BrandKit />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </PageTransition>
       </Suspense>
       </div>
-      {showNav && <BottomNav items={NAV} />}
+      {showNav && <BottomNav items={NAV} trailing={<ThemeIconButton />} />}
       <Toaster />
     </>
   )

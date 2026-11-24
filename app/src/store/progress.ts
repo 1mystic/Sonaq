@@ -99,7 +99,7 @@ export const useProgress = create<ProgressState>()(
       resetProgress: () => set({ skills: [], history: [], restUntil: {}, trackStartedAt: 0, trackId: undefined, todaySession: null }),
     }),
     {
-      name: 'resona-progress',
+      name: 'sonaq-progress',
       version: 1,
       migrate: (persisted) => {
         const p = (persisted ?? {}) as Partial<ProgressState>

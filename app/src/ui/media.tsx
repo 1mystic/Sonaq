@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ChevronRight, Heart, Mic, Pause, Play, Square } from 'lucide-react'
+import { ArrowRight, ChevronRight, Clock, Heart, Mic, Pause, Play, Square } from 'lucide-react'
 import { cn } from './cn'
 import { IconButton } from './controls'
 import { ProgressRing } from './layout'
@@ -9,9 +9,12 @@ export type Thumb =
   | { kind: 'image'; src: string; alt?: string }
   | { kind: 'gradient'; icon?: ReactNode }
   | { kind: 'icon'; icon: ReactNode }
+  /** Custom illustration (e.g. <LessonArt/>) */
+  | { kind: 'art'; node: ReactNode }
 
 function ThumbView({ thumb, className }: { thumb: Thumb; className?: string }) {
   if (thumb.kind === 'image') return <img src={thumb.src} alt={thumb.alt ?? ''} className={cn('object-cover', className)} />
+  if (thumb.kind === 'art') return <span className={cn('block overflow-hidden', className)} aria-hidden>{thumb.node}</span>
   return (
     <span
       className={cn(
@@ -87,7 +90,7 @@ export function ListRow({ thumb, title, subtitle, meta, playing, progress = 0, o
       {trailing ?? (!onPlay && !playing ? (
         <ChevronRight className="text-fg-3 mr-1 size-5 shrink-0" aria-hidden />
       ) : (
-        <ProgressRing value={playing ? progress : 0} size={44} stroke={3} className={cn(!playing && '[&_svg]:opacity-0')}>
+        <ProgressRing value={playing ? progress : 0} size={44} stroke={3} className={cn(!playing && '[&>svg]:opacity-0')}>
           <button
             type="button"
             onClick={onPlay}
@@ -107,6 +110,10 @@ export interface MediaTileProps {
   thumb: Thumb
   title: string
   meta?: string
+  /** Optional structured meta: shows a clock + "N min". Falls back to parsing "N min · Level L" from `meta`. */
+  minutes?: number
+  /** 1-5, shown as dots */
+  level?: number
   cta?: string
   onCta?: () => void
   onPress?: () => void
@@ -114,33 +121,82 @@ export interface MediaTileProps {
   onLike?: () => void
   className?: string
 }
-export function MediaTile({ thumb, title, meta, cta = 'Start', onCta, onPress, liked, onLike, className }: MediaTileProps) {
+/* Art frame: 4:3, glassy gradient, top hairline, bottom inset shadow, dot texture. Both themes. */
+const FRAME_CSS = `
+.mt-frame{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:16px;isolation:isolate;
+  background:linear-gradient(145deg,color-mix(in oklab,var(--color-violet) 16%,var(--color-ink-900)),var(--color-ink-900) 70%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.16),inset 0 -14px 22px -12px rgb(0 0 0/.5),0 0 0 1px var(--color-line);--mt-sheen:.07}
+.mt-frame::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(135deg,rgb(255 255 255/var(--mt-sheen)),transparent 55%);transition:opacity 300ms ease-out;opacity:.9}
+.mt-frame::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.07;color:var(--color-fg);
+  background-image:radial-gradient(currentColor 0.8px,transparent 1px);background-size:12px 12px}
+.mt-card:hover .mt-frame::before{opacity:1;--mt-sheen:.14}
+:root[data-theme="light"] .mt-frame{
+  background:linear-gradient(145deg,#fff,color-mix(in oklab,var(--color-flare) 38%,#F6F6F8) 120%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/1),inset 0 -12px 20px -12px rgb(150 158 176/.45),0 0 0 1px var(--color-line);--mt-sheen:.5}
+:root[data-theme="light"] .mt-card:hover .mt-frame::before{--mt-sheen:.85}
+@media (hover:hover){.mt-card:hover .mt-art{transform:scale(1.03)}}
+`
+const LEVEL_RE = /^\s*(\d+)\s*min\s*[·•-]\s*Level\s*(\d)\s*$/i
+
+export function MediaTile({ thumb, title, meta, minutes, level, cta = 'Start', onCta, onPress, liked, onLike, className }: MediaTileProps) {
+  const m = meta ? LEVEL_RE.exec(meta) : null
+  const mins = minutes ?? (m ? Number(m[1]) : undefined)
+  const lvl = level ?? (m ? Number(m[2]) : undefined)
+  const metaText = mins !== undefined ? `${mins} min` : m ? undefined : meta
   return (
-    <div className={cn('surface-1 group lift relative h-[220px] w-40 overflow-hidden rounded-xl transition duration-200 ease-out hover:border-line-strong active:scale-[0.97]', className)}>
-      <ThumbView thumb={thumb} className="absolute inset-0 size-full [&>svg]:size-10" />
-      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" aria-hidden />
-      <div className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-[var(--fill-tint)] transition-transform duration-[280ms] ease-out group-hover:scale-x-100" aria-hidden />
-      {onPress && <button type="button" onClick={onPress} aria-label={title} className="absolute inset-0" />}
+    <div className={cn('surface-1 mt-card group relative flex w-44 flex-col overflow-hidden rounded-xl p-2 transition duration-300 ease-out hover:border-line-strong hover:-translate-y-0.5 hover:shadow-e2 active:scale-[0.97]', className)}>
+      <style>{FRAME_CSS}</style>
+      <div className="mt-frame">
+        <div className="mt-art absolute inset-0 z-[1] transition-transform duration-300 ease-out">
+          {thumb.kind === 'image' ? (
+            <ThumbView thumb={thumb} className="absolute inset-0 size-full" />
+          ) : thumb.kind === 'art' ? (
+            <ThumbView thumb={thumb} className="absolute inset-0 size-full" />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center text-violet [&>svg]:size-9 [&>svg]:stroke-[1.5]" aria-hidden>
+              <span className="absolute size-24 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-violet)_32%,transparent),transparent)]" />
+              <span className="relative">{thumb.icon}</span>
+            </span>
+          )}
+        </div>
+      </div>
+      {onPress && <button type="button" onClick={onPress} aria-label={title} className="absolute inset-0 z-[1] rounded-xl" />}
       {onLike && (
         <IconButton
           variant="glass"
           size={32}
-          className="absolute right-3 top-3"
+          className="absolute right-4 top-4 z-[3]"
           aria-label={liked ? `Unlike ${title}` : `Like ${title}`}
           aria-pressed={liked}
           onClick={onLike}
           icon={<Heart className={cn('!size-4', liked && 'fill-flare text-flare')} />}
         />
       )}
-      <div className="pointer-events-none absolute inset-x-3 bottom-3 text-white">
-        <p className="truncate text-body font-semibold">{title}</p>
-        {meta && <p className="mb-2 truncate text-meta text-white/70">{meta}</p>}
+      <div className="pointer-events-none relative z-[2] px-1.5 pt-3 pb-0.5">
+        <p className="text-body text-fg line-clamp-1 font-semibold" title={title}>{title}</p>
+        {(metaText || lvl !== undefined || mins !== undefined) && (
+          <div className="text-meta text-fg-2 mt-1 flex items-center justify-between gap-2">
+            <span className="flex min-w-0 items-center gap-1">
+              {mins !== undefined && <Clock className="size-3.5 shrink-0" aria-hidden />}
+              <span className="truncate">{metaText}</span>
+            </span>
+            {lvl !== undefined && (
+              <span className="flex shrink-0 items-center gap-0.5" role="img" aria-label={`Level ${lvl} of 5`}>
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <span key={i} className={cn('size-1 rounded-full', i <= lvl ? 'bg-violet' : 'bg-[var(--color-line-strong)]')} />
+                ))}
+              </span>
+            )}
+          </div>
+        )}
         <button
           type="button"
-          onClick={onCta}
-          className="pointer-events-auto interactive relative mt-2 h-9 w-full rounded-full bg-paper text-meta font-semibold text-on-light"
+          onClick={onCta ?? onPress}
+          className="pointer-events-auto interactive glass text-meta text-fg relative mt-3 flex h-11 w-full items-center justify-between rounded-full pl-4 pr-3 font-semibold"
         >
           {cta}
+          <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" aria-hidden />
         </button>
       </div>
     </div>

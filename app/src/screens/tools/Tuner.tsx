@@ -123,7 +123,7 @@ export default function Tuner() {
 
       <Reveal className="mt-8 lg:mt-4">
         <h2 className="mb-4 text-section font-semibold">Live pitch</h2>
-        <PitchTrace frames={history} now={now} minMidi={Math.max(24, center - 12)} maxMidi={Math.min(96, center + 12)} height={220} className="rounded-xl lg:[&_canvas]:!h-[320px]" />
+        <PitchTrace frames={history} now={now} minMidi={Math.max(24, center - 12)} maxMidi={Math.min(96, center + 12)} height={220} className="rounded-xl" />
         {!on && <p className="mt-2 text-meta text-fg-2">Tap Listen and sing or hum a note.</p>}
       </Reveal>
       </div>

@@ -1,8 +1,8 @@
-# Resona: adaptive vocal coach (master plan)
+# Sonaq: adaptive vocal coach (master plan)
 
 Mobile-first PWA, which becomes an Android APK through Capacitor. This document is the source of truth for every agent. Visual rules are in [DESIGN.md](DESIGN.md) and data contracts in [app/src/types.ts](app/src/types.ts).
 
-> `Sunleaf Keys.zip` (synth-learning prototype) is **out of scope**. Do not read it or use its styles. It will be imported later into the `/instruments` route and restyled to this theme.
+> `Sunleaf Keys.zip` (the user's keyboard-learning prototype) is being ported into Instrument mode at `/instruments/keys`, restyled to this theme. Its original styles are never used.
 
 ---
 
@@ -44,7 +44,7 @@ Sources: pitchy (github.com/ianprime0509/pitchy) · Peretz & Vuvan 2017 amusia p
 8. **Languages (World Voice)**: pick a pack → phoneme cards (sound, IPA, hint, play reference via SpeechSynthesis when available) → exercises.
 9. **Tools (console style)**: Tuner (LCD note plus cents needle), Metronome (Knob for BPM, LED readout, tap tempo), Range Meter, Drone/reference pitch, Recorder with playback.
 10. **Profile & progress**: stats tiles, skill radar/bars, streak, history, settings (voice type, range re-test, daily minutes, track, languages, reset).
-11. **Instruments** (`/instruments`): placeholder for the later Sunleaf import.
+11. **Instrument mode** (`/instruments`): tuner (guitar/bass/uke/violin…), chord library, piano, pitch pipe, drone/tanpura, transposer, tap tempo + metronome sync, and the Keys course (ported Sunleaf).
 
 ## 3. Adaptive engine (src/engine)
 
@@ -102,10 +102,10 @@ startDrone(n: NoteName): () => void
 stopAll(): void
 // metronome.ts  (lookahead scheduler, sample-accurate)
 createMetronome(): { start(bpm: number, beatsPerBar: number, onBeat?: (beat: number, time: number) => void): void; stop(): void; setBpm(b: number): void; isRunning(): boolean }
-// onset.ts — detect claps/voice onsets for rhythm: startOnsets(cb:(t:number)=>void): Promise<()=>void>
+// onset.ts: detect claps/voice onsets for rhythm: startOnsets(cb:(t:number)=>void): Promise<()=>void>
 // recorder.ts
 startRecording(): Promise<{ stop(): Promise<Blob> }>
-// speech.ts — speak(text, lang): uses SpeechSynthesis if a voice exists; returns boolean
+// speech.ts: speak(text, lang): uses SpeechSynthesis if a voice exists; returns boolean
 // hooks.ts
 usePitch(active: boolean): { frame: PitchFrame | null; history: PitchFrame[] /* last ~6 s */; error: string | null }
 useMetronome(): {...}

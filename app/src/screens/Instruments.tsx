@@ -1,29 +1,62 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Piano } from 'lucide-react'
-import { ConsolePanel, Knob, LCD, Led, Reveal, Screen, TopBar, Button } from '@/ui'
+import { ArrowRight, AudioLines, Guitar, Hand, Piano, Waves, Wind, ArrowUpDown, Gauge } from 'lucide-react'
+import { Card, ConsolePanel, Led, ResponsiveGrid, Reveal, Screen, Stagger, TopBar } from '@/ui'
+import type { ReactNode } from 'react'
+
+const TOOLS: { to: string; icon: ReactNode; title: string; desc: string }[] = [
+  { to: 'tuner', icon: <Gauge />, title: 'Tuner', desc: 'Chromatic and instrument tuning with presets and A4 calibration.' },
+  { to: 'chords', icon: <Guitar />, title: 'Chord library', desc: 'Guitar, ukulele and piano chord shapes with strum playback.' },
+  { to: 'piano', icon: <Piano />, title: 'Piano', desc: 'A two-octave keyboard you can play by touch or computer keys.' },
+  { to: 'pitch-pipe', icon: <Wind />, title: 'Pitch pipe', desc: 'Hold any of 12 notes, or an instrument string, as a reference.' },
+  { to: 'drone', icon: <Waves />, title: 'Drone and tanpura', desc: 'A steady Sa for riyaz, with plucked tanpura patterns.' },
+  { to: 'transpose', icon: <ArrowUpDown />, title: 'Transpose and capo', desc: 'Shift a chord progression and find an easy capo position.' },
+  { to: 'tempo', icon: <Hand />, title: 'Tap tempo', desc: 'Tap a beat, send it to the metronome, or train your speed.' },
+]
 
 export default function Instruments() {
   const nav = useNavigate()
-  const [v, setV] = useState(30)
   return (
-    <Screen width="focus">
-      <TopBar title="Instruments" onBack={() => nav(-1)} />
-      <Reveal className="mt-6">
-        <ConsolePanel className="flex flex-col items-center gap-5">
-          <div className="flex w-full items-center justify-between">
-            <span className="flex items-center gap-2 text-micro uppercase text-fg-2"><Piano className="size-4" aria-hidden /> Synth &amp; Keys</span>
-            <span className="flex items-center gap-2 text-micro uppercase text-fg-2">Standby <Led color="amber" on /></span>
-          </div>
-          <LCD className="w-full" caption="Coming soon: Synth & Keys" value="SOON" subs={['Keys', 'Synth', 'Theory']} />
-          <Knob value={v} onChange={setV} label="Anticipation" valueText={`${Math.round(v)}%`} size={128} />
-        </ConsolePanel>
-        <h2 className="mt-8 text-title font-bold">Instrument lessons are on the way</h2>
-        <p className="mt-2 text-body text-fg-2">
-          Soon you will be able to learn keys and synth sounds alongside your voice training. For now, your session and tracks keep growing your ear.
-        </p>
-        <Button className="mt-6" variant="surface" onClick={() => nav('/practice')}>Browse practice</Button>
+    <Screen>
+      <TopBar title="Instrument mode" onBack={() => nav(-1)} />
+      <Reveal>
+        <p className="mt-2 text-meta text-fg-2">Your Sonaq toolkit</p>
+        <h2 className="max-w-[18ch] text-display font-bold">Play along with <span className="italic text-accent">every</span> instrument</h2>
+        <p className="mt-2 max-w-[56ch] text-body text-fg-2">Learn keys, tune up, find a chord or set a drone. Everything works offline once loaded.</p>
       </Reveal>
+
+      <Reveal className="mt-6">
+        <ConsolePanel className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:p-7">
+          <div className="min-w-0">
+            <span className="flex items-center gap-2 text-micro uppercase text-white/60"><Led on color="amber" label="Featured" /> Featured course</span>
+            <h2 className="mt-2 text-title font-bold text-white">Keys course</h2>
+            <p className="mt-1 max-w-[52ch] text-body text-white/70">Learn the piano keyboard step by step: notes, scales, chords and simple songs, with your ear as the guide.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => nav('/instruments/keys')}
+            className="interactive-accent inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-accent px-6 text-body font-semibold text-on-accent shadow-glow active:scale-[0.97] md:self-center"
+          >
+            <Piano className="size-5" aria-hidden /> Start the course <ArrowRight className="size-4" aria-hidden />
+          </button>
+        </ConsolePanel>
+      </Reveal>
+
+      <Reveal className="mt-8"><h2 className="mb-4 flex items-center gap-2 text-section font-semibold"><AudioLines className="size-5 text-fg-2" aria-hidden /> Tools</h2></Reveal>
+      <Stagger>
+        <ResponsiveGrid base={1} md={2} xl={3} gap={4}>
+          {TOOLS.map((t) => (
+            <Card key={t.to} interactive onClick={() => nav(`/instruments/${t.to}`)} aria-label={t.title} className="h-full">
+              <div className="flex items-start gap-4">
+                <span className="surface-2 inline-flex size-12 shrink-0 items-center justify-center rounded-md text-fg [&>svg]:size-[22px] [&>svg]:stroke-[1.75]">{t.icon}</span>
+                <div className="min-w-0">
+                  <h3 className="text-body font-semibold">{t.title}</h3>
+                  <p className="mt-0.5 text-meta text-fg-2">{t.desc}</p>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </ResponsiveGrid>
+      </Stagger>
     </Screen>
   )
 }

@@ -1,4 +1,4 @@
-/* Motion primitives — the ONE entrance system for the app (see DESIGN.md §7).
+/* Motion primitives: the ONE entrance system for the app (see DESIGN.md §7).
    Reveal: fade + 12px rise on mount/scroll-into-view. Stagger: reveals children in sequence.
    API is a contract used by screens; ui-polish may refine visuals but keep props. */
 import { Children, type ReactNode } from 'react'

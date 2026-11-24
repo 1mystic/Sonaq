@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "178942926446",
+    "project_id": "sonaq-e3c8d",
+    "storage_bucket": "sonaq-e3c8d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:178942926446:android:ce60ec37746fbe33ab107f",
+        "android_client_info": {
+          "package_name": "app.sonaq.vocalcoach"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "178942926446-187n88f4fpk06mcjno7v03rb90le6dh0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.sonaq.vocalcoach",
+            "certificate_hash": "18c142afea7198c4beb0af1c6f3b7fe163f81499"
+          }
+        },
+        {
+          "client_id": "178942926446-ulir6lde66qrr7uc07ujdfnn0dgifqpp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgBKB-b81mfhwSFyJL-AqmK-8t1LBwNBg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "178942926446-ulir6lde66qrr7uc07ujdfnn0dgifqpp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

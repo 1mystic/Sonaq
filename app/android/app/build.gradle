@@ -1,15 +1,15 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "app.resona.vocalcoach"
+    namespace = "app.sonaq.vocalcoach"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.resona.vocalcoach"
+        applicationId "app.sonaq.vocalcoach"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes these; local builds fall back to 1 / 1.0.0
-        versionCode((System.getenv("RESONA_VERSION_CODE") ?: "1").toInteger())
-        versionName(System.getenv("RESONA_VERSION_NAME") ?: "1.0.0")
+        versionCode((System.getenv("SONAQ_VERSION_CODE") ?: "1").toInteger())
+        versionName(System.getenv("SONAQ_VERSION_NAME") ?: "1.0.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -19,15 +19,15 @@ android {
     }
     // Release signing comes from env vars (set by CI from repo secrets). Without them the
     // release build falls back to the debug key so the APK is still installable for testing.
-    def ksPath = System.getenv("RESONA_KEYSTORE_PATH")
+    def ksPath = System.getenv("SONAQ_KEYSTORE_PATH")
     signingConfigs {
         release {
             if (ksPath) {
                 storeFile file(ksPath)
                 storeType "pkcs12"
-                storePassword System.getenv("RESONA_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("RESONA_KEY_ALIAS") ?: "resona"
-                keyPassword System.getenv("RESONA_KEY_PASSWORD")
+                storePassword System.getenv("SONAQ_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SONAQ_KEY_ALIAS") ?: "sonaq"
+                keyPassword System.getenv("SONAQ_KEY_PASSWORD")
             }
         }
     }

@@ -17,6 +17,7 @@ const PROFILE = {
 const ROUTES = [
   '/', '/session', '/practice', '/learn', '/learn/voice-basics', '/lesson/les-voice-basics-registers', '/tracks', '/tracks/voice-actor',
   '/languages', '/languages/zh', '/tools', '/tools/tuner', '/tools/metronome', '/tools/range', '/tools/recorder', '/profile', '/instruments',
+  '/instruments/tuner', '/instruments/chords', '/instruments/piano', '/instruments/pitch-pipe', '/instruments/drone', '/instruments/transpose', '/instruments/tempo', '/instruments/keys',
 ]
 const EXERCISES = ['tech-lip-trill-5note', 'tech-hum-ng-sustain', 'tech-straw-siren', 'mus-match-single', 'mus-pulse-quarter-tap', 'mus-higher-lower', 'tech-breath-hiss', 'sp-tongue-twisters', 'tech-cooldown-yawn-sigh', 'lang-zh-four-tones']
 const VIEWPORTS = { mobile: { width: 390, height: 844 }, tablet: { width: 834, height: 1112 }, desktop: { width: 1440, height: 900 } }
@@ -34,9 +35,11 @@ async function session(theme, viewport) {
   page.on('console', (m) => { if (m.type() === 'error') failures.push(`[${theme}] console.error at ${page.url()}: ${m.text()}`) })
   await page.goto(BASE + '/')
   await page.evaluate(([p, t]) => {
-    localStorage.setItem('resona-user', JSON.stringify({ version: 1, state: { profile: p } }))
-    localStorage.setItem('resona-settings', JSON.stringify({ version: 0, state: { theme: t } }))
+    localStorage.setItem('sonaq-user', JSON.stringify({ version: 1, state: { profile: p } }))
+    localStorage.setItem('sonaq-settings', JSON.stringify({ version: 1, state: { theme: t } }))
   }, [PROFILE, theme])
+  await page.reload()            // rehydrate stores from the seeded storage
+  await page.waitForTimeout(600)
   return { ctx, page }
 }
 
@@ -58,7 +61,7 @@ for (const theme of ['dark', 'light']) {
     const { ctx, page } = await session(theme, vp)
     for (const r of ROUTES) {
       await page.goto(BASE + r)
-      await page.waitForTimeout(500)
+      await page.waitForTimeout(900)
       const text = (await page.locator('#root').innerText()).trim()
       if (text.length < 20) failures.push(`[${theme}/${vpName}] route ${r} rendered almost nothing`)
       if (['/', '/practice', '/profile', '/tools/tuner', '/lesson/les-voice-basics-registers'].includes(r)) {

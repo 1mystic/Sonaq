@@ -17,7 +17,7 @@ export default function Tools() {
       <TopBar title="Tools" onBack={() => nav(-1)} />
       <Reveal><ConsolePanel className="mt-4 lg:max-w-[560px]">
         <div className="mb-5 flex items-center justify-between">
-          <span className="text-micro uppercase text-fg-2">Resona console</span>
+          <span className="text-micro uppercase text-fg-2">Sonaq console</span>
           <Led on label="Power" />
         </div>
         <div className="grid grid-cols-4 gap-2">

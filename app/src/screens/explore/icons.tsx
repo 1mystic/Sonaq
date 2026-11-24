@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react'
 import {
-  AudioLines, BookOpen, Brain, Clapperboard, Drama, Drum, Ear, Film, Flame, Globe, Guitar, Heart, Languages,
+  AudioLines, Briefcase, BookOpen, Brain, Clapperboard, Drama, Drum, Ear, Film, Flame, Globe, Guitar, Heart, Languages,
   MessageSquare, Mic, Music, Palette, Piano, Podcast, Sparkles, Sprout, Timer, Users, Waves, Wind, Zap,
 } from 'lucide-react'
 import type { Category } from '@/types'
 
 const MAP: Record<string, ReactElement> = {
   AudioLines: <AudioLines />, BookOpen: <BookOpen />, Clapperboard: <Clapperboard />, Drama: <Drama />, Drum: <Drum />,
-  Ear: <Ear />, Film: <Film />, Guitar: <Guitar />, Heart: <Heart />, Mic: <Mic />, Music: <Music />, Palette: <Palette />,
+  Briefcase: <Briefcase />, Ear: <Ear />, Film: <Film />, Guitar: <Guitar />, Heart: <Heart />, Mic: <Mic />, Music: <Music />, Palette: <Palette />,
   Piano: <Piano />, Podcast: <Podcast />, Sparkles: <Sparkles />, Sprout: <Sprout />, Users: <Users />,
 }
 /** Resolve a lucide icon by name from a small local map. */

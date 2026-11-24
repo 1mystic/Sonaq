@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Check, Target } from 'lucide-react'
-import { Badge, Button, Card, Chip, EmptyState, ListRow, Reveal, Screen, SectionHeader, Stagger, TopBar, useToast } from '@/ui'
+import { Badge, Button, Card, Chip, EmptyState, LangBadge, ListRow, Reveal, Screen, SectionHeader, Stagger, TopBar, useToast } from '@/ui'
 import { allExercises, getTrack, languagePacks } from '@/content'
 import { currentMilestone } from '@/engine'
 import { SKILL_LABEL } from '@/engine/planner'
@@ -133,7 +133,7 @@ export default function TrackDetail() {
           <div className="flex flex-wrap gap-2">
             {track.recommendedLanguages.map((c) => {
               const p = languagePacks.find((l) => l.code === c)
-              return p ? <Chip key={c} onClick={() => nav(`/languages/${c}`)}>{p.flag} {p.name}</Chip> : null
+              return p ? <Chip key={c} onClick={() => nav(`/languages/${c}`)}><LangBadge code={p.code} size="sm" /> {p.name}</Chip> : null
             })}
           </div>
         </Reveal>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Resona</string>
-    <string name="title_activity_main">Resona</string>
-    <string name="package_name">app.resona.vocalcoach</string>
-    <string name="custom_url_scheme">app.resona.vocalcoach</string>
+    <string name="app_name">Sonaq</string>
+    <string name="title_activity_main">Sonaq</string>
+    <string name="package_name">app.sonaq.vocalcoach</string>
+    <string name="custom_url_scheme">app.sonaq.vocalcoach</string>
 </resources>

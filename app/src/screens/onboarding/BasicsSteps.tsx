@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { motion } from 'motion/react'
 import { Briefcase, Check, Ear, Heart, Mic2, Music, PartyPopper, Timer, TrendingUp, Users, Wand2, Waves } from 'lucide-react'
-import { Card, Chip, SegmentedControl } from '@/ui'
+import { LogoMark } from '@/brand'
+import { Card, Chip, LangBadge, SegmentedControl } from '@/ui'
 import { careerTracks, languagePacks } from '@/content'
 import type { Goal, TrackId } from '@/types'
 import { trackIcon } from '../core/icons'
@@ -18,7 +19,7 @@ export function WelcomeStep({ next }: StepProps) {
     <div className="flex min-h-[calc(100dvh-120px)] flex-col justify-between">
       <div className="pt-6">
         <LogoMark size={56} className="mb-4" />
-        <p className="text-meta text-fg-2">Welcome to Resona</p>
+        <p className="text-meta text-fg-2">Welcome to Sonaq</p>
         <h1 className="mt-2 text-display font-bold">
           Find your <em className="text-accent italic">voice.</em>
         </h1>
@@ -65,7 +66,7 @@ export function NameStep({ draft, update, next }: StepProps) {
 }
 
 /* (c) Goals */
-const GOALS: { id: Goal; label: string; icon: React.ReactNode }[] = [
+const GOALS: { id: Goal; label: string; sub?: string; icon: React.ReactNode }[] = [
   { id: 'sing-better', label: 'Sing better', icon: <Music /> },
   { id: 'fix-pitch', label: 'Fix my pitch', icon: <Ear /> },
   { id: 'extend-range', label: 'Extend my range', icon: <TrendingUp /> },
@@ -74,8 +75,9 @@ const GOALS: { id: Goal; label: string; icon: React.ReactNode }[] = [
   { id: 'fun', label: 'Just for fun', icon: <PartyPopper /> },
   { id: 'choir', label: 'Sing in a choir', icon: <Users /> },
   { id: 'rhythm', label: 'Improve rhythm', icon: <Timer /> },
+  { id: 'professional-voice', label: 'Professional voice', sub: 'Leadership, tech, corporate', icon: <Briefcase /> },
 ]
-const GOAL_TRACK: [Goal, TrackId][] = [['fix-pitch', 'tone-deaf-starter'], ['choir', 'choir'], ['speak-better', 'podcast-presenter'], ['fun', 'hobbyist']]
+const GOAL_TRACK: [Goal, TrackId][] = [['fix-pitch', 'tone-deaf-starter'], ['choir', 'choir'], ['speak-better', 'podcast-presenter'], ['professional-voice', 'executive-presence'], ['fun', 'hobbyist']]
 
 export function GoalsStep({ draft, update, next }: StepProps) {
   const toggle = (g: Goal) => update({ goals: draft.goals.includes(g) ? draft.goals.filter((x) => x !== g) : [...draft.goals, g] })
@@ -90,7 +92,10 @@ export function GoalsStep({ draft, update, next }: StepProps) {
     <StepShell title="What brings you here?" subtitle="Pick everything that fits." footer={<ContinueButton onClick={go} disabled={!draft.goals.length} />}>
       <div className="flex flex-wrap gap-2">
         {GOALS.map((g) => (
-          <Chip key={g.id} icon={g.icon} selected={draft.goals.includes(g.id)} onClick={() => toggle(g.id)}>{g.label}</Chip>
+          <Chip key={g.id} icon={g.icon} selected={draft.goals.includes(g.id)} onClick={() => toggle(g.id)}>
+            {g.label}
+            {g.sub && <span className="block text-meta font-normal text-fg-3">{g.sub}</span>}
+          </Chip>
         ))}
       </div>
     </StepShell>
@@ -155,7 +160,7 @@ export function ExperienceStep({ draft, update, next }: StepProps) {
             selected={draft.languages.includes(l.code)}
             onClick={() => update({ languages: draft.languages.includes(l.code) ? draft.languages.filter((c) => c !== l.code) : [...draft.languages, l.code] })}
           >
-            {l.flag} {l.name}
+            <LangBadge code={l.code} size="sm" /> {l.name}
           </Chip>
         ))}
       </div>

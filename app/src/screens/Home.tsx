@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, BookOpen, Flame, Gauge, Globe2, Heart, Layers, Mic, Music2, Piano, Play, Timer, Waves } from 'lucide-react'
+import { Bell, Flame, Gauge, Globe2, Heart, Layers, Mic, Music2, Piano, Play, Timer, Waves } from 'lucide-react'
 import {
-  Avatar, Card, ConsoleButton, ListRow, MediaTile, ProgressBar, ProgressRing, Screen, SearchBar, SectionHeader, IconButton, Button, StatTile, Badge, Reveal, Stagger, cn,
+  Avatar, Card, ConsoleButton, ConsolePanel, ListRow, MediaTile, ProgressBar, ProgressRing, Screen, SearchBar, SectionHeader, IconButton, Button, StatTile, Badge, Reveal, Stagger, cn, LessonArt,
 } from '@/ui'
 import { useProgress, useUser } from '@/store'
 import { allLessons, getTrack } from '@/content'
@@ -17,7 +17,7 @@ const HEADLINES: [string, string, string][] = [
   ['Small steps,', 'bigger', 'voice'],
   ['Breathe in,', 'sing', 'it out'],
 ]
-const EYEBROWS = ['Your voice . Your flow', 'Your music . Your flow', 'Your pace . Your practice']
+const EYEBROWS = ['Your voice · Your flow', 'Your music · Your flow', 'Your pace · Your practice']
 
 export default function Home() {
   const nav = useNavigate()
@@ -88,12 +88,12 @@ export default function Home() {
   )
 
   const tools = (
-    <div className="grid grid-cols-4 gap-3 md:grid-cols-2 md:gap-4 md:justify-items-center lg:grid-cols-2">
+    <ConsolePanel className="grid grid-cols-4 justify-items-center gap-3 !p-4 md:grid-cols-4 lg:grid-cols-2 lg:gap-y-5">
       <ConsoleButton icon={<Gauge />} label="Tuner" onClick={() => nav('/tools/tuner')} />
       <ConsoleButton icon={<Music2 />} label="Metronome" onClick={() => nav('/tools/metronome')} />
       <ConsoleButton icon={<Waves />} label="Range" onClick={() => nav('/tools/range')} />
       <ConsoleButton icon={<Mic />} label="Recorder" onClick={() => nav('/tools/recorder')} />
-    </div>
+    </ConsolePanel>
   )
 
   const explore = (
@@ -107,7 +107,7 @@ export default function Home() {
       />
       <ListRow
         thumb={{ kind: 'icon', icon: <Layers /> }}
-        title={`All tracks${profile.trackId ? ` . ${cap(profile.trackId.replace(/-/g, ' '))} active` : ''}`}
+        title={`All tracks${profile.trackId ? ` · ${cap(profile.trackId.replace(/-/g, ' '))} active` : ''}`}
         subtitle="Career paths from hobbyist to pro"
         onPress={() => nav('/tracks')}
         playLabel="Open tracks"
@@ -115,8 +115,7 @@ export default function Home() {
       <ListRow
         thumb={{ kind: 'icon', icon: <Piano /> }}
         title="Instruments"
-        subtitle="Synth and keys lessons"
-        meta="Soon"
+        subtitle="Tuner, chords, piano, drone & Keys course"
         onPress={() => nav('/instruments')}
         playLabel="Open instruments"
       />
@@ -139,7 +138,7 @@ export default function Home() {
         <div className="min-w-0">
           <Reveal className="mt-6 lg:mt-2">
             <p className="text-meta text-fg-2">{EYEBROWS[day % EYEBROWS.length]}</p>
-            <h1 className="mt-2 max-w-[22ch] text-display font-bold md:text-[44px] md:leading-[48px] lg:text-[52px] lg:leading-[56px]">
+            <h1 className="mt-2 text-display text-balance font-bold md:text-[44px] md:leading-[48px] lg:text-[52px] lg:leading-[56px]">
               {l1} <em className="text-accent italic">{accent}</em> {l2}
             </h1>
             <form className="mt-6 md:max-w-[520px]" onSubmit={(e) => { e.preventDefault(); goSearch() }}>
@@ -186,9 +185,9 @@ export default function Home() {
                 {lessons.slice(0, 6).map((l) => (
                   <MediaTile
                     key={l.id}
-                    thumb={{ kind: 'gradient', icon: <BookOpen /> }}
+                    thumb={{ kind: 'art', node: <LessonArt module={l.module} seed={l.id} /> }}
                     title={l.title}
-                    meta={`${l.minutes} min . Level ${l.level}`}
+                    meta={`${l.minutes} min · Level ${l.level}`}
                     cta="Open"
                     onCta={() => nav(`/lesson/${l.id}`)}
                     onPress={() => nav(`/lesson/${l.id}`)}

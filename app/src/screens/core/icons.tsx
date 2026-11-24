@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import {
-  AudioLines, Clapperboard, Drama, Film, Flower2, Guitar, Heart, Mic, Music4, Piano, Podcast, Sparkles, Sprout, Users, Music,
+  AudioLines, Briefcase, Clapperboard, Drama, Film, Flower2, Guitar, Heart, Mic, Music4, Piano, Podcast, Sparkles, Sprout, Users, Music,
 } from 'lucide-react'
 
 const MAP: Record<string, typeof Heart> = {
-  Heart, Mic2: Mic, Mic, Guitar, Piano, Music4, Drama, Users, Flower2, Sparkles, AudioLines, Clapperboard, Film, Podcast, Sprout,
+  Heart, Mic2: Mic, Mic, Guitar, Piano, Music4, Drama, Users, Flower2, Sparkles, AudioLines, Clapperboard, Film, Podcast, Sprout, Briefcase,
 }
 
 /** Resolve a lucide icon name from content (CareerTrack.icon) to an element. */

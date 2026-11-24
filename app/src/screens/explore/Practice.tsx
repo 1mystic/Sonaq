@@ -99,7 +99,7 @@ export default function Practice() {
         </Reveal>
       )}
 
-      <Reveal className="mt-8 xl:grid xl:grid-cols-[220px_minmax(0,1fr)] xl:items-start xl:gap-10">
+      <Reveal className="mt-8 xl:grid xl:grid-cols-[272px_minmax(0,1fr)] xl:items-start xl:gap-10">
         <div className="xl:sticky xl:top-8">
         <div className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Chip icon={<SlidersHorizontal />} selected={skills.length > 0} onClick={() => setSheet(true)}>

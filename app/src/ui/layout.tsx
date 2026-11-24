@@ -279,14 +279,14 @@ export function EmptyState({ icon, title, body, action, className }: { icon?: Re
 
 /* ---------------- BottomNav ---------------- */
 export interface NavItem { to: string; icon: ReactNode; label: string; end?: boolean }
-export function BottomNav({ items, className }: { items: NavItem[]; className?: string }) {
+export function BottomNav({ items, className, trailing }: { items: NavItem[]; className?: string; /** extra control after the items (e.g. theme toggle) */ trailing?: ReactNode }) {
   return (
     <nav
       aria-label="Primary"
       className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-5 lg:hidden', className)}
       style={{ paddingBottom: 'calc(max(env(safe-area-inset-bottom), 0px) + 12px)' }}
     >
-      <ul className="glass pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-e2">
+      <ul className="nav-glass pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-e3">
         {items.map((it) => (
           <li key={it.to}>
             <NavLink
@@ -309,6 +309,12 @@ export function BottomNav({ items, className }: { items: NavItem[]; className?: 
             </NavLink>
           </li>
         ))}
+        {trailing && (
+          <>
+            <li aria-hidden className="bg-line-strong mx-1 h-6 w-px" />
+            <li>{trailing}</li>
+          </>
+        )}
       </ul>
     </nav>
   )

@@ -16,8 +16,10 @@
     "apk:release": "npm run build && npx cap sync android && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.6.0",
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
+    "firebase": "^12.19.0",
     "lucide-react": "^1.78.0",
     "motion": "^14.14.0",
     "pitchy": "^4.1.0",

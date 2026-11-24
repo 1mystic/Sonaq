@@ -20,6 +20,6 @@ export const useLearn = create<LearnState>()(
         })),
       reset: () => set({ completedLessons: [], quizScores: {} }),
     }),
-    { name: 'resona-learn', version: 1 },
+    { name: 'sonaq-learn', version: 1 },
   ),
 )

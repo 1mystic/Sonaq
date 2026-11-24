@@ -7,8 +7,8 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
-        <item name="android:statusBarColor">@color/resonaBackground</item>
-        <item name="android:navigationBarColor">@color/resonaBackground</item>
+        <item name="android:statusBarColor">@color/sonaqBackground</item>
+        <item name="android:navigationBarColor">@color/sonaqBackground</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
@@ -21,9 +21,9 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="android:statusBarColor">@color/resonaBackground</item>
-        <item name="android:navigationBarColor">@color/resonaBackground</item>
+        <item name="android:statusBarColor">@color/sonaqBackground</item>
+        <item name="android:navigationBarColor">@color/sonaqBackground</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="windowSplashScreenBackground">@color/resonaBackground</item>
+        <item name="windowSplashScreenBackground">@color/sonaqBackground</item>
     </style>
 </resources>

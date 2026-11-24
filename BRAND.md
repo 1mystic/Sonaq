@@ -1,4 +1,4 @@
-# Resona brand kit
+# Sonaq brand kit
 
 Neat, professional, premium. One low-saturation accent (pale apricot) on neutral graphite or soft grey. Live reference: the `/brand` route (`src/brand/BrandKit.tsx`).
 

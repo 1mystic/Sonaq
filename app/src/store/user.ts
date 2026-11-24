@@ -21,6 +21,6 @@ export const useUser = create<UserState>()(
         set((s) => ({ profile: { ...s.profile, ...p, onboarded: true, createdAt: s.profile.createdAt || Date.now() } })),
       reset: () => set({ profile: defaultProfile() }),
     }),
-    { name: 'resona-user', version: 1 },
+    { name: 'sonaq-user', version: 1 },
   ),
 )

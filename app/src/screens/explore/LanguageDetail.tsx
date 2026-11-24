@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Globe, Volume2 } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, ListRow, Reveal, Screen, SectionHeader, Stagger, TopBar, cn, useToast } from '@/ui'
+import { Badge, Button, Card, EmptyState, LangBadge, ListRow, Reveal, Screen, SectionHeader, Stagger, TopBar, cn, useToast } from '@/ui'
 import { hasVoice, speak } from '@/audio'
 import { languagePacks } from '@/content'
 import { SKILL_LABEL } from '@/engine/planner'
@@ -33,7 +33,7 @@ export default function LanguageDetail() {
       <TopBar title={pack.name} onBack={() => nav('/languages')} />
       <Reveal>
         <div className="mt-4 flex items-center gap-4">
-          <span className="surface-2 inline-flex size-16 shrink-0 items-center justify-center rounded-xl text-display" aria-hidden>{pack.flag}</span>
+          <LangBadge code={pack.code} size="lg" />
           <div>
             <h1 className="text-title font-bold lg:text-display">{pack.nativeName}</h1>
             <p className="text-meta text-fg-2">{pack.name}</p>

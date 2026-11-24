@@ -1,0 +1,31 @@
+import { Suspense, lazy } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import Instruments from '@/screens/Instruments'
+
+const KeysRouter = lazy(() => import('@/screens/keys/KeysRouter'))
+const TunerTool = lazy(() => import('./tools/TunerTool'))
+const ChordsTool = lazy(() => import('./tools/ChordsTool'))
+const PianoTool = lazy(() => import('./tools/PianoTool'))
+const PitchPipeTool = lazy(() => import('./tools/PitchPipeTool'))
+const DroneTool = lazy(() => import('./tools/DroneTool'))
+const TransposeTool = lazy(() => import('./tools/TransposeTool'))
+const TempoTool = lazy(() => import('./tools/TempoTool'))
+
+export default function InstrumentsRouter() {
+  return (
+    <Suspense fallback={null}>
+      <Routes>
+        <Route index element={<Instruments />} />
+        <Route path="keys/*" element={<KeysRouter />} />
+        <Route path="tuner" element={<TunerTool />} />
+        <Route path="chords" element={<ChordsTool />} />
+        <Route path="piano" element={<PianoTool />} />
+        <Route path="pitch-pipe" element={<PitchPipeTool />} />
+        <Route path="drone" element={<DroneTool />} />
+        <Route path="transpose" element={<TransposeTool />} />
+        <Route path="tempo" element={<TempoTool />} />
+        <Route path="*" element={<Navigate to="/instruments" replace />} />
+      </Routes>
+    </Suspense>
+  )
+}

@@ -1,4 +1,4 @@
-# Resona design system
+# Sonaq design system
 
 > **v2: these rules SUPERSEDE anything below that conflicts with them.**
 >
@@ -31,7 +31,7 @@
 > - **Focus:** a visible 2px `flare` outline.
 > - **Reduced motion:** honour `prefers-reduced-motion`; this is already global, and Reveal checks it.
 >
-> **Brand.** The brand is "Resona". The brand kit lives in `BRAND.md`, `public/` (favicon/icons) and `src/brand/` (Logo components). Always use `<Logo/>` and `<LogoMark/>` from `@/brand`, never ad-hoc marks.
+> **Brand.** The brand is "Sonaq". The brand kit lives in `BRAND.md`, `public/` (favicon/icons) and `src/brand/` (Logo components). Always use `<Logo/>` and `<LogoMark/>` from `@/brand`, never ad-hoc marks.
 
 
 Source of truth for tokens: `app/src/index.css` (`@theme`). This document gives the rules for using them. Every agent building UI must follow it exactly. If a value you need is missing, use the nearest token. Never add a new hex code, px value or radius.

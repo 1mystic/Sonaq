@@ -12,8 +12,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Resona — Vocal Coach',
-        short_name: 'Resona',
+        name: 'Sonaq · Vocal Coach',
+        short_name: 'Sonaq',
         theme_color: '#0C0D11',
         background_color: '#0C0D11',
         description: 'Adaptive vocal coach: train pitch, range and breath with short, shame-free practice.',

@@ -21,7 +21,7 @@ export function MicStep({ next, skipAudio }: StepProps) {
   return (
     <StepShell
       title="Let's hear you"
-      subtitle="Resona listens through your microphone to show your pitch live. Audio is analysed on this device and never uploaded."
+      subtitle="Sonaq listens through your microphone to show your pitch live. Audio is analysed on this device and never uploaded."
       footer={
         <>
           <ContinueButton onClick={() => { setOn(false); next() }} disabled={!heard}>{heard ? 'Continue' : 'Waiting for your voice'}</ContinueButton>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-label="Live pitch trace following target notes">
+  <defs>
+    <linearGradient id="t" x1="0" x2="1"><stop stop-color="#EFDCCB"/><stop offset="1" stop-color="#D8AD8C"/></linearGradient>
+    <clipPath id="c"><rect x="80" y="0" width="1120" height="220"/></clipPath>
+    <clipPath id="past"><rect x="80" y="0" width="780" height="220"/></clipPath>
+    <style>
+      .scroll { animation: s 9s linear infinite }
+      @keyframes s { from { transform: translateX(0) } to { transform: translateX(-560px) } }
+      
+      text { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace }
+    </style>
+  </defs>
+  <rect width="1200" height="220" rx="20" fill="#121418"/>
+  <!-- piano ruler -->
+  <g>
+    <rect x="0" y="0" width="80" height="220" rx="20" fill="#1A1D22"/>
+    <g fill="#F4F2EE"><rect x="12" y="14" width="56" height="20" rx="3"/><rect x="12" y="62" width="56" height="20" rx="3"/><rect x="12" y="110" width="56" height="20" rx="3"/><rect x="12" y="158" width="56" height="20" rx="3"/></g>
+    <g font-size="11" fill="#0E1016"><text x="40" y="128">C4</text><text x="40" y="176">A3</text></g>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity=".05"><path d="M80 48H1200M80 96H1200M80 144H1200M80 192H1200"/></g>
+  <line x1="860" y1="10" x2="860" y2="210" stroke="#FFFFFF" stroke-opacity=".18"/>
+  <g clip-path="url(#c)">
+    <g class="scroll">
+      <!-- target highway (repeats every 560px) -->
+      <g fill="#D8AD8C" fill-opacity=".28">
+        <rect x="100" y="164" width="100" height="16" rx="8"/><rect x="210" y="140" width="100" height="16" rx="8"/><rect x="320" y="116" width="100" height="16" rx="8"/><rect x="430" y="92" width="100" height="16" rx="8"/>
+        <rect x="660" y="164" width="100" height="16" rx="8"/><rect x="770" y="140" width="100" height="16" rx="8"/><rect x="880" y="116" width="100" height="16" rx="8"/><rect x="990" y="92" width="100" height="16" rx="8"/>
+        <rect x="1220" y="164" width="100" height="16" rx="8"/><rect x="1330" y="140" width="100" height="16" rx="8"/><rect x="1440" y="116" width="100" height="16" rx="8"/><rect x="1550" y="92" width="100" height="16" rx="8"/>
+      </g>
+    </g>
+    
+  </g>
+  <g clip-path="url(#past)"><g class="scroll"><path fill="none" stroke="url(#t)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M100 176.5 L106 175.5 L112 173.2 L118 171.9 L124 172.6 L130 174.1 L136 174.1 L142 172.4 L148 170.9 L154 171.4 L160 173.2 L166 173.8 L172 172.4 L178 170.8 L184 170.9 L190 172.6 L196 173.7 L210 153.5 L216 151.8 L222 152.1 L228 152.0 L234 150.2 L240 147.9 L246 147.4 L252 148.8 L258 149.9 L264 149.2 L270 147.3 L276 146.6 L282 147.9 L288 149.5 L294 149.3 L300 147.5 L306 146.4 L320 132.5 L326 130.0 L332 126.7 L338 124.8 L344 125.2 L350 126.4 L356 126.2 L362 124.3 L368 122.8 L374 123.4 L380 125.1 L386 125.7 L392 124.3 L398 122.7 L404 122.8 L410 124.5 L416 125.6 L430 105.5 L436 103.8 L442 104.1 L448 104.0 L454 102.1 L460 99.9 L466 99.4 L472 100.8 L478 102.0 L484 101.2 L490 99.3 L496 98.6 L502 99.9 L508 101.5 L514 101.3 L520 99.5 L526 98.4 L536 100.4 L546 103.0 L556 107.5 L566 113.5 L576 120.7 L586 128.6 L596 136.8 L606 145.1 L616 152.8 L626 159.8 L636 165.5 L646 169.7 L656 171.8 L660 179.1 L666 178.4 L672 176.4 L678 173.6 L684 172.1 L690 172.8 L696 174.1 L702 173.9 L708 172.0 L714 170.7 L720 171.4 L726 173.1 L732 173.6 L738 172.2 L744 170.6 L750 170.9 L756 172.7 L770 154.9 L776 151.4 L782 150.4 L788 151.2 L794 151.2 L800 149.5 L806 147.5 L812 147.2 L818 148.8 L824 149.9 L830 149.0 L836 147.1 L842 146.6 L848 148.0 L854 149.5 L860 149.2 L866 147.4 L880 131.1 L886 130.4 L892 128.4 L898 125.6 L904 124.1 L910 124.8 L916 126.1 L922 125.9 L928 124.0 L934 122.7 L940 123.4 L946 125.2 L952 125.6 L958 124.1 L964 122.6 L970 122.9 L976 124.7 L990 106.9 L996 103.4 L1002 102.4 L1008 103.2 L1014 103.2 L1020 101.5 L1026 99.5 L1032 99.3 L1038 100.8 L1044 101.9 L1050 100.9 L1056 99.1 L1062 98.6 L1068 100.0 L1074 101.5 L1080 101.1 L1086 99.4 L1096 100.4 L1106 103.0 L1116 107.5 L1126 113.5 L1136 120.7 L1146 128.6 L1156 136.8 L1166 145.1 L1176 152.8 L1186 159.8 L1196 165.5 L1206 169.7 L1216 171.8 L1220 177.6 L1226 177.1 L1232 177.0 L1238 175.3 L1244 172.7 L1250 171.6 L1256 172.6 L1262 174.0 L1268 173.6 L1274 171.8 L1280 170.6 L1286 171.5 L1292 173.2 L1298 173.5 L1304 172.0 L1310 170.5 L1316 171.0 L1330 156.4 L1336 152.6 L1342 149.8 L1348 149.5 L1354 150.6 L1360 150.7 L1366 149.0 L1372 147.2 L1378 147.2 L1384 148.8 L1390 149.8 L1396 148.8 L1402 146.9 L1408 146.6 L1414 148.1 L1420 149.6 L1426 149.0 L1440 129.6 L1446 129.2 L1452 129.0 L1458 127.2 L1464 124.7 L1470 123.6 L1476 124.6 L1482 126.0 L1488 125.6 L1494 123.7 L1500 122.6 L1506 123.5 L1512 125.2 L1518 125.5 L1524 123.9 L1530 122.5 L1536 123.0 L1550 108.4 L1556 104.6 L1562 101.8 L1568 101.5 L1574 102.6 L1580 102.7 L1586 101.0 L1592 99.1 L1598 99.2 L1604 100.8 L1610 101.8 L1616 100.7 L1622 98.9 L1628 98.6 L1634 100.2 L1640 101.6 L1646 101.0 L1656 100.4 L1666 103.0 L1676 107.5 L1686 113.5 L1696 120.7 L1706 128.6 L1716 136.8 L1726 145.1 L1736 152.8 L1746 159.8 L1756 165.5 L1766 169.7 L1776 171.8"/></g></g>
+  <g transform="translate(872 112)"><rect width="104" height="40" rx="20" fill="#1A1D22" stroke="#7CCFA4" stroke-opacity=".6"/><text x="18" y="25" font-size="15" fill="#FFFFFF">E3</text><text x="50" y="25" font-size="13" fill="#7CCFA4">+4¢</text></g>
+</svg>

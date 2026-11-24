@@ -1,5 +1,5 @@
 /* =====================================================================
-   SHARED CONTRACTS — every module codes against these. Do not change a
+   SHARED CONTRACTS: every module codes against these. Do not change a
    type without updating PLAN.md §Contracts. Additive optional fields OK.
    ===================================================================== */
 
@@ -40,10 +40,10 @@ export type VoiceType = 'bass' | 'baritone' | 'tenor' | 'alto' | 'mezzo' | 'sopr
 export type TrackId =
   | 'hobbyist' | 'pop-singer' | 'rock-metal' | 'jazz-soul' | 'classical' | 'musical-theatre'
   | 'choir' | 'indian-classical' | 'kpop-jpop' | 'rapper' | 'voice-actor' | 'dubbing'
-  | 'podcast-presenter' | 'tone-deaf-starter'
+  | 'podcast-presenter' | 'tone-deaf-starter' | 'executive-presence'
 
 /* ------------------------------------------------------------------ */
-/* Exercise mechanics — what the Exercise Player renders & scores      */
+/* Exercise mechanics: what the Exercise Player renders & scores      */
 /* ------------------------------------------------------------------ */
 
 /** Semitone offsets relative to a root, e.g. 5-note scale [0,2,4,5,7,5,4,2,0]. */
@@ -106,7 +106,7 @@ export interface Exercise {
 }
 
 /* ------------------------------------------------------------------ */
-/* Lessons (concepts / theory) — rendered by Learn screen             */
+/* Lessons (concepts / theory): rendered by Learn screen             */
 /* ------------------------------------------------------------------ */
 
 export type VisualSpec =
@@ -202,7 +202,7 @@ export interface CareerTrack {
 /* User, progress & plan                                               */
 /* ------------------------------------------------------------------ */
 
-export type Goal = 'sing-better' | 'fix-pitch' | 'extend-range' | 'speak-better' | 'career' | 'fun' | 'choir' | 'rhythm'
+export type Goal = 'sing-better' | 'fix-pitch' | 'extend-range' | 'speak-better' | 'career' | 'fun' | 'choir' | 'rhythm' | 'professional-voice'
 
 export interface UserProfile {
   name: string

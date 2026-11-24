@@ -83,8 +83,8 @@ jobs:
           NAME="${{ inputs.version }}"
           [ "${{ inputs.release }}" = "true" ] || NAME="${NAME}-build.${GITHUB_RUN_NUMBER}"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "RESONA_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
-          echo "RESONA_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "SONAQ_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "SONAQ_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
 
       - name: Restore release keystore (if secrets configured)
         id: sign
@@ -95,12 +95,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/resona-release.p12"
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/sonaq-release.p12"
             {
-              echo "RESONA_KEYSTORE_PATH=$RUNNER_TEMP/resona-release.p12"
-              echo "RESONA_KEYSTORE_PASSWORD=$KS_PASS"
-              echo "RESONA_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}"
-              echo "RESONA_KEY_ALIAS=${KEY_ALIAS:-resona}"
+              echo "SONAQ_KEYSTORE_PATH=$RUNNER_TEMP/sonaq-release.p12"
+              echo "SONAQ_KEYSTORE_PASSWORD=$KS_PASS"
+              echo "SONAQ_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}"
+              echo "SONAQ_KEY_ALIAS=${KEY_ALIAS:-sonaq}"
             } >> "$GITHUB_ENV"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
@@ -128,13 +128,13 @@ jobs:
       - name: Rename artifacts
         run: |
           mkdir -p dist-apk
-          cp android/app/build/outputs/apk/release/app-release.apk "dist-apk/Resona-${{ steps.ver.outputs.name }}.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/Resona-${{ steps.ver.outputs.name }}-debug.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist-apk/Sonaq-${{ steps.ver.outputs.name }}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/Sonaq-${{ steps.ver.outputs.name }}-debug.apk"
           (cd dist-apk && sha256sum *.apk > SHA256SUMS.txt)
 
       - uses: actions/upload-artifact@v4
         with:
-          name: resona-apk-${{ steps.ver.outputs.name }}
+          name: sonaq-apk-${{ steps.ver.outputs.name }}
           path: app/dist-apk/*
           retention-days: 30
 
@@ -144,12 +144,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
-          NOTE="Signed with the Resona release key."
+          NOTE="Signed with the Sonaq release key."
           [ "$SIGNED" = "true" ] || NOTE="⚠️ Signed with a debug key (no release secrets configured). Uninstall older builds before installing."
           cat > notes.md <<EOF
-          ## Resona v${{ inputs.version }}
+          ## Sonaq v${{ inputs.version }}
 
-          Adaptive vocal coach: install **Resona-${{ steps.ver.outputs.name }}.apk** on Android 7.0+ (allow "Install unknown apps").
+          Adaptive vocal coach: install **Sonaq-${{ steps.ver.outputs.name }}.apk** on Android 7.0+ (allow "Install unknown apps").
 
           - ${NOTE}
           - Microphone permission is requested the first time you start a singing exercise.
@@ -157,5 +157,5 @@ jobs:
           - SHA-256 checksums in SHA256SUMS.txt.
           EOF
           TAG="v${{ inputs.version }}"
-          gh release create "$TAG" dist-apk/* --target "$GITHUB_SHA" --title "Resona $TAG" --notes-file notes.md --repo "$GITHUB_REPOSITORY" \
+          gh release create "$TAG" dist-apk/* --target "$GITHUB_SHA" --title "Sonaq $TAG" --notes-file notes.md --repo "$GITHUB_REPOSITORY" \
             || gh release upload "$TAG" dist-apk/* --clobber --repo "$GITHUB_REPOSITORY"

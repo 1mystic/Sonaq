@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Resona dark plum background; keeps splash and status bar in line with the UI. -->
-    <color name="resonaBackground">#0B0710</color>
+    <!-- Sonaq dark plum background; keeps splash and status bar in line with the UI. -->
+    <color name="sonaqBackground">#0B0710</color>
     <color name="colorPrimary">#0B0710</color>
     <color name="colorPrimaryDark">#0B0710</color>
     <color name="colorAccent">#0B0710</color>

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Card, Reveal, Screen, SectionHeader, Stagger, TopBar, cn } from '@/ui'
+import { Card, LangBadge, Reveal, Screen, SectionHeader, Stagger, TopBar, cn } from '@/ui'
 import { CARD_HOVER } from '../core/fx'
 import { languagePacks } from '@/content'
 
@@ -24,7 +24,7 @@ export default function Languages() {
           {languagePacks.map((l) => (
             <div key={l.code} className="h-full">
               <button type="button" onClick={() => nav(`/languages/${l.code}`)} className={cn('surface-1 flex h-full w-full items-start gap-4 rounded-xl border border-transparent p-4 text-left', CARD_HOVER)}>
-                <span className="surface-2 inline-flex size-14 shrink-0 items-center justify-center rounded-sm text-title" aria-hidden>{l.flag}</span>
+                <LangBadge code={l.code} size="md" />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-body font-semibold">{l.name} <span className="font-normal text-fg-2">· {l.nativeName}</span></span>
