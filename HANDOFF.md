@@ -49,6 +49,13 @@ Each agent owned the paths listed. If a session ended mid-way, re-run the agent 
 - Firebase keys were removed from the repo (env-based, `.env.local` gitignored, `.env.example` committed, `google-services.json` untracked). They still exist in older git history (public identifiers, not private keys). Option: purge history with git-filter-repo plus force push, only with the user's go-ahead.
 - Later phase planned: Song Studio (PLAN.md section 9).
 
+## 2e. Session 2 DONE
+- Voice Archive (/archive, /archive/:id, TakeRecorder), Song Studio (/songs, /songs/:id), and the nav/IA overhaul (Studio hub, More sheet, Tools merged into Instruments with redirects, Recorder merged into Archive, settings moved out of Profile, shared PageHeader) are complete. Audit report: docs/UX-AUDIT.md.
+- Verified: tsc; unit tests (audio, engine, archive, songs); build; cap sync; full smoke test passed (34 routes x dark/light x phone/tablet/desktop, 10 exercise starts).
+- VoxSense ML model planned in docs/ML-PLAN.md (plan only, train on Kaggle first).
+- Not yet verified with a real mic/voice: archive analysis on real speech, Song Studio scoring, time-stretch quality.
+- Next ideas: real-device testing of the APK; native-speaker review of language packs; VoxSense phase P0 (in-house recording protocol).
+
 ## 2d. Session 2 (in progress)
 - Routes wired by the lead: /archive, /archive/:id, /songs, /songs/:id (stub screens replaced by their agents).
 - Agents running: voice-archive (resumed; owns app/src/archive/**, screens/archive/**, also builds TakeRecorder), song-studio (owns app/src/songs/**, screens/songs/**), nav-ux (owns App.tsx, ui/**, other screens, e2e/smoke.mjs; writes docs/UX-AUDIT.md). If cut off, resume each with "continue from current files".

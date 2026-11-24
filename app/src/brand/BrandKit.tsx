@@ -23,23 +23,23 @@ function Panel({ title, children, theme }: { title: string; children: React.Reac
 
 export default function BrandKit() {
   return (
-    <div className="mx-auto max-w-[1120px] px-5 py-8 lg:px-10">
+    <div className="mx-auto max-w-[1120px] overflow-x-clip px-5 py-8 lg:px-10">
       <Logo size={44} />
       <p className="text-body text-fg-2 mt-3">{tagline}</p>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <div className="mt-8 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Panel title="Tile / glass / mono (dark)" theme="dark">
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <LogoMark size={96} /><LogoMark size={96} variant="glass" /><LogoMark size={96} variant="mono" />
           </div>
         </Panel>
         <Panel title="Mono on light" theme="light">
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <LogoMark size={96} /><LogoMark size={96} variant="mono" />
             <span className="inline-flex items-center gap-3"><LogoMark size={40} variant="mono" /><Wordmark size={24} /></span>
           </div>
         </Panel>
         <Panel title="Sizes">
-          <div className="flex items-end gap-4">{[16, 24, 32, 48, 64].map((s) => <LogoMark key={s} size={s} />)}</div>
+          <div className="flex flex-wrap items-end gap-4">{[16, 24, 32, 48, 64].map((s) => <LogoMark key={s} size={s} />)}</div>
         </Panel>
         <Panel title="Lockups">
           <div className="flex flex-col gap-4"><Logo size={32} /><Logo size={56} /></div>
