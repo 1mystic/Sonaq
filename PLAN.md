@@ -218,3 +218,21 @@ Bottom nav: Home · Practice · Learn · Profile (Tools are reached from Home an
 5. Per-phrase scoring and feedback, linked exercises, progress.
 
 **Risks:** melody extraction from full mixes (set expectations in the UI); latency on Android (calibrate, headphones); large audio storage (show usage, offer delete, ask for persistent storage); copyright (local only, no upload, no sharing, no bundled songs).
+
+---
+
+## 10. Next session, first task: navigation and reachability audit (all screens, phone and wide)
+
+**Goal:** every view and feature is easy to find and reach with a clean, consistent UI/UX flow, on phones, tablets, laptops and wide desktops.
+
+**Checklist**
+1. **Feature inventory:** list every route and feature (Home, Session, Exercise, Practice, Learn and lessons, Tracks, World Voice, Tools, Instruments and Keys course, Profile, Settings, Auth, Brand kit, Voice Archive, Song Studio when built).
+2. **Reachability matrix:** for each, record how many taps/clicks from Home, and from the sidebar (lg+) and bottom nav (below lg). Target: any feature within 2 taps from anywhere; primary sections within 1.
+3. **Navigation structure:**
+   - decide what lives in the bottom nav on phones (4 to 5 items max), and what goes in a "More" sheet (Tools, Instruments, World Voice, Tracks, Archive, Settings)
+   - make sidebar groups match that structure
+   - consistent back behaviour and breadcrumbs on deep screens (lesson, track, instrument tool, archive take)
+4. **Entry points:** Home quick actions for the top tasks; Settings and Account reachable from every screen (sidebar footer on desktop, a visible entry on mobile); Archive and Song Studio entries in Practice and Home.
+5. **Screen-by-screen UX pass at 360, 390, 768, 1024, 1280, 1920** in both themes: layout, spacing, empty states, dead ends (screens with no way onward), sticky footers vs bottom nav, keyboard and focus order, tap target size, contrast.
+6. **Flows to test end to end:** first run (onboarding to first session), daily practice, finding a lesson, changing track, using a tool, recording and reviewing a take, signing in and syncing, changing settings and theme, deleting an account.
+7. **Deliverables:** a short audit report, fixes for every gap found, the new routes added to `app/e2e/smoke.mjs`, and screenshots at each width saved for the README.
