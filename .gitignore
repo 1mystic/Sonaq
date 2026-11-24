@@ -3,3 +3,15 @@ node_modules/
 *.log
 # Synth prototype: imported later into Instrument mode
 Sunleaf Keys.zip
+
+# secrets / local config (never commit)
+.env
+.env.*
+!.env.example
+app/android/app/google-services.json
+*.p12
+*.jks
+*.keystore
+*.pem
+serviceAccount*.json
+*-adminsdk-*.json

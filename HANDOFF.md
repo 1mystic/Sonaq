@@ -43,6 +43,12 @@ Each agent owned the paths listed. If a session ended mid-way, re-run the agent 
 | ui-consistency (Sonnet) | `app/src/screens/**` + `app/src/ui/**` (EXCEPT auth, settings, archive) | Audit every route at 360–1920 in both themes (overflow, contrast, tap targets, spacing, headers, grids), extract a shared `PageHeader`, fix inconsistencies | running |
 | voice-archive (Sonnet) | `app/src/archive/**`, `app/src/screens/archive/**` | `/archive` + `/archive/:id`: record takes (IndexedDB, on-device only), offline analysis (pitch range, stability, in-tune %, vibrato, loudness, pauses, speaking-rate estimate, uptalk) → rule-based feedback linked to exercises, progress charts. Exports `saveRecordingToArchive()` | running |
 
+## 2b. Release status
+- v1.0.0 published: https://github.com/1mystic/Sonaq/releases/tag/v1.0.0 (release + debug APKs, checksums). CI fixed (ubuntu-24.04 runner, preinstalled Android SDK).
+- That APK was built BEFORE the secrets cleanup, so it is debug-signed (no signing secrets) and has Firebase config baked in. Rebuild after the user sets the secrets in section 4.
+- Firebase keys were removed from the repo (env-based, `.env.local` gitignored, `.env.example` committed, `google-services.json` untracked). They still exist in older git history (public identifiers, not private keys). Option: purge history with git-filter-repo plus force push, only with the user's go-ahead.
+- Later phase planned: Song Studio (PLAN.md section 9).
+
 ## 3. Lead integration TODO (after the agents finish)
 
 1. **Wire routes in `app/src/App.tsx`:**
@@ -70,6 +76,11 @@ Each agent owned the paths listed. If a session ended mid-way, re-run the agent 
 
 ## 4. User actions still needed
 
+- **CI secrets for Firebase** (blocked for me by the permission system, so the user runs it):
+  ```bash
+  cd /Users/1mystic/Downloads/music-learn && gh secret set -f app/.env.local -R 1mystic/Sonaq && base64 -i app/android/app/google-services.json | tr -d '\n' | gh secret set GOOGLE_SERVICES_JSON_BASE64 -R 1mystic/Sonaq
+  ```
+- **Also recommended in Google Cloud console:** restrict the Firebase web API key to your site's domains (HTTP referrers) and the Identity Toolkit and Firestore APIs.
 - **Signing secrets** (so release APKs upgrade in place):
   ```bash
   cd ~/.sonaq-signing && base64 -i sonaq-release.p12 | tr -d '\n' | gh secret set ANDROID_KEYSTORE_BASE64 -R 1mystic/Sonaq && gh secret set ANDROID_KEYSTORE_PASSWORD -R 1mystic/Sonaq < password.txt && gh secret set ANDROID_KEY_PASSWORD -R 1mystic/Sonaq < password.txt && printf sonaq | gh secret set ANDROID_KEY_ALIAS -R 1mystic/Sonaq

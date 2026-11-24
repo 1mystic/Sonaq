@@ -1,10 +1,12 @@
-/** Firebase web config. These values are public by design (security is enforced by Firestore rules). */
+/** Firebase web config, injected at build time from env (never committed). See .env.example. */
+const env = import.meta.env
 export const firebaseConfig = {
-  apiKey: 'AIzaSyBMj36AiWwb2Kx5tr27nVED-GKBVE3Vtmc',
-  authDomain: 'sonaq-e3c8d.firebaseapp.com',
-  projectId: 'sonaq-e3c8d',
-  storageBucket: 'sonaq-e3c8d.firebasestorage.app',
-  messagingSenderId: '178942926446',
-  appId: '1:178942926446:web:1b86d9a07f872c18ab107f',
-  measurementId: 'G-8HHQCJN8DH',
+  apiKey: env.VITE_FIREBASE_API_KEY as string,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN as string,
+  projectId: env.VITE_FIREBASE_PROJECT_ID as string,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET as string,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID as string,
+  appId: env.VITE_FIREBASE_APP_ID as string,
 }
+/** True when the build was configured with Firebase credentials. Without them the app runs local-only. */
+export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId)

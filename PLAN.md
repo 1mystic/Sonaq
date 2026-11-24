@@ -179,3 +179,42 @@ Bottom nav: Home · Practice · Learn · Profile (Tools are reached from Home an
 3. Follow DESIGN.md tokens exactly: no ad-hoc hex values or px sizes.
 4. Content must be pedagogically correct and safe: include cautions for belt, high range, fry and growl; never promise medical outcomes; and recommend seeing an ENT or SLP for persistent hoarseness or pain.
 5. Don't edit `types.ts`, `index.css`, `PLAN.md` or `DESIGN.md`. If a contract is missing something, add an optional local type and mention it in your final report.
+
+---
+
+## 9. Later phase: Song Studio (learn to sing your favourite songs)
+
+**Goal:** the user imports an audio file of a song they love, then gets a guided, step-by-step way to learn to sing it, with feedback from recording themselves.
+
+**Constraints:** Firebase free plan only, so audio stays on the device (IndexedDB, same store pattern as the Voice Archive). Files are the user's own, never uploaded or shared. Works offline.
+
+**User flow**
+1. **Import:** pick a local audio file (mp3/m4a/wav/ogg). Decode, show a waveform, store on device. Optional: paste lyrics and mark sections (verse, chorus, bridge) by tapping on the waveform.
+2. **Analyse (on device):**
+   - tempo and beat grid (onset and autocorrelation based)
+   - key estimate (chroma)
+   - lead melody contour (pitchy on the vocal line)
+   - Full mixes make melody extraction unreliable, so offer three reference sources in order of quality: (a) a vocal stem or acapella the user supplies; (b) "hum the melody" capture where the user sings or hums it once and we build the reference from that; (c) a best-effort extraction from the mix, clearly labelled as approximate.
+   - range check: compare the melody range with the user's measured comfortable range and suggest a transposition (+/- semitones) so it fits.
+3. **Learn in steps** (the guided path, per section):
+   - Listen: loop a phrase with the guide pitch line shown against the piano ruler.
+   - Slow down: 50 to 100 percent speed without changing pitch (time-stretch with an AudioWorklet or a small SoundTouch-style library).
+   - Echo: the app plays a phrase, the user sings it back.
+   - Sing along: backing track plays, the user sings with the live pitch trace against the reference.
+   - Full run: sing the whole song, then see a per-phrase report.
+4. **Feedback:** reuse the Voice Archive analysis and scoring.
+   - per phrase: in-tune percentage, timing offset against the beat grid, pitch drift
+   - flags such as "chorus runs flat on the high note", plus targeted exercises (existing exercise ids) to fix them
+   - best take per section and progress over time
+5. **Recording with the backing track:** recommend headphones, apply the measured latency offset, record the mic only (mix nothing back in), save takes to the Voice Archive linked to the song.
+
+**Data model (IndexedDB):** `songs` {id, title, artist?, addedAt, durationSec, bpm, keyGuess, sections[], lyrics?, referenceContour?, transposeSemis, practice:{sectionId: {bestScore, takes[]}}} and `songBlobs` {id, audio Blob}. Takes link to the Archive by id.
+
+**Build order**
+1. Import, decode, waveform, library list (reuses Archive storage).
+2. Loop, A-B region, slow down without pitch change, transpose.
+3. Reference contour: hum-to-build first, then stem import, then best-effort extraction.
+4. Guided per-section path and live comparison UI (PitchTrace with the reference as the target "highway").
+5. Per-phrase scoring and feedback, linked exercises, progress.
+
+**Risks:** melody extraction from full mixes (set expectations in the UI); latency on Android (calibrate, headphones); large audio storage (show usage, offer delete, ask for persistent storage); copyright (local only, no upload, no sharing, no bundled songs).
