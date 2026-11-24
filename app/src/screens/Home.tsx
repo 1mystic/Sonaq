@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, BookOpen, Flame, Gauge, Globe2, Heart, Layers, Mic, Music2, Piano, Play, Timer, Waves } from 'lucide-react'
 import {
-  Avatar, Card, Carousel, ConsoleButton, ListRow, MediaTile, ProgressBar, ProgressRing, Screen, SearchBar, SectionHeader, IconButton, Button, StatTile, Badge,
+  Avatar, Card, ConsoleButton, ListRow, MediaTile, ProgressBar, ProgressRing, Screen, SearchBar, SectionHeader, IconButton, Button, StatTile, Badge, Reveal, Stagger, cn,
 } from '@/ui'
 import { useProgress, useUser } from '@/store'
 import { allLessons, getTrack } from '@/content'
 import { currentMilestone, recommendLessons, weeklyMinutes } from '@/engine'
 import { cap, dayOfYear, greetingFor } from './core/format'
 import { trackIcon } from './core/icons'
+import { CARD_HOVER } from './core/fx'
 
 const HEADLINES: [string, string, string][] = [
   ['Train the voice', 'that', 'moves you'],
@@ -49,10 +50,83 @@ export default function Home() {
 
   const goSearch = () => nav(`/practice${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`)
 
+  const sessionCard = (
+    <Card variant="glow" className="rounded-2xl p-5">
+      <div className="flex items-center gap-4">
+        <ProgressRing value={blocks.length ? done / blocks.length : 0} size={88} stroke={8} label="Session progress">
+          <span className="font-mono text-section font-bold tabular-nums">{done}/{blocks.length || 0}</span>
+        </ProgressRing>
+        <div className="min-w-0 flex-1">
+          <p className="text-micro uppercase text-fg-2">Today's session</p>
+          <h2 className="mt-1 text-title font-bold">{session ? `${session.estimatedMin} min` : 'Planning...'}</h2>
+          <p className="mt-1 line-clamp-2 text-meta text-fg-2">
+            {session?.focusMessage ?? 'Building a plan around your voice.'}
+          </p>
+        </div>
+      </div>
+      {blocks.length > 0 && (
+        <div className="mt-4 flex items-center gap-1.5" aria-label={`${done} of ${blocks.length} blocks done`}>
+          {blocks.map((b, i) => (
+            <span
+              key={i}
+              className={cn('h-1.5 flex-1 rounded-full', session!.completed.includes(b.exerciseId) ? 'bg-accent' : 'bg-fg/15')}
+            />
+          ))}
+        </div>
+      )}
+      <Button className="mt-5 lg:max-w-[320px]" variant="accent" size="lg" full icon={<Play />} disabled={!blocks.length} onClick={() => nav('/session')}>
+        {ctaLabel}
+      </Button>
+    </Card>
+  )
+
+  const stats = (
+    <div className="grid grid-cols-2 gap-3">
+      <StatTile icon={<Flame />} value={streak} label={'day streak'} />
+      <StatTile icon={<Timer />} value={week} label="min this week" />
+    </div>
+  )
+
+  const tools = (
+    <div className="grid grid-cols-4 gap-3 md:grid-cols-2 md:gap-4 md:justify-items-center lg:grid-cols-2">
+      <ConsoleButton icon={<Gauge />} label="Tuner" onClick={() => nav('/tools/tuner')} />
+      <ConsoleButton icon={<Music2 />} label="Metronome" onClick={() => nav('/tools/metronome')} />
+      <ConsoleButton icon={<Waves />} label="Range" onClick={() => nav('/tools/range')} />
+      <ConsoleButton icon={<Mic />} label="Recorder" onClick={() => nav('/tools/recorder')} />
+    </div>
+  )
+
+  const explore = (
+    <div className="flex flex-col gap-2">
+      <ListRow
+        thumb={{ kind: 'icon', icon: <Globe2 /> }}
+        title="World Voice"
+        subtitle="Train with the sounds of other languages"
+        onPress={() => nav('/languages')}
+        playLabel="Open World Voice"
+      />
+      <ListRow
+        thumb={{ kind: 'icon', icon: <Layers /> }}
+        title={`All tracks${profile.trackId ? ` . ${cap(profile.trackId.replace(/-/g, ' '))} active` : ''}`}
+        subtitle="Career paths from hobbyist to pro"
+        onPress={() => nav('/tracks')}
+        playLabel="Open tracks"
+      />
+      <ListRow
+        thumb={{ kind: 'icon', icon: <Piano /> }}
+        title="Instruments"
+        subtitle="Synth and keys lessons"
+        meta="Soon"
+        onPress={() => nav('/instruments')}
+        playLabel="Open instruments"
+      />
+    </div>
+  )
+
   return (
     <Screen>
       <header className="flex h-14 items-center gap-3">
-        <Avatar name={profile.name || 'You'} size={48} />
+        <Avatar name={profile.name || 'You'} size={48} className="lg:hidden" />
         <div className="min-w-0 flex-1">
           <p className="text-meta text-fg-2">{greetingFor()}</p>
           <p className="truncate text-body font-semibold">{profile.name || 'Singer'}</p>
@@ -61,135 +135,85 @@ export default function Home() {
         <IconButton icon={<Heart />} aria-label="Practice library" onClick={() => nav('/practice')} />
       </header>
 
-      <section className="mt-6">
-        <p className="text-meta text-fg-2">{EYEBROWS[day % EYEBROWS.length]}</p>
-        <h1 className="mt-2 text-display font-bold">
-          {l1} <em className="text-accent italic">{accent}</em> {l2}
-        </h1>
-        <form className="mt-6" onSubmit={(e) => { e.preventDefault(); goSearch() }}>
-          <SearchBar value={q} onChange={setQ} placeholder="Search exercises, warm-ups" onPillClick={goSearch} />
-        </form>
-      </section>
+      <div className="lg:mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
+        <div className="min-w-0">
+          <Reveal className="mt-6 lg:mt-2">
+            <p className="text-meta text-fg-2">{EYEBROWS[day % EYEBROWS.length]}</p>
+            <h1 className="mt-2 max-w-[22ch] text-display font-bold md:text-[44px] md:leading-[48px] lg:text-[52px] lg:leading-[56px]">
+              {l1} <em className="text-accent italic">{accent}</em> {l2}
+            </h1>
+            <form className="mt-6 md:max-w-[520px]" onSubmit={(e) => { e.preventDefault(); goSearch() }}>
+              <SearchBar value={q} onChange={setQ} placeholder="Search exercises, warm-ups" onPillClick={goSearch} />
+            </form>
+          </Reveal>
 
-      <section className="mt-8">
-        <Card variant="glow" className="rounded-2xl p-5">
-          <div className="flex items-center gap-4">
-            <ProgressRing value={blocks.length ? done / blocks.length : 0} size={88} stroke={8} label="Session progress">
-              <span className="font-mono text-section font-bold tabular-nums">{done}/{blocks.length || 0}</span>
-            </ProgressRing>
-            <div className="min-w-0 flex-1">
-              <p className="text-micro uppercase text-fg-2">Today's session</p>
-              <h2 className="mt-1 text-title font-bold">{session ? `${session.estimatedMin} min` : 'Planning...'}</h2>
-              <p className="mt-1 line-clamp-2 text-meta text-fg-2">
-                {session?.focusMessage ?? 'Building a plan around your voice.'}
-              </p>
-            </div>
-          </div>
-          {blocks.length > 0 && (
-            <div className="mt-4 flex items-center gap-1.5" aria-label={`${done} of ${blocks.length} blocks done`}>
-              {blocks.map((b, i) => (
-                <span
-                  key={i}
-                  className={`h-1.5 flex-1 rounded-full ${session!.completed.includes(b.exerciseId) ? 'bg-white' : 'bg-white/20'}`}
-                />
-              ))}
-            </div>
+          <Reveal className="mt-8">{sessionCard}</Reveal>
+
+          <Reveal className="mt-8 lg:hidden">{stats}</Reveal>
+
+          {track && (
+            <Reveal className="mt-8">
+              <SectionHeader title="Your track" onSeeAll={() => nav('/tracks')} />
+              <button type="button" onClick={() => nav(`/tracks/${track.id}`)} className="block w-full text-left">
+                <Card className={cn('border border-transparent', CARD_HOVER)}>
+                  <div className="flex items-center gap-3">
+                    <span className="surface-2 inline-flex size-14 shrink-0 items-center justify-center rounded-sm text-fg-2">{trackIcon(track.icon)}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-body font-semibold">{track.title}</p>
+                      <p className="truncate text-meta text-fg-2">{mp ? mp.milestone.title : track.tagline}</p>
+                    </div>
+                    {mp && <Badge tone="neutral">{`Step ${mp.index + 1}/${track.milestones.length}`}</Badge>}
+                  </div>
+                  {mp && (
+                    <>
+                      <ProgressBar className="mt-4" value={mp.progressPct / 100} label="Milestone progress" />
+                      <ul className="mt-3 space-y-1">
+                        {mp.milestone.goals.slice(0, 2).map((g) => (
+                          <li key={g} className="truncate text-meta text-fg-2">- {g}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </Card>
+              </button>
+            </Reveal>
           )}
-          <Button className="mt-5" variant="accent" size="lg" full icon={<Play />} disabled={!blocks.length} onClick={() => nav('/session')}>
-            {ctaLabel}
-          </Button>
-        </Card>
 
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <StatTile icon={<Flame />} value={streak} label={'day streak'} />
-          <StatTile icon={<Timer />} value={week} label="min this week" />
+          {lessons.length > 0 && (
+            <Reveal className="mt-8">
+              <SectionHeader title="Recommended lessons" onSeeAll={() => nav('/learn')} />
+              <Stagger className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-3" itemClassName="min-w-0 [&>*]:!w-full">
+                {lessons.slice(0, 6).map((l) => (
+                  <MediaTile
+                    key={l.id}
+                    thumb={{ kind: 'gradient', icon: <BookOpen /> }}
+                    title={l.title}
+                    meta={`${l.minutes} min . Level ${l.level}`}
+                    cta="Open"
+                    onCta={() => nav(`/lesson/${l.id}`)}
+                    onPress={() => nav(`/lesson/${l.id}`)}
+                  />
+                ))}
+              </Stagger>
+            </Reveal>
+          )}
         </div>
-      </section>
 
-      {track && (
-        <section className="mt-8">
-          <SectionHeader title="Your track" onSeeAll={() => nav('/tracks')} />
-          <button type="button" onClick={() => nav(`/tracks/${track.id}`)} className="w-full text-left active:scale-[0.99]">
-            <Card>
-              <div className="flex items-center gap-3">
-                <span className="surface-2 inline-flex size-14 shrink-0 items-center justify-center rounded-sm text-fg-2">{trackIcon(track.icon)}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-body font-semibold">{track.title}</p>
-                  <p className="truncate text-meta text-fg-2">{mp ? mp.milestone.title : track.tagline}</p>
-                </div>
-                {mp && <Badge tone="neutral">{`Step ${mp.index + 1}/${track.milestones.length}`}</Badge>}
-              </div>
-              {mp && (
-                <>
-                  <ProgressBar className="mt-4" value={mp.progressPct / 100} label="Milestone progress" />
-                  <ul className="mt-3 space-y-1">
-                    {mp.milestone.goals.slice(0, 2).map((g) => (
-                      <li key={g} className="truncate text-meta text-fg-2">- {g}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </Card>
-          </button>
-        </section>
-      )}
-
-      <section className="mt-8">
-        <SectionHeader title="Quick tools" onSeeAll={() => nav('/tools')} />
-        <div className="flex justify-between">
-          <ConsoleButton icon={<Gauge />} label="Tuner" onClick={() => nav('/tools/tuner')} />
-          <ConsoleButton icon={<Music2 />} label="Metronome" onClick={() => nav('/tools/metronome')} />
-          <ConsoleButton icon={<Waves />} label="Range" onClick={() => nav('/tools/range')} />
-          <ConsoleButton icon={<Mic />} label="Recorder" onClick={() => nav('/tools/recorder')} />
-        </div>
-      </section>
-
-      {lessons.length > 0 && (
-        <section className="mt-8">
-          <SectionHeader title="Recommended lessons" onSeeAll={() => nav('/learn')} />
-          <Carousel>
-            {lessons.map((l) => (
-              <MediaTile
-                key={l.id}
-                thumb={{ kind: 'gradient', icon: <BookOpen /> }}
-                title={l.title}
-                meta={`${l.minutes} min . Level ${l.level}`}
-                cta="Open"
-                onCta={() => nav(`/lesson/${l.id}`)}
-                onPress={() => nav(`/lesson/${l.id}`)}
-              />
-            ))}
-          </Carousel>
-        </section>
-      )}
-
-      <section className="mt-8">
-        <SectionHeader title="Explore" />
-        <div className="flex flex-col gap-2">
-          <ListRow
-            thumb={{ kind: 'icon', icon: <Globe2 /> }}
-            title="World Voice"
-            subtitle="Train with the sounds of other languages"
-            onPress={() => nav('/languages')}
-            playLabel="Open World Voice"
-          />
-          <ListRow
-            thumb={{ kind: 'icon', icon: <Layers /> }}
-            title={`All tracks${profile.trackId ? ` . ${cap(profile.trackId.replace(/-/g, ' '))} active` : ''}`}
-            subtitle="Career paths from hobbyist to pro"
-            onPress={() => nav('/tracks')}
-            playLabel="Open tracks"
-          />
-          <ListRow
-            thumb={{ kind: 'icon', icon: <Piano /> }}
-            title="Instruments"
-            subtitle="Synth and keys lessons"
-            meta="Soon"
-            onPress={() => nav('/instruments')}
-            playLabel="Open instruments"
-          />
-        </div>
-      </section>
+        <aside className="mt-8 min-w-0 lg:sticky lg:top-8 lg:mt-2 lg:flex lg:flex-col lg:gap-8">
+          <Reveal className="hidden lg:block">
+            <SectionHeader title="This week" />
+            {stats}
+          </Reveal>
+          <Reveal>
+            <SectionHeader title="Quick tools" onSeeAll={() => nav('/tools')} />
+            {tools}
+          </Reveal>
+          <Reveal className="mt-8 lg:mt-0">
+            <SectionHeader title="Explore" />
+            {explore}
+          </Reveal>
+        </aside>
+      </div>
     </Screen>
   )
 }

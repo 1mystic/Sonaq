@@ -20,49 +20,50 @@
   --text-micro: 0.6875rem;   --text-micro--line-height: 1.27;   --text-micro--letter-spacing: 0.02em;
 
   /* ---------- Colour: base (dark plum-black) ---------- */
-  --color-ink-950: #07050A;   /* app background bottom */
-  --color-ink-900: #0D0A11;   /* app background */
-  --color-ink-850: #141018;   /* surface-1 (cards, list rows) */
-  --color-ink-800: #1B1620;   /* surface-2 (nested chips, icon buttons) */
-  --color-ink-700: #26202D;   /* surface-3 (pressed / track) */
-  --color-plum-900: #1E0E26;  /* header glow base */
-  --color-plum-700: #3A1A4A;  /* header glow top */
-  --color-plum-500: #5B2D73;
+  --color-ink-950: #08090C;   /* app background bottom */
+  --color-ink-900: #0C0D11;   /* app background */
+  --color-ink-850: #131519;   /* surface-1 (cards, list rows) */
+  --color-ink-800: #1A1D22;   /* surface-2 (nested chips, icon buttons) */
+  --color-ink-700: #242830;   /* surface-3 (pressed / track) */
+  --color-plum-900: #16130F;  /* header glow base (legacy name; warm graphite) */
+  --color-plum-700: #2A231C;  /* header glow top */
+  --color-plum-500: #5A4A3C;
 
   /* ---------- Colour: accent gradient stops ---------- */
-  --color-ember: #FF7A2F;     /* orange — primary energy, progress, record */
-  --color-flare: #F0507A;     /* pink midpoint */
-  --color-violet: #9A4DF0;    /* purple — AI, head voice */
-  --color-iris: #6C5CF5;
+  --color-ember: #FBF7F3;     /* apricot-50  — white end of the accent ramp */
+  --color-flare: #EFDCCB;     /* apricot-200 — mid ramp */
+  --color-violet: #D8AD8C;    /* apricot-400 — THE accent hue (soft pale orange, low saturation) */
+  --color-iris: #A47E60;      /* apricot-600 — deep accent for borders/rings */
 
   /* ---------- Colour: text (on dark) ---------- */
   --color-fg: #FFFFFF;
   --color-fg-2: rgb(255 255 255 / 0.64);  /* secondary: subtitles, meta */
   --color-fg-3: rgb(255 255 255 / 0.40);  /* tertiary: placeholders, disabled */
-  --color-on-light: #0D0A11;              /* text on white pill buttons */
+  --color-on-light: #0E1016;              /* text on white pill buttons */
+  --color-on-accent: #1A140F;             /* text on bg-accent (light glass) */
 
   /* ---------- Colour: lines ---------- */
   --color-line: rgb(255 255 255 / 0.07);       /* default 1px border on all surfaces */
   --color-line-strong: rgb(255 255 255 / 0.14); /* focused / selected borders */
 
   /* ---------- Colour: semantic (pitch feedback & states) ---------- */
-  --color-ok: #3EE07A;        /* in tune (±15 cents), success LED */
-  --color-near: #FFC53D;      /* close (±15–35 cents) */
-  --color-off: #FF5A5F;       /* off (>35 cents), error, strain warning */
+  --color-ok: #7CCFA4;        /* in tune (±15 cents), success LED (desaturated) */
+  --color-near: #DDBF7E;      /* close (±15–35 cents) */
+  --color-off: #DB8585;       /* off (>35 cents), error, strain warning */
 
   /* register zone colours (range map, exercise tags) */
-  --color-zone-chest: #FF7A2F;
-  --color-zone-mix: #F0507A;
-  --color-zone-head: #9A4DF0;
-  --color-zone-whistle: #5CC8FF;
+  --color-zone-chest: #D8AD8C;   /* apricot (accent) */
+  --color-zone-mix: #B497AE;     /* muted mauve */
+  --color-zone-head: #9AA6C8;    /* muted periwinkle */
+  --color-zone-whistle: #8EBFC6; /* muted teal */
 
   /* ---------- Hardware/console palette (from radio-player ref; tools only) ---------- */
-  --color-console: #2A2F44;      /* panel body (darkened slate to sit in dark theme) */
-  --color-console-hi: #3A4160;
-  --color-lcd: #B7BCB9;          /* LCD glass */
+  --color-console: #22262F;      /* panel body (graphite slate) */
+  --color-console-hi: #2F3440;
+  --color-lcd: #CDC8C1;          /* LCD glass (warm grey) */
   --color-lcd-ink: #1A1D1C;      /* LCD segments */
-  --color-led-amber: #FF6A2B;    /* LED segment digits */
-  --color-led-green: #4BE36B;
+  --color-led-amber: #F1D3B8;    /* LED digits — pale apricot glow */
+  --color-led-green: #7CCFA4;
 
   /* ---------- Radius scale ---------- */
   --radius-xs: 8px;    /* tags, tiny badges */
@@ -80,7 +81,7 @@
   --shadow-e1: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-e2: inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 8px 24px -8px rgb(0 0 0 / 0.6);
   --shadow-e3: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 20px 48px -12px rgb(0 0 0 / 0.7);
-  --shadow-glow: 0 8px 28px -6px rgb(240 80 122 / 0.55);   /* active gradient elements */
+  --shadow-glow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 8px 24px -10px rgb(216 173 140 / 0.5);   /* active accent elements */
   --shadow-knob: 6px 6px 14px rgb(0 0 0 / 0.55), -4px -4px 10px rgb(255 255 255 / 0.06), inset 0 1px 1px rgb(255 255 255 / 0.12);
   --shadow-inset: inset 3px 3px 8px rgb(0 0 0 / 0.55), inset -2px -2px 6px rgb(255 255 255 / 0.05);
 
@@ -97,20 +98,24 @@
 
 /* ---------- Gradient utilities ---------- */
 @utility bg-accent {
-  background-image: linear-gradient(120deg, var(--color-ember) 0%, var(--color-flare) 52%, var(--color-violet) 100%);
+  /* frosted mist: white → muted periwinkle, with a glass sheen */
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 55%),
+    linear-gradient(135deg, var(--color-ember) 0%, var(--color-flare) 55%, var(--color-violet) 100%);
+  color: var(--color-on-accent);
 }
 @utility bg-accent-soft {
-  background-image: linear-gradient(120deg, rgb(255 122 47 / 0.18), rgb(154 77 240 / 0.18));
+  background-image: linear-gradient(135deg, rgb(251 247 243 / 0.08), rgb(216 173 140 / 0.14));
 }
 @utility text-accent {
-  background-image: linear-gradient(100deg, var(--color-ember), var(--color-flare) 55%, var(--color-violet));
+  background-image: linear-gradient(100deg, var(--accent-text-from) 0%, var(--color-flare) 45%, var(--color-violet) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 @utility bg-app {
   background:
-    radial-gradient(120% 60% at 50% -10%, var(--color-plum-700) 0%, var(--color-plum-900) 35%, transparent 70%),
+    radial-gradient(90% 50% at 50% -12%, var(--app-glow) 0%, transparent 70%),
     linear-gradient(180deg, var(--color-ink-900), var(--color-ink-950));
   background-attachment: fixed;
 }
@@ -125,8 +130,8 @@
   box-shadow: var(--shadow-e1);
 }
 @utility glass {
-  background-color: rgb(255 255 255 / 0.06);
-  border: 1px solid rgb(255 255 255 / 0.10);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
@@ -139,17 +144,185 @@
 @utility safe-top { padding-top: max(env(safe-area-inset-top), 12px); }
 @utility safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
 
+/* =====================================================================
+   THEMES. Dark is the default (@theme values). Light = the neumorphic
+   "radio player" reference: soft grey canvas, raised white cards with
+   dual light/dark shadows, slate console panels. Toggle: <html data-theme="light">.
+   Components must only use tokens so both themes work automatically.
+   ===================================================================== */
+:root {
+  --glass-bg: rgb(255 255 255 / 0.06);
+  --glass-border: rgb(255 255 255 / 0.10);
+  --accent-text-from: #FFFFFF;
+  --app-glow: rgb(216 173 140 / 0.12);
+  --hover-tint: rgb(255 255 255 / 0.05);   /* use via bg-[var(--hover-tint)] for hover on surfaces */
+  --press-tint: rgb(255 255 255 / 0.08);
+  --scrim: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink-950: #E3E5E9;
+  --color-ink-900: #ECEDF0;   /* canvas */
+  --color-ink-850: #F6F6F8;   /* surface-1: raised card */
+  --color-ink-800: #EFF0F3;   /* surface-2: raised control */
+  --color-ink-700: #DCDFE4;   /* track / inset */
+  --color-plum-900: #ECEDF0;
+  --color-plum-700: #F3EEE9;
+  --color-plum-500: #D9CFC6;
+
+  --color-ember: #FBF1E8;
+  --color-flare: #EECBB0;
+  --color-violet: #D49B74;    /* deeper apricot so it reads on light */
+  --color-iris: #A9714C;
+  --color-on-accent: #2B1B10;
+
+  --color-fg: #1B1D22;
+  --color-fg-2: rgb(27 29 34 / 0.62);
+  --color-fg-3: rgb(27 29 34 / 0.42);
+  --color-on-light: #1B1D22;
+  --color-line: rgb(20 24 32 / 0.06);
+  --color-line-strong: rgb(20 24 32 / 0.14);
+
+  --color-ok: #3E9E6E;
+  --color-near: #B58A33;
+  --color-off: #C25B5B;
+
+  --color-console: #4A5370;    /* slate panel from the reference */
+  --color-console-hi: #5B6585;
+  --color-lcd: #C6C9C8;
+  --color-led-amber: #F3B98E;
+
+  --shadow-e1: 3px 3px 8px rgb(166 172 186 / 0.35), -3px -3px 8px rgb(255 255 255 / 0.9);
+  --shadow-e2: 8px 8px 20px rgb(166 172 186 / 0.38), -6px -6px 16px rgb(255 255 255 / 0.95);
+  --shadow-e3: 16px 16px 40px rgb(150 158 176 / 0.40), -8px -8px 24px rgb(255 255 255 / 0.95);
+  --shadow-glow: inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 8px 20px -8px rgb(212 155 116 / 0.55);
+  --shadow-inset: inset 3px 3px 7px rgb(166 172 186 / 0.45), inset -3px -3px 7px rgb(255 255 255 / 0.9);
+
+  --glass-bg: rgb(255 255 255 / 0.65);
+  --glass-border: rgb(255 255 255 / 0.9);
+  --accent-text-from: #8A5634;
+  --app-glow: rgb(212 155 116 / 0.10);
+  --hover-tint: rgb(20 24 32 / 0.04);
+  --press-tint: rgb(20 24 32 / 0.07);
+  --scrim: rgb(20 24 32 / 0.35);
+}
+
 /* ---------- Base ---------- */
 @layer base {
   html { color-scheme: dark; -webkit-tap-highlight-color: transparent; }
+  html, body { transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out); }
   body {
     @apply bg-app text-fg font-sans text-body antialiased;
     min-height: 100dvh;
     overscroll-behavior-y: none;
   }
   :focus-visible { outline: 2px solid var(--color-flare); outline-offset: 2px; }
+  ::selection { background: rgb(216 173 140 / 0.35); }
   button { cursor: pointer; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 }
+
+/* ===== ui-polish: interaction & motion utilities ===== */
+:root {
+  --fill-tint: color-mix(in oklab, var(--color-violet) 14%, transparent);
+  --fill-tint-strong: color-mix(in oklab, var(--color-violet) 24%, transparent);
+  --focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-violet) 28%, transparent);
+  --dur-fill: 280ms;
+  --dur-fast: 200ms;
+}
+:root[data-theme="light"] {
+  --fill-tint: color-mix(in oklab, var(--color-violet) 22%, transparent);
+  --fill-tint-strong: color-mix(in oklab, var(--color-violet) 34%, transparent);
+  --focus-glow: 0 0 0 3px color-mix(in oklab, var(--color-violet) 35%, transparent);
+}
+
+/* Shared hover colour fill. Base: add to any button/link/card.
+   Apricot wash sweeps in from the left (pointer devices only). Children paint above it. */
+@utility interactive {
+  position: relative;
+  isolation: isolate;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    translate var(--dur-fast) var(--ease-out),
+    scale 160ms var(--ease-out),
+    filter var(--dur-fast) var(--ease-out);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--fill-tint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-fill) var(--ease-out);
+    pointer-events: none;
+  }
+  &:active { scale: 0.97; }
+  &:disabled { pointer-events: none; }
+  @media (hover: hover) {
+    &:hover::before { transform: scaleX(1); }
+    &:hover { border-color: var(--color-line-strong); }
+  }
+}
+/* Keeps a fill that is permanently on (e.g. selected state), without the sweep */
+@utility interactive-on {
+  &::before { transform: scaleX(1); background: var(--fill-tint-strong); }
+}
+/* 1px lift for cards/tiles, combine with `interactive` */
+@utility lift {
+  @media (hover: hover) {
+    &:hover { translate: 0 -1px; }
+  }
+}
+/* Accent (bg-accent) controls: a white sheen sweeps across and brightness rises */
+@utility interactive-accent {
+  position: relative;
+  isolation: isolate;
+  transition: filter var(--dur-fast) var(--ease-out), scale 160ms var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), translate var(--dur-fast) var(--ease-out);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%) no-repeat;
+    background-size: 300% 100%;
+    background-position: 120% 0;
+    transition: background-position 600ms var(--ease-out);
+    pointer-events: none;
+  }
+  &:active { scale: 0.97; }
+  &:disabled { pointer-events: none; }
+  @media (hover: hover) {
+    &:hover { filter: brightness(1.05) saturate(1.05); }
+    &:hover::before { background-position: -20% 0; }
+  }
+}
+/* Console (always-dark hardware) buttons: a subtle apricot glow instead of a fill */
+@utility console-glow {
+  transition: box-shadow var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale 160ms var(--ease-out);
+  &:active { scale: 0.96; }
+  @media (hover: hover) {
+    &:hover { color: var(--color-led-amber); filter: drop-shadow(0 0 8px color-mix(in oklab, var(--color-led-amber) 55%, transparent)); }
+  }
+}
+/* Text inputs: inset well + apricot focus ring/glow */
+@utility field {
+  background-color: var(--color-ink-800);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-inset);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  &:focus-within { border-color: var(--color-violet); box-shadow: var(--shadow-inset), var(--focus-glow); }
+}
+/* Entrance helper for CSS-only places */
+@utility animate-rise { animation: ui-rise 420ms var(--ease-out) both; }
+@keyframes ui-rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@utility bg-paper { background-color: #fff; }
+/* Inset well for always-dark console widgets (does not switch with the theme) */
+@utility shadow-console-inset { box-shadow: inset 3px 3px 8px rgb(0 0 0 / 0.55), inset -2px -2px 6px rgb(255 255 255 / 0.05); }

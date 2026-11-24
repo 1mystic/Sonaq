@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { CheckCircle2, Info, TriangleAlert } from 'lucide-react'
 import { cn } from './cn'
+import { DUR, EASE } from './motion'
 
 /* ---------------- Sheet ---------------- */
 export interface SheetProps {
@@ -26,11 +27,11 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center">
           <motion.div
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: DUR.fast, ease: EASE }}
             onClick={onClose}
             aria-hidden
           />
@@ -44,13 +45,13 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: DUR.base, ease: EASE }}
             drag="y"
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => info.offset.y > 100 && onClose()}
           >
-            <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-white/20" aria-hidden />
+            <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-line-strong" aria-hidden />
             {title && <h2 className="mb-4 text-section font-semibold">{title}</h2>}
             {children}
           </motion.div>
@@ -102,7 +103,7 @@ export function Toaster() {
               initial={{ opacity: 0, y: -16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: DUR.fast, ease: EASE }}
               className="glass pointer-events-auto flex max-w-[440px] items-center gap-3 rounded-full py-3 pl-4 pr-5 text-meta font-medium shadow-e2"
               role="status"
               onClick={() => c.dismiss(t.id)}

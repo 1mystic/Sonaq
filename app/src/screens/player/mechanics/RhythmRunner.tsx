@@ -105,7 +105,7 @@ export default function RhythmRunner({ mech, onFinish, onProgress, tapOnly }: Ru
           aria-label="Tap pad"
           className={cn(
             'surface-2 border-line flex h-44 w-full touch-none select-none items-center justify-center rounded-2xl border text-section font-semibold transition-transform duration-100',
-            pressed ? 'scale-[0.98] bg-white/10' : '',
+            pressed ? 'scale-[0.98] bg-fg/10' : '',
           )}
         >
           TAP

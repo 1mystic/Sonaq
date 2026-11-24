@@ -109,7 +109,7 @@ function NoteStrip({ items, timeline, noteMs }: { items: { label: string; syl: s
           aria-current={i === active ? 'step' : undefined}
           className={cn(
             'rounded-lg flex min-w-14 shrink-0 flex-col items-center border px-3 py-2 transition-colors duration-200',
-            i === active ? 'border-line-strong bg-white/10' : 'border-line surface-1',
+            i === active ? 'border-line-strong bg-fg/10' : 'border-line surface-1',
           )}
         >
           <span className={cn('font-mono text-body font-semibold', i === active ? 'text-fg' : 'text-fg-2')}>{it.label}</span>

@@ -1,4 +1,5 @@
 import { forwardRef, useId } from 'react'
+import { motion } from 'motion/react'
 import type { ButtonHTMLAttributes, ReactNode, InputHTMLAttributes } from 'react'
 import { Loader2, Search, Sparkles } from 'lucide-react'
 import { cn } from './cn'
@@ -13,10 +14,10 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   size?: 48 | 44 | 32
 }
 const iconVariant: Record<IconButtonVariant, string> = {
-  ghost: 'bg-transparent text-fg hover:bg-white/5',
-  surface: 'surface-2 text-fg',
-  accent: 'bg-accent text-white shadow-glow',
-  glass: 'glass text-fg',
+  ghost: 'interactive bg-transparent text-fg',
+  surface: 'interactive surface-2 text-fg',
+  accent: 'interactive-accent bg-accent text-on-accent shadow-glow',
+  glass: 'interactive glass text-fg',
 }
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { icon, variant = 'surface', size = 48, className, type = 'button', ...rest },
@@ -28,7 +29,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       ref={ref}
       type={type}
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center transition duration-200 ease-out active:scale-[0.97] disabled:opacity-40',
+        'relative inline-flex shrink-0 items-center justify-center disabled:opacity-40',
         dims,
         iconVariant[variant],
         size === 32 && 'after:absolute after:-inset-1.5 after:content-[""]',
@@ -51,10 +52,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   full?: boolean
 }
 const btnVariant: Record<ButtonVariant, string> = {
-  accent: 'bg-accent text-white shadow-glow',
-  white: 'bg-white text-on-light',
-  surface: 'surface-2 text-fg',
-  ghost: 'bg-transparent text-fg hover:bg-white/5',
+  accent: 'interactive-accent bg-accent text-on-accent shadow-glow',
+  white: 'interactive bg-paper text-on-light shadow-e1',
+  surface: 'interactive surface-2 text-fg',
+  ghost: 'interactive bg-transparent text-fg',
 }
 const btnSize = { sm: 'h-9 px-4 text-meta', md: 'h-12 px-5 text-body', lg: 'h-14 px-6 text-body' }
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -68,7 +69,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold transition duration-200 ease-out active:scale-[0.97] disabled:opacity-50 disabled:shadow-none',
+        'relative inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold disabled:opacity-50 disabled:shadow-none',
         size === 'sm' && 'after:absolute after:-inset-y-1 after:inset-x-0 after:content-[""]',
         btnVariant[variant],
         btnSize[size],
@@ -94,8 +95,8 @@ export function Chip({ selected, icon, className, children, type = 'button', ...
       type={type}
       aria-pressed={selected}
       className={cn(
-        'relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-meta font-medium transition duration-200 ease-out active:scale-[0.97] after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[""]',
-        selected ? 'bg-accent text-white shadow-glow' : 'surface-2 text-fg-2',
+        'relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-meta font-medium after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[""]',
+        selected ? 'interactive-accent bg-accent text-on-accent shadow-glow' : 'interactive surface-2 text-fg-2 hover:text-fg',
         className,
       )}
       {...rest}
@@ -115,8 +116,9 @@ export interface SegmentedControlProps<T extends string> {
   'aria-label'?: string
 }
 export function SegmentedControl<T extends string>({ options, value, onChange, className, ...rest }: SegmentedControlProps<T>) {
+  const gid = useId()
   return (
-    <div role="tablist" aria-label={rest['aria-label']} className={cn('surface-2 flex rounded-full p-1', className)}>
+    <div role="tablist" aria-label={rest['aria-label']} className={cn('field flex rounded-full p-1', className)}>
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -127,11 +129,19 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'h-10 min-w-11 flex-1 rounded-full px-4 text-meta font-semibold transition duration-200 ease-out',
-              active ? 'bg-accent text-white shadow-glow' : 'text-fg-2',
+              'relative h-10 min-w-11 flex-1 rounded-full px-4 text-meta font-semibold transition-colors duration-200 ease-out active:scale-[0.97]',
+              active ? 'text-on-accent' : 'text-fg-2 hover:text-fg',
             )}
           >
-            {o.label}
+            {active && (
+              <motion.span
+                layoutId={`seg-${gid}`}
+                className="bg-accent absolute inset-0 rounded-full shadow-glow"
+                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                aria-hidden
+              />
+            )}
+            <span className="relative">{o.label}</span>
           </button>
         )
       })}
@@ -147,6 +157,7 @@ export interface TabsProps<T extends string> {
   className?: string
 }
 export function Tabs<T extends string>({ tabs, value, onChange, className }: TabsProps<T>) {
+  const gid = useId()
   return (
     <div role="tablist" className={cn('flex gap-6 border-b border-line', className)}>
       {tabs.map((t) => {
@@ -158,11 +169,17 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: Tab
             type="button"
             aria-selected={active}
             onClick={() => onChange(t.value)}
-            className={cn('relative h-11 text-body font-semibold transition-colors duration-200', active ? 'text-fg' : 'text-fg-3')}
+            className={cn('relative h-11 text-body font-semibold transition-colors duration-200 ease-out', active ? 'text-fg' : 'text-fg-3 hover:text-fg-2')}
           >
             {t.label}
             {t.count != null && <span className="ml-1.5 font-mono text-micro text-fg-3">{t.count}</span>}
-            {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-accent" />}
+            {active && (
+              <motion.span
+                layoutId={`tab-${gid}`}
+                className="bg-accent absolute inset-x-0 -bottom-px h-0.5 rounded-full"
+                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+              />
+            )}
           </button>
         )
       })}
@@ -181,7 +198,7 @@ export interface SearchBarProps extends Omit<InputHTMLAttributes<HTMLInputElemen
 export function SearchBar({ value, onChange, pillLabel = 'Coach', onPillClick, className, placeholder = 'Search', ...rest }: SearchBarProps) {
   const id = useId()
   return (
-    <div className={cn('surface-1 flex h-14 items-center gap-3 rounded-full pl-5 pr-2', className)}>
+    <div className={cn('field flex h-14 items-center gap-3 rounded-full pl-5 pr-2', className)}>
       <Search className="size-5 shrink-0 text-fg-3" strokeWidth={1.75} aria-hidden />
       <input
         id={id}
@@ -197,7 +214,7 @@ export function SearchBar({ value, onChange, pillLabel = 'Coach', onPillClick, c
         <button
           type="button"
           onClick={onPillClick}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-meta font-semibold text-white shadow-glow active:scale-[0.97]"
+          className="interactive-accent inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-meta font-semibold text-on-accent shadow-glow"
         >
           <Sparkles className="size-4" aria-hidden />
           {pillLabel}

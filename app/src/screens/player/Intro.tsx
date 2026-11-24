@@ -117,7 +117,7 @@ export default function Intro({ exercise, positionLabel, onStart, onExit }: {
         </div>
       )}
 
-      <div className={cn('from-ink-950 via-ink-950/95 sticky bottom-0 z-10 -mx-5 mt-8 bg-linear-to-t to-transparent px-5 pt-8 pb-6')}>
+      <div className={cn('from-ink-950 via-ink-950/95 sticky bottom-0 z-10 -mx-5 mt-8 bg-linear-to-t to-transparent px-5 pt-8 pb-6 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10')}>
         <Button variant="accent" size="lg" full loading={checking} onClick={start}>
           {need === 'required' && !error ? 'Start (mic needed)' : 'Start'}
         </Button>

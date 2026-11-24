@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Flame, Home, Mic2, Music, Play, User, BookOpen, Radio, Library, Timer } from 'lucide-react'
+import { Moon, Sun, Flame, Home, Mic2, Music, Play, User, BookOpen, Radio, Library, Timer } from 'lucide-react'
 import {
   Avatar, Badge, BottomNav, Button, Card, Carousel, Chip, ConsoleButton, ConsolePanel, EmptyState, IconButton,
-  Knob, LCD, Led, LedReadout, ListRow, MediaTile, MicButton, ProgressBar, ProgressRing, Screen, SearchBar,
+  Knob, LCD, ResponsiveGrid, TwoPane, Reveal, Stagger, Led, LedReadout, ListRow, MediaTile, MicButton, ProgressBar, ProgressRing, Screen, SearchBar,
   SectionHeader, SegmentedControl, Sheet, StatTile, Stars, Tabs, Tag, ToastProvider, Toaster, ToggleSwitch, TopBar,
   useToast, PitchTrace, Visual,
 } from './index'
@@ -21,6 +21,8 @@ function Demo() {
   const [playing, setPlaying] = useState(true)
   const [now, setNow] = useState(0)
   const [frames, setFrames] = useState<PitchFrame[]>([])
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))
+  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
 
   useEffect(() => {
     let raf = 0
@@ -42,7 +44,7 @@ function Demo() {
   return (
     <Screen>
       <TopBar variant="greeting" name="Asha Rao" notifications={3} />
-      <TopBar title="Showcase" onBack={() => {}} action={<IconButton icon={<Music />} aria-label="Music" variant="ghost" />} />
+      <TopBar title="Showcase" onBack={() => {}} action={<IconButton icon={theme === 'dark' ? <Sun /> : <Moon />} aria-label="Toggle theme" variant="surface" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
       <h1 className="mt-4 text-display">Find your <span className="text-accent italic">voice</span></h1>
       <p className="text-meta text-fg-2">Your music . Your flow</p>
       <div className="mt-4"><SearchBar value={q} onChange={setQ} placeholder="Search exercises" /></div>
@@ -63,6 +65,24 @@ function Demo() {
         <Tabs value={tab} onChange={setTab} tabs={[{ value: 'one', label: 'Overview' }, { value: 'two', label: 'History', count: 4 }]} />
       </div>
 
+      {h('Hover states (hover me)')}
+      <ResponsiveGrid base={2} md={3} lg={4}>
+        <Card interactive onClick={() => toast('Card pressed')}><p className="text-body font-semibold">Interactive card</p><p className="text-meta text-fg-2">Fill + lift</p></Card>
+        <Card><p className="text-body font-semibold">Static card</p><p className="text-meta text-fg-2">No hover</p></Card>
+        <StatTile value="7" label="Clickable stat" onClick={() => {}} />
+        <Button variant="surface" full>Surface</Button>
+        <Button variant="ghost" full>Ghost</Button>
+        <Button variant="white" full>White</Button>
+        <Button full>Accent sheen</Button>
+        <ListRow thumb={{ kind: 'icon', icon: <Music /> }} title="Pressable row" onPress={() => {}} />
+      </ResponsiveGrid>
+
+      {h('Responsive grid + two-pane')}
+      <TwoPane
+        main={<Stagger><ResponsiveGrid base={1} md={2} xl={3}>{Array.from({ length: 6 }, (_, i) => <Card key={i} interactive onClick={() => {}}>Tile {i + 1}</Card>)}</ResponsiveGrid></Stagger>}
+        aside={<><Reveal><Card variant="glow"><p className="text-section font-semibold">Right rail</p><p className="text-meta text-fg-2">360px on lg+</p></Card></Reveal><Card>Another card</Card></>}
+      />
+
       {h('Rows & tiles')}
       <SectionHeader title="Trending" onSeeAll={() => {}} />
       <Carousel>
@@ -72,7 +92,7 @@ function Demo() {
       </Carousel>
       <div className="mt-4 space-y-2">
         <ListRow thumb={{ kind: 'gradient', icon: <Mic2 /> }} title="Lip trill" subtitle="Warm-up" meta="3:00" playing={playing} progress={0.4} onPlay={() => setPlaying(!playing)} />
-        <ListRow thumb={{ kind: 'icon', icon: <Music /> }} title="Five-note scale" subtitle="Pitch" meta="4:30" />
+        <ListRow thumb={{ kind: 'icon', icon: <Music /> }} title="Five-note scale" subtitle="Pitch" meta="4:30" onPress={() => {}} />
       </div>
       <Card className="mt-4"><p className="text-body">Default card</p></Card>
       <Card variant="hero" className="mt-4"><p className="text-title">Hero glow</p><ProgressBar value={0.6} thumb className="mt-4" /></Card>

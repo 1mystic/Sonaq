@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import { Badge, Carousel, ListRow, MediaTile, Screen, SectionHeader, TopBar } from '@/ui'
+import { Badge, ListRow, MediaTile, Reveal, Screen, SectionHeader, Stagger, TopBar } from '@/ui'
 import { careerTracks } from '@/content'
 import { useUser } from '@/store'
 import { iconByName } from './icons'
@@ -15,14 +15,14 @@ export default function Tracks() {
   return (
     <Screen>
       <TopBar title="Tracks" onBack={() => nav(-1)} />
-      <header className="mt-4">
+      <Reveal><header className="mt-4">
         <h1 className="text-title font-bold">Career tracks</h1>
         <p className="mt-1 text-meta text-fg-2">Pick the road you want to walk. Your daily plan follows it.</p>
-      </header>
+      </header></Reveal>
 
-      <section className="mt-8">
+      <Reveal className="mt-8">
         <SectionHeader title="Popular" />
-        <Carousel>
+        <Stagger className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" itemClassName="[&>*]:!w-full">
           {popular.map((t) => (
             <MediaTile
               key={t.id}
@@ -34,14 +34,14 @@ export default function Tracks() {
               onPress={() => nav(`/tracks/${t.id}`)}
             />
           ))}
-        </Carousel>
-      </section>
+        </Stagger>
+      </Reveal>
 
-      <section className="mt-8">
+      <Reveal className="mt-8">
         <SectionHeader title="All tracks" />
-        <ul className="flex flex-col gap-2">
+        <Stagger className="grid gap-2 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
           {careerTracks.map((t) => (
-            <li key={t.id}>
+            <div key={t.id}>
               <ListRow
                 thumb={{ kind: 'icon', icon: iconByName(t.icon) }}
                 title={t.title}
@@ -51,10 +51,10 @@ export default function Tracks() {
                 onPress={() => nav(`/tracks/${t.id}`)}
                 playLabel={`Open ${t.title}`}
               />
-            </li>
+            </div>
           ))}
-        </ul>
-      </section>
+        </Stagger>
+      </Reveal>
     </Screen>
   )
 }

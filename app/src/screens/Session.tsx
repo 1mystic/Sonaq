@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { Check, Flame, Play, RefreshCw, Sparkles, Timer, Trophy } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, ListRow, Screen, SectionHeader, StatTile, TopBar, useToast } from '@/ui'
+import { Badge, Button, Card, EmptyState, ListRow, Reveal, Screen, SectionHeader, Stagger, StatTile, TopBar, useToast } from '@/ui'
 import { useProgress } from '@/store'
 import { getExercise } from '@/content'
 import { PHASE_ORDER, SKILL_LABEL } from '@/engine'
@@ -76,7 +76,7 @@ export default function Session() {
 
   if (!session || !items.length) {
     return (
-      <Screen>
+      <Screen width="focus">
         <TopBar title="Today's session" onBack={() => nav('/')} />
         <EmptyState
           icon={<Sparkles />}
@@ -92,20 +92,20 @@ export default function Session() {
   const doneCount = playable.filter((i) => completed.includes(i.block.exerciseId)).length
 
   return (
-    <Screen>
+    <Screen width="focus">
       <TopBar title="Today's session" onBack={() => nav('/')} />
-      <section className="mt-4">
+      <Reveal className="mt-4">
         <p className="text-meta text-fg-2">{session.focusMessage}</p>
         <div className="mt-3 flex items-center gap-2">
           <Badge><Timer className="mr-1 size-3" aria-hidden />{session.estimatedMin} min</Badge>
           <Badge>{doneCount}/{playable.length} done</Badge>
         </div>
-      </section>
+      </Reveal>
 
       {groups.map((g) => (
-        <section key={g.phase} className="mt-8">
+        <Reveal key={g.phase} className="mt-8">
           <SectionHeader title={PHASE_TITLE[g.phase] ?? cap(g.phase)} />
-          <div className="flex flex-col gap-2">
+          <Stagger className="flex flex-col gap-2">
             {g.rows.map(({ block, ex }) => {
               const isDone = completed.includes(block.exerciseId)
               return ex ? (
@@ -127,11 +127,11 @@ export default function Session() {
                 />
               )
             })}
-          </div>
-        </section>
+          </Stagger>
+        </Reveal>
       ))}
 
-      <div className="mt-8 flex flex-col gap-3">
+      <Reveal className="mt-8 flex flex-col gap-3">
         {next ? (
           <Button size="lg" full icon={<Play />} onClick={start}>{doneCount ? 'Continue session' : 'Start session'}</Button>
         ) : (
@@ -141,7 +141,7 @@ export default function Session() {
           </>
         )}
         <Button variant="surface" full loading={busy} icon={<RefreshCw />} onClick={regen}>Regenerate plan</Button>
-      </div>
+      </Reveal>
     </Screen>
   )
 }
@@ -156,24 +156,24 @@ function Completion({ results, before, streak, onHome }: { results: ExerciseResu
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
     .slice(0, 5)
   return (
-    <Screen className="relative">
+    <Screen width="focus" className="relative">
       <Confetti />
       <div className="flex flex-col items-center pt-24 text-center">
         <motion.span
           initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.32 }}
-          className="bg-accent inline-flex size-24 items-center justify-center rounded-full text-white shadow-glow"
+          className="bg-accent inline-flex size-24 items-center justify-center rounded-full text-on-accent shadow-glow"
         >
           <Trophy className="size-10" strokeWidth={1.75} aria-hidden />
         </motion.span>
         <h1 className="mt-6 text-title font-bold">Session complete</h1>
         <p className="mt-1 text-meta text-fg-2">Consistency builds a voice. See you tomorrow.</p>
       </div>
-      <div className="mt-8 grid grid-cols-3 gap-3">
+      <Stagger className="mt-8 grid grid-cols-3 gap-3">
         <StatTile icon={<Timer />} value={minutes} label="minutes" />
         <StatTile icon={<Sparkles />} value={results.length ? avg : '-'} label="avg score" />
         <StatTile icon={<Flame />} value={streak} label="day streak" />
-      </div>
-      <section className="mt-8">
+      </Stagger>
+      <Reveal className="mt-8">
         <SectionHeader title="Skill changes" />
         {changes.length ? (
           <div className="flex flex-col gap-2">
@@ -190,7 +190,7 @@ function Completion({ results, before, streak, onHome }: { results: ExerciseResu
         ) : (
           <p className="text-meta text-fg-2">Skills move gradually. Keep going and the numbers will follow.</p>
         )}
-      </section>
+      </Reveal>
       <Button className="mt-8" size="lg" full variant="white" onClick={onHome}>Back home</Button>
     </Screen>
   )

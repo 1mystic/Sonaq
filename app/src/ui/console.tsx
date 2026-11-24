@@ -5,7 +5,7 @@ import { cn } from './cn'
 /* ---------------- ConsolePanel ---------------- */
 export function ConsolePanel({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('console-grain relative rounded-2xl border border-white/10 p-5 shadow-e3', className)} {...rest}>
+    <div className={cn('console-grain relative rounded-2xl border border-white/10 p-5 text-white shadow-e3', className)} {...rest}>
       {children}
     </div>
   )
@@ -88,14 +88,14 @@ export function Knob({ value, onChange, min = 0, max = 100, step = 1, label, val
           className="console-grain absolute rounded-full shadow-knob active:cursor-grabbing"
           style={{ inset: pad, cursor: 'grab' }}
         >
-          <div className="absolute inset-3 rounded-full bg-black/25 shadow-inset" aria-hidden />
+          <div className="absolute inset-3 rounded-full bg-black/25 shadow-console-inset" aria-hidden />
           <div className="absolute inset-4 rounded-full console-grain shadow-knob" aria-hidden />
           <div className="absolute inset-0" style={{ transform: `rotate(${angle}deg)` }} aria-hidden>
             <span className="absolute left-1/2 top-6 size-2.5 -translate-x-1/2 rounded-full bg-led-amber" style={{ boxShadow: '0 0 8px var(--color-led-amber)' }} />
           </div>
         </div>
       </div>
-      {label && <span className="text-micro uppercase text-fg-2">{label}</span>}
+      {label && <span className="text-micro uppercase text-white/60">{label}</span>}
     </div>
   )
 }
@@ -109,7 +109,7 @@ export interface LCDProps {
 }
 export function LCD({ value, caption, subs, className }: LCDProps) {
   return (
-    <div className={cn('bg-lcd text-lcd-ink relative overflow-hidden rounded-md p-4 shadow-inset', className)}>
+    <div className={cn('bg-lcd text-lcd-ink relative overflow-hidden rounded-md p-4 shadow-console-inset', className)}>
       <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/25 to-transparent" aria-hidden />
       <div className="relative">
         {caption && <p className="text-micro uppercase opacity-70">{caption}</p>}
@@ -129,7 +129,7 @@ export function LCD({ value, caption, subs, className }: LCDProps) {
 /* ---------------- LedReadout ---------------- */
 export function LedReadout({ value, unit, className }: { value: ReactNode; unit?: string; className?: string }) {
   return (
-    <div className={cn('inline-flex items-baseline gap-1.5 rounded-md bg-black/70 px-4 py-2 shadow-inset', className)}>
+    <div className={cn('inline-flex items-baseline gap-1.5 rounded-md bg-black/70 px-4 py-2 shadow-console-inset', className)}>
       <span className="font-mono text-title font-bold tabular-nums text-led-amber" style={{ textShadow: '0 0 10px var(--color-led-amber)' }}>
         {value}
       </span>
@@ -146,7 +146,7 @@ export function Led({ color = 'green', on = true, label, className }: { color?: 
       role="img"
       aria-label={label ? `${label}: ${on ? 'on' : 'off'}` : on ? 'on' : 'off'}
       className={cn('inline-block size-2.5 rounded-full', className)}
-      style={{ background: on ? c : 'rgb(0 0 0 / 0.55)', boxShadow: on ? `0 0 10px ${c}, inset 0 1px 1px rgb(255 255 255 / 0.4)` : 'var(--shadow-inset)' }}
+      style={{ background: on ? c : 'rgb(0 0 0 / 0.55)', boxShadow: on ? `0 0 10px ${c}, inset 0 1px 1px rgb(255 255 255 / 0.4)` : 'inset 3px 3px 8px rgb(0 0 0 / 0.55), inset -2px -2px 6px rgb(255 255 255 / 0.05)' }}
     />
   )
 }
@@ -162,7 +162,7 @@ export function ToggleSwitch({ checked, onChange, label, className }: { checked:
       onClick={() => onChange(!checked)}
       className={cn('relative inline-flex h-11 w-16 items-center', className)}
     >
-      <span className="absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full bg-black/40 shadow-inset" />
+      <span className="absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full bg-black/40 shadow-console-inset" />
       <span
         className={cn('console-grain absolute top-1/2 size-6 -translate-y-1/2 rounded-full shadow-knob transition-all duration-200 ease-out', checked ? 'left-[34px]' : 'left-1.5')}
       >
@@ -185,13 +185,13 @@ export function ConsoleButton({ icon, label, active, className, disabled, onClic
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={active} className={cn('group flex w-16 flex-col items-center gap-2 disabled:opacity-40', className)} {...rest}>
       <span
         className={cn(
-          'console-grain inline-flex size-14 items-center justify-center rounded-full transition duration-150 ease-out [&>svg]:size-[22px] [&>svg]:stroke-[1.75]',
-          active ? 'shadow-inset text-led-amber' : 'shadow-knob text-fg active:shadow-inset',
+          'console-grain console-glow inline-flex size-14 items-center justify-center rounded-full [&>svg]:size-[22px] [&>svg]:stroke-[1.75]',
+          active ? 'shadow-console-inset text-led-amber' : 'shadow-knob text-white active:shadow-console-inset',
         )}
       >
         {icon}
       </span>
-      <span className="text-micro uppercase text-fg-2">{label}</span>
+      <span className="text-micro uppercase text-white/60">{label}</span>
     </button>
   )
 }

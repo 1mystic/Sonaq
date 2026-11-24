@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronRight, Globe, Play, SlidersHorizontal, Target, Wrench } from 'lucide-react'
-import { Button, Card, Carousel, Chip, EmptyState, ListRow, Screen, SearchBar, SectionHeader, SegmentedControl, Sheet } from '@/ui'
+import { Button, Card, Carousel, Chip, EmptyState, ListRow, Reveal, Screen, SearchBar, SectionHeader, SegmentedControl, Sheet, Stagger } from '@/ui'
 import { allExercises } from '@/content'
 import { ALL_SKILLS } from '@/engine/assessment'
 import { SKILL_LABEL } from '@/engine/planner'
 import type { Category, Exercise, Skill } from '@/types'
+import { CARD_HOVER } from '../core/fx'
 import { CATEGORY_LABEL, categoryIcon, mins } from './icons'
 
 const PAGE = 30
@@ -14,7 +15,7 @@ const LEVELS = [{ value: 'all', label: 'All' }, ...[1, 2, 3, 4, 5].map((n) => ({
 
 function MixCard({ title, blurb, items, onStart }: { title: string; blurb: string; items: Exercise[]; onStart: () => void }) {
   return (
-    <Card variant="hero" className="w-[300px]">
+    <Card variant="hero" className="w-[300px] md:w-full">
       <p className="text-meta text-fg-2">Daily Mix</p>
       <h3 className="text-title font-bold">{title}</h3>
       <p className="mb-4 mt-1 text-meta text-fg-2">{blurb}</p>
@@ -67,37 +68,40 @@ export default function Practice() {
 
   return (
     <Screen>
+      <Reveal>
       <header className="pt-4">
-        <h1 className="text-title font-bold">Practice</h1>
+        <h1 className="text-title font-bold lg:text-display">Practice</h1>
         <p className="mt-1 text-meta text-fg-2">{allExercises.length} exercises for every voice, level and goal.</p>
       </header>
 
-      <SearchBar className="mt-4" value={q} onChange={setQ} placeholder="Search exercises" pillLabel="Coach" onPillClick={() => nav('/session')} />
+      <SearchBar className="mt-4 lg:max-w-[560px]" value={q} onChange={setQ} placeholder="Search exercises" pillLabel="Coach" onPillClick={() => nav('/session')} />
+      </Reveal>
 
       {!filtering && (
-        <section className="mt-8">
+        <Reveal className="mt-8">
           <SectionHeader title="Daily Mix" />
-          <Carousel>
+          <Carousel className="md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-3 [&>*]:md:shrink [&>*]:md:min-w-0">
             <MixCard title="Quick warm-up" blurb="Three gentle SOVT exercises to wake the voice up." items={warm} onStart={() => warm[0] && nav(`/exercise/${warm[0].id}`)} />
             <MixCard title="Tone-deaf toolkit" blurb="Friendly pitch practice with visual feedback." items={toneDeaf} onStart={() => toneDeaf[0] && nav(`/exercise/${toneDeaf[0].id}`)} />
           </Carousel>
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <Stagger className="mt-4 grid grid-cols-3 gap-2 md:gap-3" itemClassName="[&>*]:h-full">
             {[
               { to: '/tools', label: 'Tools', icon: <Wrench /> },
               { to: '/tracks', label: 'Tracks', icon: <Target /> },
               { to: '/languages', label: 'World Voice', icon: <Globe /> },
             ].map((l) => (
-              <button key={l.to} type="button" onClick={() => nav(l.to)} className="surface-1 flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-lg p-3 text-meta font-semibold active:scale-[0.97] [&>svg]:size-6 [&>svg]:stroke-[1.75] [&>svg]:text-fg-2">
+              <button key={l.to} type="button" onClick={() => nav(l.to)} className={`surface-1 flex min-h-[88px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-transparent p-3 text-meta font-semibold [&>svg]:size-6 ${CARD_HOVER} [&>svg]:stroke-[1.75] [&>svg]:text-fg-2`}>
                 {l.icon}
                 {l.label}
               </button>
             ))}
-          </div>
-        </section>
+          </Stagger>
+        </Reveal>
       )}
 
-      <section className="mt-8">
-        <div className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <Reveal className="mt-8 xl:grid xl:grid-cols-[220px_minmax(0,1fr)] xl:items-start xl:gap-10">
+        <div className="xl:sticky xl:top-8">
+        <div className="-mx-5 mb-4 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Chip icon={<SlidersHorizontal />} selected={skills.length > 0} onClick={() => setSheet(true)}>
             Skills{skills.length ? ` · ${skills.length}` : ''}
           </Chip>
@@ -106,11 +110,12 @@ export default function Practice() {
             <Chip key={c} selected={cat === c} onClick={() => { setCat(c); setShown(PAGE) }}>{CATEGORY_LABEL[c]}</Chip>
           ))}
         </div>
-        <div className="mb-4 flex items-center gap-3">
+        <div className="mb-4 flex items-center gap-3 xl:flex-col xl:items-stretch xl:gap-2">
           <span className="text-meta text-fg-2">Level</span>
           <SegmentedControl className="flex-1" aria-label="Level" options={LEVELS} value={level} onChange={(v) => { setLevel(v); setShown(PAGE) }} />
         </div>
-
+        </div>
+        <div className="min-w-0">
         <SectionHeader title={filtering ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'All exercises'} />
         {results.length === 0 ? (
           <EmptyState
@@ -120,9 +125,9 @@ export default function Practice() {
             action={<Button variant="surface" size="sm" onClick={() => { setQ(''); setCat('all'); setLevel('all'); setSkills([]) }}>Clear filters</Button>}
           />
         ) : (
-          <ul className="flex flex-col gap-2">
+          <Stagger className="grid gap-2 md:grid-cols-2 md:gap-3 xl:grid-cols-2 2xl:grid-cols-3" key={`${q}${cat}${level}${skills.join()}`}>
             {results.slice(0, shown).map((e) => (
-              <li key={e.id}>
+              <div key={e.id}>
                 <ListRow
                   thumb={{ kind: 'icon', icon: categoryIcon(e.category) }}
                   title={e.title}
@@ -131,9 +136,9 @@ export default function Practice() {
                   onPlay={() => nav(`/exercise/${e.id}`)}
                   playLabel={`Start ${e.title}`}
                 />
-              </li>
+              </div>
             ))}
-          </ul>
+          </Stagger>
         )}
         {results.length > shown && (
           <div className="mt-4 flex justify-center">
@@ -142,7 +147,8 @@ export default function Practice() {
             </Button>
           </div>
         )}
-      </section>
+        </div>
+      </Reveal>
 
       <Sheet open={sheet} onClose={() => setSheet(false)} title="Filter by skill">
         <div className="flex flex-wrap gap-2">

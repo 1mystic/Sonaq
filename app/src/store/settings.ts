@@ -8,6 +8,7 @@ export interface SettingsData {
   rmsGate: number
   latencyOffsetMs: number
   haptics: boolean
+  theme: 'system' | 'dark' | 'light'
 }
 
 interface SettingsState extends SettingsData {
@@ -22,6 +23,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   rmsGate: 0.01,
   latencyOffsetMs: 0,
   haptics: true,
+  theme: 'system',
 }
 
 export const useSettings = create<SettingsState>()(
@@ -34,3 +36,12 @@ export const useSettings = create<SettingsState>()(
     { name: 'resona-settings', version: 1 },
   ),
 )
+
+/** Resolve + apply theme to <html data-theme>. Call once at app start (App.tsx). */
+export function applyTheme(theme: SettingsData['theme']) {
+  if (typeof document === 'undefined') return
+  const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches
+  const resolved = theme === 'system' ? (prefersLight ? 'light' : 'dark') : theme
+  document.documentElement.dataset.theme = resolved
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'light' ? '#ECEDF0' : '#0C0D11')
+}

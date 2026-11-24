@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Mic, Pause, Play, Square, Trash2 } from 'lucide-react'
-import { ConsoleButton, ConsolePanel, IconButton, Led, LedReadout, PitchTrace, Screen, TopBar, cn } from '@/ui'
+import { ConsoleButton, ConsolePanel, IconButton, Led, LedReadout, PitchTrace, Reveal, Screen, TopBar, cn } from '@/ui'
 import { resumeAudio, startRecording, usePitch } from '@/audio'
 
 interface Take { id: number; url: string; sec: number; at: number }
@@ -85,7 +85,8 @@ export default function RecorderTool() {
   return (
     <Screen>
       <TopBar title="Recorder" onBack={() => nav('/tools')} />
-      <ConsolePanel className="mt-4">
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <Reveal><ConsolePanel className="mt-4">
         <div className="flex items-center justify-between">
           <LedReadout value={fmt(elapsed)} />
           <span className="flex items-center gap-2 text-micro uppercase text-fg-2"><Led color="amber" on={recording} label="Recording" />{recording ? 'Rec' : 'Ready'}</span>
@@ -99,16 +100,17 @@ export default function RecorderTool() {
           <ConsoleButton icon={recording ? <Square className="fill-current" /> : <Mic />} label={recording ? 'Stop' : 'Record'} active={recording} onClick={() => void (recording ? stop() : start())} />
         </div>
         {error && <p className="mt-4 text-center text-meta text-off" role="alert">{error}</p>}
-      </ConsolePanel>
+      </ConsolePanel></Reveal>
 
+      <div>
       {recording && (
-        <section className="mt-8">
+        <Reveal className="mt-8 lg:mt-4">
           <h2 className="mb-4 text-section font-semibold">Pitch</h2>
           <PitchTrace frames={history} now={frame?.t ?? performance.now()} minMidi={Math.max(24, center - 12)} maxMidi={Math.min(96, center + 12)} height={200} className="rounded-xl" />
-        </section>
+        </Reveal>
       )}
 
-      <section className="mt-8">
+      <Reveal className="mt-8 lg:mt-4">
         <h2 className="mb-4 text-section font-semibold">Takes</h2>
         {takes.length === 0 ? (
           <p className="surface-1 rounded-lg p-4 text-meta text-fg-2">Your takes stay in this session only. Leave the screen and they are gone, so nothing is stored.</p>
@@ -126,7 +128,9 @@ export default function RecorderTool() {
             ))}
           </ul>
         )}
-      </section>
+      </Reveal>
+      </div>
+      </div>
     </Screen>
   )
 }

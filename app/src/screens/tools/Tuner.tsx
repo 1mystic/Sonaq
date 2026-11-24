@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Mic, Square, Volume2 } from 'lucide-react'
-import { ConsoleButton, ConsolePanel, Knob, LCD, Led, PitchTrace, Screen, ToggleSwitch, TopBar } from '@/ui'
+import { ConsoleButton, ConsolePanel, Knob, LCD, Led, PitchTrace, Reveal, Screen, ToggleSwitch, TopBar } from '@/ui'
 import { labelFor, midiToNote, resumeAudio, startDrone, usePitch } from '@/audio'
 import { useSettings } from '@/store'
 
@@ -73,7 +73,8 @@ export default function Tuner() {
   return (
     <Screen>
       <TopBar title="Tuner" onBack={() => nav('/tools')} />
-      <ConsolePanel className="mt-4">
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <Reveal><ConsolePanel className="mt-4">
         <LCD
           caption="Note"
           value={display}
@@ -118,13 +119,14 @@ export default function Tuner() {
           </div>
         </div>
         {error && <p className="mt-4 text-center text-meta text-off" role="alert">{error}</p>}
-      </ConsolePanel>
+      </ConsolePanel></Reveal>
 
-      <section className="mt-8">
+      <Reveal className="mt-8 lg:mt-4">
         <h2 className="mb-4 text-section font-semibold">Live pitch</h2>
-        <PitchTrace frames={history} now={now} minMidi={Math.max(24, center - 12)} maxMidi={Math.min(96, center + 12)} height={220} className="rounded-xl" />
+        <PitchTrace frames={history} now={now} minMidi={Math.max(24, center - 12)} maxMidi={Math.min(96, center + 12)} height={220} className="rounded-xl lg:[&_canvas]:!h-[320px]" />
         {!on && <p className="mt-2 text-meta text-fg-2">Tap Listen and sing or hum a note.</p>}
-      </section>
+      </Reveal>
+      </div>
     </Screen>
   )
 }

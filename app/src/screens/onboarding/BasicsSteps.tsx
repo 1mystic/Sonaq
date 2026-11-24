@@ -17,6 +17,7 @@ export function WelcomeStep({ next }: StepProps) {
   return (
     <div className="flex min-h-[calc(100dvh-120px)] flex-col justify-between">
       <div className="pt-6">
+        <LogoMark size={56} className="mb-4" />
         <p className="text-meta text-fg-2">Welcome to Resona</p>
         <h1 className="mt-2 text-display font-bold">
           Find your <em className="text-accent italic">voice.</em>
@@ -113,9 +114,9 @@ export function TrackStep({ draft, update, next }: StepProps) {
               type="button"
               aria-pressed={sel}
               onClick={() => update({ trackId: t.id, trackTouched: true })}
-              className={`surface-1 flex items-center gap-3 rounded-lg p-3 text-left transition active:scale-[0.99] ${sel ? 'border-line-strong ring-1 ring-white/15' : ''}`}
+              className={`surface-1 flex items-center gap-3 rounded-lg p-3 text-left transition active:scale-[0.99] ${sel ? 'border-line-strong ring-1 ring-line-strong' : ''}`}
             >
-              <span className={`inline-flex size-12 shrink-0 items-center justify-center rounded-sm ${sel ? 'bg-accent text-white shadow-glow' : 'surface-2 text-fg-2'}`}>{trackIcon(t.icon)}</span>
+              <span className={`inline-flex size-12 shrink-0 items-center justify-center rounded-sm ${sel ? 'bg-accent text-on-accent shadow-glow' : 'surface-2 text-fg-2'}`}>{trackIcon(t.icon)}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-semibold">{t.title}</span>
                 <span className="block text-meta text-fg-2">{t.tagline}</span>
@@ -180,7 +181,7 @@ export function ToneDeafStep({ draft, update, next }: StepProps) {
               type="button"
               aria-pressed={sel}
               onClick={() => update({ toneDeafAnswer: o.v, toneDeafConcern: o.v !== 'no' })}
-              className={`surface-1 flex h-14 items-center justify-between rounded-lg px-4 text-left text-body font-semibold ${sel ? 'border-line-strong ring-1 ring-white/15' : ''}`}
+              className={`surface-1 flex h-14 items-center justify-between rounded-lg px-4 text-left text-body font-semibold ${sel ? 'border-line-strong ring-1 ring-line-strong' : ''}`}
             >
               {o.label}{sel && <Check className="size-5" aria-hidden />}
             </button>

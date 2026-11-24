@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Check, BookOpen } from 'lucide-react'
-import { EmptyState, ListRow, ProgressBar, Screen, TopBar } from '@/ui'
+import { EmptyState, ListRow, ProgressBar, Reveal, Screen, Stagger, TopBar } from '@/ui'
 import { allLessons, lessonModules } from '@/content'
 import { iconByName } from './icons'
 import { useLearn } from './learnStore'
@@ -24,6 +24,7 @@ export default function LearnModule() {
   return (
     <Screen>
       <TopBar title={mod.title} onBack={() => nav('/learn')} />
+      <Reveal>
       <div className="mt-4 flex items-center gap-4">
         <span className="surface-2 inline-flex size-16 shrink-0 items-center justify-center rounded-xl [&>svg]:size-7 [&>svg]:stroke-[1.75]">{iconByName(mod.icon)}</span>
         <div className="min-w-0 flex-1">
@@ -35,11 +36,12 @@ export default function LearnModule() {
         <ProgressBar value={lessons.length ? c / lessons.length : 0} label="Module progress" />
         <span className="shrink-0 font-mono text-meta tabular-nums text-fg-2">{c}/{lessons.length}</span>
       </div>
-      <ul className="mt-8 flex flex-col gap-2">
+      </Reveal>
+      <Stagger className="mt-8 grid gap-2 md:grid-cols-2 md:gap-3 lg:grid-cols-3">
         {lessons.map((l, i) => {
           const isDone = done.includes(l.id)
           return (
-            <li key={l.id}>
+            <div key={l.id}>
               <ListRow
                 thumb={{ kind: 'icon', icon: isDone ? <Check className="text-ok" /> : <span className="font-mono text-body font-bold tabular-nums">{i + 1}</span> }}
                 title={l.title}
@@ -48,10 +50,10 @@ export default function LearnModule() {
                 onPlay={() => nav(`/lesson/${l.id}`)}
                 playLabel={`Open ${l.title}`}
               />
-            </li>
+            </div>
           )
         })}
-      </ul>
+      </Stagger>
     </Screen>
   )
 }

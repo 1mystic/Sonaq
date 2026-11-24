@@ -43,7 +43,7 @@ export function BeatGridViz({ beatsPerBar, subdivision, accents = [0], hits = []
       {playing && (
         <>
           <div
-            className="pointer-events-none absolute inset-y-0 w-0.5 rounded-full bg-white"
+            className="pointer-events-none absolute inset-y-0 w-0.5 rounded-full bg-fg"
             style={{ left: 0, animation: `ui-playhead ${barSec}s linear infinite`, boxShadow: '0 0 8px var(--color-fg)' }}
             aria-hidden
           />

@@ -89,7 +89,7 @@ export default function ExercisePlayer({ exercise, onDone, onExit, embedded, pos
   
   return (
     <div className={embedded ? 'flex min-h-full flex-col' : 'bg-app min-h-dvh'}>
-      <div className={`${embedded ? '' : 'safe-top'} mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pb-8`}>
+      <div className={`${embedded ? '' : 'safe-top'} mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pb-8 md:max-w-[680px] md:px-8 lg:px-10 xl:max-w-[760px]`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${phase}-${attempt}`}

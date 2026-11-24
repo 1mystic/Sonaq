@@ -35,7 +35,7 @@ function ListenCard({ label, notes, bpm }: { label: string; notes: Notes; bpm: n
         type="button"
         onClick={() => (p.playing ? p.stop() : void p.play(notes, bpm))}
         aria-label={p.playing ? `Stop ${label}` : `Play ${label}`}
-        className={cn('inline-flex size-14 shrink-0 items-center justify-center rounded-full active:scale-[0.97]', p.playing ? 'bg-accent text-white shadow-glow' : 'bg-white text-on-light')}
+        className={cn('inline-flex size-14 shrink-0 items-center justify-center rounded-full active:scale-[0.97]', p.playing ? 'bg-accent text-on-accent shadow-glow' : 'bg-accent text-on-accent')}
       >
         {p.playing ? <Pause className="size-6 fill-current" /> : <Play className="size-6 fill-current" />}
       </button>
@@ -85,7 +85,7 @@ function Section({ s }: { s: LessonSection }) {
       if (!ex) return null
       return (
         <Link to={`/exercise/${ex.id}`} className="surface-2 flex items-center gap-4 rounded-xl p-4 active:scale-[0.99]">
-          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-white text-on-light"><Play className="size-5 fill-current" aria-hidden /></span>
+          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-accent text-on-accent"><Play className="size-5 fill-current" aria-hidden /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-micro font-semibold uppercase text-fg-2">{s.label ?? 'Try it'}</span>
             <span className="block truncate text-body font-semibold">{ex.title}</span>
@@ -216,7 +216,7 @@ export default function LessonScreen() {
   return (
     <Screen>
       <TopBar title={lesson.title} onBack={() => nav(`/learn/${lesson.module}`)} />
-      <div className="sticky top-0 z-10 -mx-5 bg-ink-900/80 px-5 py-2 backdrop-blur">
+      <div className="sticky top-0 z-10 -mx-5 bg-ink-900/80 px-5 py-2 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10 backdrop-blur">
         <ProgressBar value={phase === 'read' ? progress : 1} label="Lesson progress" />
       </div>
 

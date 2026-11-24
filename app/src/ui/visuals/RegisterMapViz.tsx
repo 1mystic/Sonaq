@@ -27,7 +27,7 @@ export function RegisterMapViz({ voiceType = 'unknown', className }: { voiceType
     <div className={className} role="img" aria-label={`Register map for ${voiceType}: ${bands.map((b) => `${b.z} ${midiToNote(b.a)} to ${midiToNote(b.b)}`).join(', ')}`}>
       <div className="relative mb-1 h-8">
         {bands.map((b) => (
-          <div key={b.z} className="absolute top-0 flex h-8 items-center justify-center overflow-hidden rounded-xs text-micro font-semibold text-white"
+          <div key={b.z} className="absolute top-0 flex h-8 items-center justify-center overflow-hidden rounded-xs text-micro font-semibold text-on-accent"
             style={{ left: `${pct(b.a)}%`, width: `${pct(b.b) - pct(b.a)}%`, background: ZONE_BG[b.z] }}>
             {b.z}
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Mic, RotateCcw, Save, Square } from 'lucide-react'
-import { Button, Card, ConsoleButton, ConsolePanel, KeyboardViz, LCD, Led, LedReadout, ProgressBar, RegisterMapViz, Screen, TopBar, useToast } from '@/ui'
+import { Button, Card, ConsoleButton, ConsolePanel, KeyboardViz, LCD, Led, LedReadout, ProgressBar, RegisterMapViz, Reveal, Screen, TopBar, useToast } from '@/ui'
 import { midiToNote, resumeAudio, usePitch } from '@/audio'
 import { comfortableFromRange, estimateVoiceType } from '@/engine'
 import { useUser } from '@/store'
@@ -63,7 +63,9 @@ export default function RangeTool() {
   return (
     <Screen>
       <TopBar title="Range" onBack={() => nav('/tools')} />
-      <ConsolePanel className="mt-4">
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div>
+      <Reveal><ConsolePanel className="mt-4">
         <LCD
           caption="Your range"
           value={have ? `${lowN}-${highN}` : '--'}
@@ -88,21 +90,24 @@ export default function RangeTool() {
           <ConsoleButton icon={<Save />} label="Save" onClick={save} disabled={!have || span < 5} />
         </div>
         {error && <p className="mt-4 text-center text-meta text-off" role="alert">{error}</p>}
-      </ConsolePanel>
+      </ConsolePanel></Reveal>
 
       <p className="mt-4 text-meta text-fg-2">Slide down to your lowest comfortable note and hold it for half a second, then do the same at the top. Never push or strain.</p>
-
+      </div>
+      <div>
       {kb && (
-        <section className="mt-8">
+        <Reveal className="mt-8 lg:mt-4">
           <h2 className="mb-4 text-section font-semibold">Found range</h2>
           <Card><KeyboardViz from={kb.from} to={kb.to} highlight={kb.hl} /></Card>
-        </section>
+        </Reveal>
       )}
-      <section className="mt-8">
+      <Reveal className="mt-8 lg:mt-8">
         <h2 className="mb-4 text-section font-semibold">Registers{voice !== 'unknown' ? ` · ${cap(voice)}` : ''}</h2>
         <RegisterMapViz voiceType={voice} />
-      </section>
-      <Button className="mt-8" full size="lg" variant="accent" icon={<Save />} disabled={!have || span < 5} onClick={save}>Save to profile</Button>
+      </Reveal>
+      </div>
+      </div>
+      <Button className="mt-8 lg:max-w-[360px]" full size="lg" variant="accent" icon={<Save />} disabled={!have || span < 5} onClick={save}>Save to profile</Button>
     </Screen>
   )
 }

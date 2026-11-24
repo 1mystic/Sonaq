@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { motion } from 'motion/react'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { ArrowLeft, Bell, Star } from 'lucide-react'
@@ -6,10 +7,24 @@ import { cn } from './cn'
 import { IconButton } from './controls'
 
 /* ---------------- Screen ---------------- */
-export function Screen({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+/**
+ * Responsive page container.
+ * - width="app"   (default): phone column → 720px tablet → 1120px desktop content area (screens add their own lg: grids)
+ * - width="focus": reading/flow column (lesson, exercise, onboarding): 480 → 680px
+ * On lg+ the AppShell adds the sidebar offset; bottom padding shrinks because the bottom nav is hidden.
+ */
+export interface ScreenProps extends HTMLAttributes<HTMLDivElement> { width?: 'app' | 'focus' }
+export function Screen({ className, children, width = 'app', ...rest }: ScreenProps) {
   return (
-    <div className="bg-app min-h-dvh">
-      <div className={cn('safe-top mx-auto min-h-dvh w-full max-w-[480px] px-5 pb-28', className)} {...rest}>
+    <div className="min-h-dvh">
+      <div
+        className={cn(
+          'safe-top mx-auto min-h-dvh w-full px-5 pb-28 md:px-8 lg:px-10 lg:pt-8 lg:pb-16',
+          width === 'app' ? 'max-w-[480px] md:max-w-[760px] lg:max-w-[1120px] 2xl:max-w-[1360px]' : 'max-w-[480px] md:max-w-[680px] xl:max-w-[760px]',
+          className,
+        )}
+        {...rest}
+      >
         {children}
       </div>
     </div>
@@ -22,12 +37,12 @@ export function Avatar({ name = '', src, size = 48, className }: AvatarProps) {
   const initials = name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?'
   const dim = { 32: 'size-8 text-micro', 40: 'size-10 text-meta', 48: 'size-12 text-body', 64: 'size-16 text-section' }[size]
   return src ? (
-    <img src={src} alt={name} className={cn('shrink-0 rounded-full object-cover ring-1 ring-white/15', dim, className)} />
+    <img src={src} alt={name} className={cn('shrink-0 rounded-full object-cover ring-1 ring-line-strong', dim, className)} />
   ) : (
     <span
       role="img"
       aria-label={name || 'Avatar'}
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-accent font-bold text-white ring-1 ring-white/15', dim, className)}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-accent font-bold text-on-accent ring-1 ring-line-strong', dim, className)}
     >
       {initials}
     </span>
@@ -38,7 +53,7 @@ export function Avatar({ name = '', src, size = 48, className }: AvatarProps) {
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> { tone?: 'neutral' | 'accent' | 'ok' | 'near' | 'off' }
 const badgeTone = {
   neutral: 'surface-2 text-fg-2',
-  accent: 'bg-accent text-white',
+  accent: 'bg-accent text-on-accent',
   ok: 'bg-ok/15 text-ok',
   near: 'bg-near/15 text-near',
   off: 'bg-off/15 text-off',
@@ -77,7 +92,7 @@ export function TopBar(props: TopBarProps) {
         <div className="relative">
           <IconButton icon={<Bell />} aria-label={notifications ? `Notifications, ${notifications} new` : 'Notifications'} onClick={onBell} />
           {notifications > 0 && (
-            <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-micro text-white shadow-glow">
+            <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-micro text-on-accent shadow-glow">
               {notifications > 9 ? '9+' : notifications}
             </span>
           )}
@@ -87,10 +102,10 @@ export function TopBar(props: TopBarProps) {
   }
   const { title, onBack, action, className } = props
   return (
-    <header className={cn('grid h-14 grid-cols-[48px_1fr_48px] items-center gap-2', className)}>
-      {onBack ? <IconButton icon={<ArrowLeft />} aria-label="Back" onClick={onBack} /> : <span />}
-      <h1 className="truncate text-center text-section font-semibold">{title}</h1>
-      <div className="flex justify-end">{action}</div>
+    <header className={cn('grid h-14 grid-cols-[48px_1fr_auto] items-center gap-2 lg:h-16 lg:grid-cols-[auto_1fr_auto] lg:gap-3', !onBack && 'lg:grid-cols-[1fr_auto]', className)}>
+      {onBack ? <IconButton icon={<ArrowLeft />} aria-label="Back" onClick={onBack} className="lg:size-11" /> : <span className="lg:hidden" />}
+      <h1 className="truncate text-center text-section font-semibold lg:text-left lg:text-title">{title}</h1>
+      <div className="flex min-w-12 justify-end">{action}</div>
     </header>
   )
 }
@@ -110,32 +125,46 @@ export function SectionHeader({ title, onSeeAll, seeAllLabel = 'See all', classN
 }
 
 /* ---------------- Card ---------------- */
-export interface CardProps extends HTMLAttributes<HTMLDivElement> { variant?: 'default' | 'glow' | 'hero'; padded?: boolean }
-export function Card({ variant = 'default', padded = true, className, children, ...rest }: CardProps) {
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: 'default' | 'glow' | 'hero'
+  padded?: boolean
+  /** Hover colour fill + 1px lift + press scale. Pair with onClick / role="button" for a11y. */
+  interactive?: boolean
+}
+export function Card({ variant = 'default', padded = true, interactive, className, children, ...rest }: CardProps) {
+  const clickable = interactive && !!rest.onClick
   return (
     <div
+      {...(clickable && rest.role == null ? { role: 'button', tabIndex: 0, onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click() } } } : {})}
       className={cn(
-        'surface-1 relative overflow-hidden rounded-xl',
+        'surface-1 relative rounded-xl',
         variant === 'hero' && 'rounded-2xl shadow-e2',
         padded && (variant === 'hero' ? 'p-5' : 'p-4'),
+        interactive && 'interactive lift cursor-pointer',
         className,
       )}
       {...rest}
     >
-      {variant !== 'default' && <div className="bg-accent-soft pointer-events-none absolute inset-0 opacity-80" aria-hidden />}
+      {variant !== 'default' && <div className="bg-accent-soft pointer-events-none absolute inset-0 rounded-[inherit] opacity-80" aria-hidden />}
       <div className="relative">{children}</div>
     </div>
   )
 }
 
 /* ---------------- StatTile ---------------- */
-export function StatTile({ value, label, icon, className }: { value: ReactNode; label: string; icon?: ReactNode; className?: string }) {
-  return (
-    <div className={cn('surface-2 flex flex-col items-center rounded-lg p-4 text-center', className)}>
+export function StatTile({ value, label, icon, className, onClick }: { value: ReactNode; label: string; icon?: ReactNode; className?: string; onClick?: () => void }) {
+  const body = (
+    <>
       {icon && <span className="mb-1 inline-flex text-fg-2 [&>svg]:size-5">{icon}</span>}
       <span className="font-mono text-title font-bold tabular-nums">{value}</span>
       <span className="text-meta text-fg-2">{label}</span>
-    </div>
+    </>
+  )
+  const base = 'surface-2 flex flex-col items-center rounded-lg p-4 text-center'
+  return onClick ? (
+    <button type="button" onClick={onClick} className={cn(base, 'interactive lift w-full', className)}>{body}</button>
+  ) : (
+    <div className={cn(base, className)}>{body}</div>
   )
 }
 
@@ -149,12 +178,12 @@ export function ProgressBar({ value, thumb, className, label }: { value: number;
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
-      className={cn('relative h-2 w-full rounded-full bg-ink-700', className)}
+      className={cn('relative h-2 w-full rounded-full bg-ink-700 shadow-inset', className)}
     >
       <div className="bg-accent h-full rounded-full" style={{ width: `${pct}%` }} />
       {thumb && (
         <span
-          className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-glow"
+          className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-paper shadow-glow"
           style={{ left: `${pct}%` }}
           aria-hidden
         />
@@ -254,7 +283,7 @@ export function BottomNav({ items, className }: { items: NavItem[]; className?: 
   return (
     <nav
       aria-label="Primary"
-      className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-5', className)}
+      className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-5 lg:hidden', className)}
       style={{ paddingBottom: 'calc(max(env(safe-area-inset-bottom), 0px) + 12px)' }}
     >
       <ul className="glass pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-e2">
@@ -266,16 +295,112 @@ export function BottomNav({ items, className }: { items: NavItem[]; className?: 
               aria-label={it.label}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex size-14 items-center justify-center rounded-full transition duration-200 ease-out active:scale-[0.95] [&>svg]:size-[22px] [&>svg]:stroke-[1.75]',
-                  isActive ? 'bg-accent text-white shadow-glow' : 'text-fg-2',
+                  'interactive inline-flex size-14 items-center justify-center rounded-full [&>svg]:size-[22px] [&>svg]:stroke-[1.75]',
+                  isActive ? 'text-on-accent' : 'text-fg-2 hover:text-fg',
                 )
               }
             >
-              {it.icon}
+              {({ isActive }) => (
+                <>
+                  {isActive && <motion.span layoutId="bottomnav-pill" className="bg-accent absolute inset-0 -z-[1] rounded-full shadow-glow" transition={{ type: 'spring', stiffness: 420, damping: 36 }} aria-hidden />}
+                  {it.icon}
+                </>
+              )}
             </NavLink>
           </li>
         ))}
       </ul>
     </nav>
+  )
+}
+
+/* ---------------- Sidebar (desktop web-app navigation, lg+) ---------------- */
+export interface SidebarProps {
+  primary: NavItem[]
+  secondary?: NavItem[]
+  brand?: ReactNode
+  footer?: ReactNode
+  className?: string
+}
+export function Sidebar({ primary, secondary, brand, footer, className }: SidebarProps) {
+  const link = (it: NavItem) => (
+    <li key={it.to}>
+      <NavLink
+        to={it.to}
+        end={it.end ?? it.to === '/'}
+        className={({ isActive }) =>
+          cn(
+            'interactive text-body flex h-11 items-center gap-3 rounded-md border border-transparent px-3 font-medium [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:stroke-[1.75]',
+            isActive ? 'text-on-accent' : 'text-fg-2 hover:text-fg',
+          )
+        }
+      >
+        {({ isActive }) => (
+          <>
+            {isActive && <motion.span layoutId="sidebar-pill" className="bg-accent absolute inset-0 -z-[1] rounded-md shadow-glow" transition={{ type: 'spring', stiffness: 420, damping: 36 }} aria-hidden />}
+            {it.icon}
+            <span className="truncate">{it.label}</span>
+          </>
+        )}
+      </NavLink>
+    </li>
+  )
+  return (
+    <aside
+      aria-label="Primary"
+      className={cn(
+        'border-line bg-ink-900/70 shadow-e1 fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col border-r px-4 py-6 backdrop-blur-xl lg:flex',
+        className,
+      )}
+    >
+      {brand && <div className="mb-8 px-3">{brand}</div>}
+      <nav className="flex flex-1 flex-col gap-6 overflow-y-auto">
+        <ul className="flex flex-col gap-1">{primary.map(link)}</ul>
+        {secondary && secondary.length > 0 && (
+          <div>
+            <p className="text-micro text-fg-3 mb-2 px-3 uppercase">Explore</p>
+            <ul className="flex flex-col gap-1">{secondary.map(link)}</ul>
+          </div>
+        )}
+      </nav>
+      {footer && <div className="mt-6">{footer}</div>}
+    </aside>
+  )
+}
+
+/* ---------------- Layout helpers (desktop) ---------------- */
+/** Centred max-width wrapper for content inside a Screen. */
+export function Container({ size = 'lg', className, ...rest }: HTMLAttributes<HTMLDivElement> & { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
+  const max = { sm: 'max-w-[480px]', md: 'max-w-[720px]', lg: 'max-w-[1120px]', xl: 'max-w-[1360px]' }[size]
+  return <div className={cn('mx-auto w-full', max, className)} {...rest} />
+}
+
+const COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5', 6: 'grid-cols-6' }
+const MD: Record<number, string> = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-5', 6: 'md:grid-cols-6' }
+const LG: Record<number, string> = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' }
+const XL: Record<number, string> = { 1: 'xl:grid-cols-1', 2: 'xl:grid-cols-2', 3: 'xl:grid-cols-3', 4: 'xl:grid-cols-4', 5: 'xl:grid-cols-5', 6: 'xl:grid-cols-6' }
+export interface ResponsiveGridProps extends HTMLAttributes<HTMLDivElement> {
+  /** Columns below md (default 1). */
+  base?: 1 | 2 | 3
+  md?: 1 | 2 | 3 | 4
+  lg?: 1 | 2 | 3 | 4 | 5
+  xl?: 1 | 2 | 3 | 4 | 5 | 6
+  /** Gap in 4px units (default 3 = 12px, 4 from lg). */
+  gap?: 2 | 3 | 4 | 6
+}
+/** Mobile-first grid: <ResponsiveGrid base={1} md={2} lg={3} xl={4}>. Pair with <Stagger> children if desired. */
+export function ResponsiveGrid({ base = 1, md, lg, xl, gap = 3, className, ...rest }: ResponsiveGridProps) {
+  const g = { 2: 'gap-2', 3: 'gap-3 lg:gap-4', 4: 'gap-4', 6: 'gap-6' }[gap]
+  return <div className={cn('grid', COLS[base], md && MD[md], lg && LG[lg], xl && XL[xl], g, className)} {...rest} />
+}
+
+/** Main column plus a 360px right rail on lg+; stacks (main first, aside after) below lg. */
+export interface TwoPaneProps { main: ReactNode; aside: ReactNode; className?: string; asideClassName?: string; mainClassName?: string; /** Make the rail sticky (default true). */ sticky?: boolean }
+export function TwoPane({ main, aside, className, asideClassName, mainClassName, sticky = true }: TwoPaneProps) {
+  return (
+    <div className={cn('grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:items-start', className)}>
+      <div className={cn('min-w-0', mainClassName)}>{main}</div>
+      <aside className={cn('min-w-0 space-y-4', sticky && 'lg:sticky lg:top-8', asideClassName)}>{aside}</aside>
+    </div>
   )
 }

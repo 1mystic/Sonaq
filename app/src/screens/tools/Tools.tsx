@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
+import { CARD_HOVER } from '../core/fx'
 import { AudioWaveform, Mic, Timer, Ruler } from 'lucide-react'
-import { ConsoleButton, ConsolePanel, Led, Screen, TopBar } from '@/ui'
+import { ConsoleButton, ConsolePanel, Led, Reveal, Screen, Stagger, TopBar, cn } from '@/ui'
 
 const TOOLS = [
   { to: '/tools/tuner', label: 'Tuner', icon: <AudioWaveform />, desc: 'See the note you are singing and how many cents sharp or flat.' },
@@ -14,7 +15,7 @@ export default function Tools() {
   return (
     <Screen>
       <TopBar title="Tools" onBack={() => nav(-1)} />
-      <ConsolePanel className="mt-4">
+      <Reveal><ConsolePanel className="mt-4 lg:max-w-[560px]">
         <div className="mb-5 flex items-center justify-between">
           <span className="text-micro uppercase text-fg-2">Resona console</span>
           <Led on label="Power" />
@@ -24,20 +25,20 @@ export default function Tools() {
             <ConsoleButton key={t.to} icon={t.icon} label={t.label} onClick={() => nav(t.to)} className="w-full" />
           ))}
         </div>
-      </ConsolePanel>
-      <ul className="mt-8 flex flex-col gap-2">
+      </ConsolePanel></Reveal>
+      <Stagger className="mt-8 grid gap-2 md:grid-cols-2 md:gap-4" itemClassName="h-full">
         {TOOLS.map((t) => (
-          <li key={t.to}>
-            <button type="button" onClick={() => nav(t.to)} className="surface-1 flex w-full items-center gap-4 rounded-lg p-4 text-left active:scale-[0.99]">
+          <div key={t.to} className="h-full">
+            <button type="button" onClick={() => nav(t.to)} className={cn('surface-1 flex h-full w-full items-center gap-4 rounded-lg border border-transparent p-4 text-left', CARD_HOVER)}>
               <span className="surface-2 inline-flex size-12 shrink-0 items-center justify-center rounded-md [&>svg]:size-[22px] [&>svg]:stroke-[1.75]">{t.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-semibold">{t.label}</span>
                 <span className="block text-meta text-fg-2">{t.desc}</span>
               </span>
             </button>
-          </li>
+          </div>
         ))}
-      </ul>
+      </Stagger>
     </Screen>
   )
 }

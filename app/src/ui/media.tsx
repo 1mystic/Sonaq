@@ -15,7 +15,7 @@ function ThumbView({ thumb, className }: { thumb: Thumb; className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center text-white [&>svg]:size-6 [&>svg]:stroke-[1.75]',
+        'inline-flex items-center justify-center [&>svg]:size-6 [&>svg]:stroke-[1.75]',
         thumb.kind === 'gradient' ? 'bg-accent' : 'surface-2 text-fg-2',
         className,
       )}
@@ -65,7 +65,7 @@ export interface ListRowProps {
 export function ListRow({ thumb, title, subtitle, meta, playing, progress = 0, onPress, onPlay, trailing, playLabel, className }: ListRowProps) {
   const Main = onPress ? 'button' : 'div'
   return (
-    <div className={cn('surface-1 flex items-center gap-3 rounded-lg p-3', playing && 'border-line-strong', className)}>
+    <div className={cn('surface-1 flex items-center gap-3 rounded-lg p-3', onPress && 'interactive lift', playing && 'border-line-strong', className)}>
       <Main
         {...(onPress ? { type: 'button' as const, onClick: onPress } : {})}
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
@@ -92,7 +92,7 @@ export function ListRow({ thumb, title, subtitle, meta, playing, progress = 0, o
             type="button"
             onClick={onPlay}
             aria-label={playLabel ?? (playing ? `Pause ${title}` : `Play ${title}`)}
-            className="surface-2 text-fg inline-flex size-9 items-center justify-center rounded-full active:scale-[0.95] after:absolute after:inset-0 after:content-['']"
+            className="surface-2 interactive text-fg inline-flex size-9 items-center justify-center rounded-full after:absolute after:inset-0 after:content-['']"
           >
             {playing ? <Pause className="size-4 fill-current" aria-hidden /> : <Play className="size-4 fill-current" aria-hidden />}
           </button>
@@ -116,9 +116,10 @@ export interface MediaTileProps {
 }
 export function MediaTile({ thumb, title, meta, cta = 'Start', onCta, onPress, liked, onLike, className }: MediaTileProps) {
   return (
-    <div className={cn('surface-1 relative h-[220px] w-40 overflow-hidden rounded-xl', className)}>
+    <div className={cn('surface-1 group lift relative h-[220px] w-40 overflow-hidden rounded-xl transition duration-200 ease-out hover:border-line-strong active:scale-[0.97]', className)}>
       <ThumbView thumb={thumb} className="absolute inset-0 size-full [&>svg]:size-10" />
       <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-[var(--fill-tint)] transition-transform duration-[280ms] ease-out group-hover:scale-x-100" aria-hidden />
       {onPress && <button type="button" onClick={onPress} aria-label={title} className="absolute inset-0" />}
       {onLike && (
         <IconButton
@@ -131,13 +132,13 @@ export function MediaTile({ thumb, title, meta, cta = 'Start', onCta, onPress, l
           icon={<Heart className={cn('!size-4', liked && 'fill-flare text-flare')} />}
         />
       )}
-      <div className="absolute inset-x-3 bottom-3">
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 text-white">
         <p className="truncate text-body font-semibold">{title}</p>
-        {meta && <p className="mb-2 truncate text-meta text-fg-2">{meta}</p>}
+        {meta && <p className="mb-2 truncate text-meta text-white/70">{meta}</p>}
         <button
           type="button"
           onClick={onCta}
-          className="mt-2 h-9 w-full rounded-full bg-white text-meta font-semibold text-on-light active:scale-[0.97]"
+          className="pointer-events-auto interactive relative mt-2 h-9 w-full rounded-full bg-paper text-meta font-semibold text-on-light"
         >
           {cta}
         </button>
@@ -172,7 +173,7 @@ export function MicButton({ active, onClick, icon, label, className, stopIcon = 
           <span className="animate-pulse-ring bg-accent absolute inset-0 rounded-full [animation-delay:0.8s]" aria-hidden />
         </>
       )}
-      <span className="bg-accent relative inline-flex size-full items-center justify-center rounded-full text-white shadow-glow ring-4 ring-white/20">
+      <span className="bg-accent relative inline-flex size-full items-center justify-center rounded-full text-on-accent shadow-glow ring-4 ring-line-strong">
         {icon ?? (active && stopIcon ? <Square className="size-7 fill-current" aria-hidden /> : <Mic className="size-8" strokeWidth={1.75} aria-hidden />)}
       </span>
     </button>

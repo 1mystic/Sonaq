@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Check, Target } from 'lucide-react'
-import { Badge, Button, Card, Chip, EmptyState, ListRow, Screen, SectionHeader, TopBar, useToast } from '@/ui'
+import { Badge, Button, Card, Chip, EmptyState, ListRow, Reveal, Screen, SectionHeader, Stagger, TopBar, useToast } from '@/ui'
 import { allExercises, getTrack, languagePacks } from '@/content'
 import { currentMilestone } from '@/engine'
 import { SKILL_LABEL } from '@/engine/planner'
@@ -56,9 +56,9 @@ export default function TrackDetail() {
     <Screen>
       <TopBar title={track.title} onBack={() => nav('/tracks')} />
 
-      <Card variant="hero" className="mt-4">
+      <Reveal><Card variant="hero" className="mt-4">
         <span className="surface-2 mb-4 inline-flex size-14 items-center justify-center rounded-md [&>svg]:size-6 [&>svg]:stroke-[1.75]">{iconByName(track.icon)}</span>
-        <h2 className="text-title font-bold">{track.title}</h2>
+        <h2 className="text-title font-bold lg:text-display">{track.title}</h2>
         <p className="mt-1 text-body text-fg">{track.tagline}</p>
         <p className="mt-2 text-meta text-fg-2">{track.description}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -68,12 +68,13 @@ export default function TrackDetail() {
           {isMine ? (
             <Badge tone="ok" className="h-8 gap-1.5 px-3 text-meta"><Check className="size-4" aria-hidden />Your current track</Badge>
           ) : (
-            <Button full size="lg" loading={busy} onClick={() => void choose()}>Make this my track</Button>
+            <Button full size="lg" className="lg:max-w-[320px]" loading={busy} onClick={() => void choose()}>Make this my track</Button>
           )}
         </div>
-      </Card>
+      </Card></Reveal>
 
-      <section className="mt-8">
+      <div className="lg:mt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
+      <Reveal className="mt-8">
         <SectionHeader title="Roadmap" />
         <ol className="relative flex flex-col gap-4">
           {track.milestones.map((m, i) => {
@@ -85,7 +86,7 @@ export default function TrackDetail() {
                 <span
                   className={cn(
                     'relative z-[1] inline-flex size-8 shrink-0 items-center justify-center rounded-full font-mono text-meta font-bold tabular-nums',
-                    active ? 'bg-accent text-white shadow-glow' : done ? 'bg-ok/15 text-ok' : 'surface-2 text-fg-2',
+                    active ? 'bg-accent text-on-accent shadow-glow' : done ? 'bg-ok/15 text-ok' : 'surface-2 text-fg-2',
                   )}
                 >
                   {done ? <Check className="size-4" aria-label="Done" /> : i + 1}
@@ -112,21 +113,22 @@ export default function TrackDetail() {
             )
           })}
         </ol>
-      </section>
+      </Reveal>
 
+      <aside className="min-w-0 lg:sticky lg:top-8">
       {track.realWorldTips.length > 0 && (
-        <section className="mt-8">
+        <Reveal className="mt-8">
           <SectionHeader title="Real-world tips" />
           <ul className="flex flex-col gap-2">
             {track.realWorldTips.map((t, i) => (
               <li key={i} className="surface-1 rounded-lg p-4 text-meta text-fg-2">{t}</li>
             ))}
           </ul>
-        </section>
+        </Reveal>
       )}
 
       {!!track.recommendedLanguages?.length && (
-        <section className="mt-8">
+        <Reveal className="mt-8">
           <SectionHeader title="Recommended languages" />
           <div className="flex flex-wrap gap-2">
             {track.recommendedLanguages.map((c) => {
@@ -134,14 +136,14 @@ export default function TrackDetail() {
               return p ? <Chip key={c} onClick={() => nav(`/languages/${c}`)}>{p.flag} {p.name}</Chip> : null
             })}
           </div>
-        </section>
+        </Reveal>
       )}
 
-      <section className="mt-8">
+      <Reveal className="mt-8">
         <SectionHeader title="Suggested exercises" />
-        <ul className="flex flex-col gap-2">
+        <Stagger className="flex flex-col gap-2">
           {suggested.map((e) => (
-            <li key={e.id}>
+            <div key={e.id}>
               <ListRow
                 thumb={{ kind: 'icon', icon: categoryIcon(e.category) }}
                 title={e.title}
@@ -150,10 +152,12 @@ export default function TrackDetail() {
                 onPlay={() => nav(`/exercise/${e.id}`)}
                 playLabel={`Start ${e.title}`}
               />
-            </li>
+            </div>
           ))}
-        </ul>
-      </section>
+        </Stagger>
+      </Reveal>
+      </aside>
+      </div>
     </Screen>
   )
 }

@@ -1,10 +1,11 @@
 /* App shell + routes. Owned by lead. Screen files are owned by Wave 2 agents;
    each path below MUST default-export a React component. HashRouter = works in Capacitor (file://). */
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
-import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Home as HomeIcon, Dumbbell, BookOpen, User } from 'lucide-react'
-import { BottomNav, ToastProvider, Toaster } from '@/ui'
-import { useUser, useProgress } from '@/store'
+import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, SlidersHorizontal, Piano, Play, Flame } from 'lucide-react'
+import { BottomNav, Sidebar, ToastProvider, Toaster } from '@/ui'
+import { Logo } from '@/brand'
+import { useUser, useProgress, useStreak, useSettings, applyTheme } from '@/store'
 
 const Home = lazy(() => import('@/screens/Home'))
 const Onboarding = lazy(() => import('@/screens/onboarding/Onboarding'))
@@ -26,6 +27,7 @@ const RangeTool = lazy(() => import('@/screens/tools/RangeTool'))
 const RecorderTool = lazy(() => import('@/screens/tools/RecorderTool'))
 const Instruments = lazy(() => import('@/screens/Instruments'))
 const Showcase = lazy(() => import('@/ui/Showcase'))
+const BrandKit = lazy(() => import('@/brand/BrandKit'))
 
 const NAV = [
   { to: '/', icon: <HomeIcon size={22} strokeWidth={1.75} />, label: 'Home', end: true },
@@ -33,6 +35,39 @@ const NAV = [
   { to: '/learn', icon: <BookOpen size={22} strokeWidth={1.75} />, label: 'Learn' },
   { to: '/profile', icon: <User size={22} strokeWidth={1.75} />, label: 'Profile' },
 ]
+const I = { size: 20, strokeWidth: 1.75 }
+const EXPLORE = [
+  { to: '/tracks', icon: <RouteIcon {...I} />, label: 'Career tracks' },
+  { to: '/languages', icon: <Globe2 {...I} />, label: 'World Voice' },
+  { to: '/tools', icon: <SlidersHorizontal {...I} />, label: 'Tools' },
+  { to: '/instruments', icon: <Piano {...I} />, label: 'Instruments' },
+]
+
+function Brand() {
+  return (
+    <Link to="/" className="flex items-center gap-3" aria-label="Resona home">
+      <Logo size={36} />
+    </Link>
+  )
+}
+
+function SidebarFooter() {
+  const streak = useStreak()
+  const s = useProgress((x) => x.todaySession)
+  const done = s ? s.completed.length : 0
+  const total = s ? s.blocks.length : 0
+  return (
+    <Link to="/session" className="surface-1 group block rounded-lg p-4 transition duration-200 hover:border-line-strong hover:bg-ink-800">
+      <p className="text-micro text-fg-3 uppercase">Today</p>
+      <p className="text-body mt-1 font-semibold">{total ? `${done} of ${total} done` : 'Build your plan'}</p>
+      <div className="text-meta text-fg-2 mt-3 flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5"><Flame size={14} /> <span className="font-mono">{streak}</span> day streak</span>
+        <span className="bg-accent inline-flex size-8 items-center justify-center rounded-full transition group-hover:scale-105"><Play size={14} className="fill-current" /></span>
+      </div>
+    </Link>
+  )
+}
+
 /** Full-screen flows hide the bottom nav. */
 const NO_NAV = [/^\/onboarding/, /^\/session/, /^\/exercise\//, /^\/lesson\//, /^\/dev/]
 
@@ -47,10 +82,21 @@ function Shell() {
   const onboarded = useUser((s) => s.profile.onboarded)
   useEffect(() => { if (onboarded) void ensureToday() }, [onboarded, ensureToday])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const theme = useSettings((x) => x.theme)
+  useEffect(() => {
+    applyTheme(theme)
+    if (theme !== 'system') return
+    const mq = window.matchMedia('(prefers-color-scheme: light)')
+    const on = () => applyTheme('system')
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [theme])
   const showNav = !NO_NAV.some((r) => r.test(pathname))
 
   return (
     <>
+      {showNav && <Sidebar primary={NAV} secondary={EXPLORE} brand={<Brand />} footer={onboarded ? <SidebarFooter /> : undefined} />}
+      <div className={showNav ? 'lg:pl-[248px]' : undefined}>
       <Suspense fallback={<div className="bg-app min-h-dvh" />}>
         <Routes>
           <Route path="/onboarding" element={<Onboarding />} />
@@ -73,9 +119,11 @@ function Shell() {
           <Route path="/profile" element={<RequireOnboarded><Profile /></RequireOnboarded>} />
           <Route path="/instruments" element={<Instruments />} />
           <Route path="/dev/ui" element={<Showcase />} />
+          <Route path="/brand" element={<BrandKit />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      </div>
       {showNav && <BottomNav items={NAV} />}
       <Toaster />
     </>

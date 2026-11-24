@@ -68,7 +68,7 @@ export default function Onboarding() {
   const { id, C } = STEPS[idx]
   const showBack = idx > 0 || useUser.getState().profile.onboarded
   return (
-    <Screen>
+    <Screen width="focus">
       <div className="flex h-14 items-center gap-3">
         <div className="w-12">
           {showBack && <IconButton icon={<ArrowLeft />} aria-label="Back" variant="ghost" onClick={back} />}

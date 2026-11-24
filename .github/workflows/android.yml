@@ -1,0 +1,161 @@
+name: Test & build Android APK
+
+# Manual only: run from the Actions tab (or `gh workflow run android.yml`). Never runs on push/PR.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version name, e.g. 1.0.0'
+        required: true
+        default: '1.0.0'
+      release:
+        description: 'Publish a GitHub Release (tag v<version>) with the APKs'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # needed to publish GitHub Releases on tags
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  test:
+    name: Typecheck, unit & e2e tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Unit tests (audio + adaptive engine)
+        run: npm run test:unit
+      - name: Typecheck + production build
+        run: npm run build
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: E2E smoke test (routes × themes × viewports, exercises start)
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on http://localhost:4173 --timeout 60000
+          BASE=http://localhost:4173 npm run test:e2e
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: app/e2e-shots
+          retention-days: 14
+
+  android:
+    name: Build APK
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Version from tag / run number
+        id: ver
+        run: |
+          NAME="${{ inputs.version }}"
+          [ "${{ inputs.release }}" = "true" ] || NAME="${NAME}-build.${GITHUB_RUN_NUMBER}"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "RESONA_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "RESONA_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      - name: Restore release keystore (if secrets configured)
+        id: sign
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/resona-release.p12"
+            {
+              echo "RESONA_KEYSTORE_PATH=$RUNNER_TEMP/resona-release.p12"
+              echo "RESONA_KEYSTORE_PASSWORD=$KS_PASS"
+              echo "RESONA_KEY_PASSWORD=${KEY_PASS:-$KS_PASS}"
+              echo "RESONA_KEY_ALIAS=${KEY_ALIAS:-resona}"
+            } >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No signing secrets set: release APK is signed with the debug key (installable, but updates will need uninstall first)."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Gradle build (release + debug)
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease assembleDebug
+
+      - name: Verify APKs
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for apk in android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/debug/app-debug.apk; do
+            echo "== $apk ($(du -h "$apk" | cut -f1))"
+            "$BT/apksigner" verify --print-certs "$apk" | head -3
+            "$BT/aapt2" dump badging "$apk" | grep -E "^package:|uses-permission: name='android.permission.RECORD_AUDIO'|sdkVersion|targetSdkVersion"
+          done
+          "$BT/aapt2" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -q "RECORD_AUDIO" || { echo "RECORD_AUDIO permission missing"; exit 1; }
+          unzip -l android/app/build/outputs/apk/release/app-release.apk | grep -q "assets/public/index.html" || { echo "web assets missing from APK"; exit 1; }
+
+      - name: Rename artifacts
+        run: |
+          mkdir -p dist-apk
+          cp android/app/build/outputs/apk/release/app-release.apk "dist-apk/Resona-${{ steps.ver.outputs.name }}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/Resona-${{ steps.ver.outputs.name }}-debug.apk"
+          (cd dist-apk && sha256sum *.apk > SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resona-apk-${{ steps.ver.outputs.name }}
+          path: app/dist-apk/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ steps.sign.outputs.signed }}
+        run: |
+          NOTE="Signed with the Resona release key."
+          [ "$SIGNED" = "true" ] || NOTE="⚠️ Signed with a debug key (no release secrets configured). Uninstall older builds before installing."
+          cat > notes.md <<EOF
+          ## Resona v${{ inputs.version }}
+
+          Adaptive vocal coach: install **Resona-${{ steps.ver.outputs.name }}.apk** on Android 7.0+ (allow "Install unknown apps").
+
+          - ${NOTE}
+          - Microphone permission is requested the first time you start a singing exercise.
+          - Passed in CI: typecheck, audio + engine unit tests, Playwright e2e smoke test (all routes × dark/light × phone/tablet/desktop, 10 exercise types started), apksigner verification, permission + asset checks.
+          - SHA-256 checksums in SHA256SUMS.txt.
+          EOF
+          TAG="v${{ inputs.version }}"
+          gh release create "$TAG" dist-apk/* --target "$GITHUB_SHA" --title "Resona $TAG" --notes-file notes.md --repo "$GITHUB_REPOSITORY" \
+            || gh release upload "$TAG" dist-apk/* --clobber --repo "$GITHUB_REPOSITORY"

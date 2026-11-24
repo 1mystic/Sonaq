@@ -112,9 +112,9 @@ export function RangeStep({ draft, update, next, skipAudio }: StepProps) {
       ) : (
         <div className="flex items-stretch gap-6">
           <div className="surface-2 relative h-72 w-10 shrink-0 rounded-full shadow-inset" role="img" aria-label="Pitch meter">
-            {low != null && <span className="absolute inset-x-1 h-0.5 bg-white/70" style={{ bottom: pos(low) }} />}
-            {high != null && <span className="absolute inset-x-1 h-0.5 bg-white/70" style={{ bottom: pos(high) }} />}
-            {live != null && <span className="absolute left-1/2 size-6 -translate-x-1/2 translate-y-1/2 rounded-full bg-white shadow-glow" style={{ bottom: pos(live) }} />}
+            {low != null && <span className="absolute inset-x-1 h-0.5 bg-fg/70" style={{ bottom: pos(low) }} />}
+            {high != null && <span className="absolute inset-x-1 h-0.5 bg-fg/70" style={{ bottom: pos(high) }} />}
+            {live != null && <span className="absolute left-1/2 size-6 -translate-x-1/2 translate-y-1/2 rounded-full bg-fg shadow-glow" style={{ bottom: pos(live) }} />}
           </div>
           <div className="flex flex-1 flex-col items-center justify-between">
             <div className="text-center">
@@ -288,13 +288,13 @@ export function RhythmStep({ draft, update, next }: StepProps) {
           type="button"
           onPointerDown={tap}
           aria-label="Tap pad"
-          className={`flex size-52 select-none items-center justify-center rounded-full text-title font-bold transition duration-100 active:scale-[0.97] ${phase === 'run' && m.beat >= 0 && n > COUNT_IN ? 'bg-accent text-white shadow-glow' : 'surface-2 text-fg-2'}`}
+          className={`flex size-52 select-none items-center justify-center rounded-full text-title font-bold transition duration-100 active:scale-[0.97] ${phase === 'run' && m.beat >= 0 && n > COUNT_IN ? 'bg-accent text-on-accent shadow-glow' : 'surface-2 text-fg-2'}`}
           style={{ touchAction: 'manipulation' }}
         >
           {label}
         </button>
         <div className="flex gap-1.5" aria-hidden>
-          {Array.from({ length: COUNT_IN + BEATS }, (_, i) => <span key={i} className={`size-2.5 rounded-full ${i < n ? 'bg-white' : 'bg-white/20'}`} />)}
+          {Array.from({ length: COUNT_IN + BEATS }, (_, i) => <span key={i} className={`size-2.5 rounded-full ${i < n ? 'bg-accent' : 'bg-fg/20'}`} />)}
         </div>
         {phase === 'done' && (
           <p className="text-center text-body text-fg-2">

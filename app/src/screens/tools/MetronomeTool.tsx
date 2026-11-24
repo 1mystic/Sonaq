@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Hand, Layers, Play, Square } from 'lucide-react'
-import { Button, ConsoleButton, ConsolePanel, Knob, Led, LedReadout, Screen, TopBar } from '@/ui'
+import { Button, ConsoleButton, ConsolePanel, Knob, Led, LedReadout, Reveal, Screen, TopBar } from '@/ui'
 import { createTapTempo, resumeAudio, useMetronome } from '@/audio'
 
 const SIGS = [
@@ -52,7 +52,8 @@ export default function MetronomeTool() {
   return (
     <Screen>
       <TopBar title="Metronome" onBack={() => nav('/tools')} />
-      <ConsolePanel className="mt-4">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8">
+      <Reveal><ConsolePanel className="mt-4">
         <div className="flex items-center justify-between">
           <span className="text-micro uppercase text-fg-2">Tempo</span>
           <Led on={m.running} label="Running" />
@@ -79,11 +80,13 @@ export default function MetronomeTool() {
           <ConsoleButton icon={<Layers />} label={SUB_LABEL[sub]} onClick={() => setSub(SUBS[(SUBS.indexOf(sub) + 1) % SUBS.length])} className="w-full" aria-label={`Subdivision: ${SUB_LABEL[sub]}. Tap to change`} />
           <ConsoleButton icon={<Hand />} label="Tap tempo" onClick={() => void onTap()} className="w-full" />
         </div>
-      </ConsolePanel>
+      </ConsolePanel></Reveal>
 
-      <Button className="mt-8" full size="lg" variant="accent" icon={m.running ? <Square className="fill-current" /> : <Play className="fill-current" />} onClick={() => void toggle()}>
+      <Reveal className="lg:mt-4"><Button className="mt-8 lg:mt-0" full size="lg" variant="accent" icon={m.running ? <Square className="fill-current" /> : <Play className="fill-current" />} onClick={() => void toggle()}>
         {m.running ? 'Stop' : 'Start'}
       </Button>
+      <p className="mt-4 max-w-[48ch] text-meta text-fg-2">Pick a meter, set the tempo with the knob or tap it in, and add subdivisions to practise runs and triplets.</p></Reveal>
+      </div>
     </Screen>
   )
 }

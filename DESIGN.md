@@ -1,5 +1,39 @@
 # Resona design system
 
+> **v2: these rules SUPERSEDE anything below that conflicts with them.**
+>
+> **Palette.**
+> - No red, orange, pink or purple gradients anywhere.
+> - There is ONE low-saturation accent hue: **soft pale apricot** (`violet` token = #D8AD8C dark / #D49B74 light), ramped with white (`ember` → `flare` → `violet`).
+> - `bg-accent` is a frosted glass gradient (white → apricot plus a top sheen) and already sets `color: var(--color-on-accent)`, which is dark text. **Never put `text-white` on `bg-accent`.**
+> - The background is neutral graphite (dark) or soft grey (light).
+> - Semantic and zone colours are desaturated.
+> - Old token names (`ember`/`flare`/`violet`/`plum-*`/`led-amber`) still exist but now hold the new values. Use them through tokens only.
+>
+> **Themes.** Two themes, dark (default) and light, switched by `<html data-theme>`. The setting is `useSettings().theme` = system | dark | light.
+> - Light follows the neumorphic "radio player" reference: canvas #ECEDF0, raised cards with dual shadows (`shadow-e1/e2/e3` are redefined per theme), and slate console panels.
+> - **Every component must work in both themes:**
+>   - Use `text-fg/fg-2/fg-3`, `surface-1/2`, `bg-ink-*`, `border-line*`, `glass`, and the vars `--hover-tint`, `--press-tint` and `--scrim`.
+>   - **Do not hardcode** `text-white`, `bg-white/x`, `bg-black/x` or hex values, except on always-dark surfaces: the console panel, image scrims and `bg-accent` content.
+>
+> **Responsive (real web app, not a stretched phone).** Tailwind breakpoints: sm 640, md 768 (tablet), lg 1024 (laptop), xl 1280 (desktop), 2xl 1536 (wide).
+> - **Below lg:** the floating bottom nav, used on phones and tablets.
+> - **lg and up:** a fixed 248px `Sidebar` with the primary items plus an Explore group and a "Today" card. The bottom nav is hidden.
+> - **`<Screen width="app">`:** max widths 480 → md 760 → lg 1120 → 2xl 1360.
+> - **`<Screen width="focus">`:** for lesson, exercise, onboarding and session runner. Max widths 480 → md 680 → xl 760, centred.
+> - **Screens must reflow at md/lg/xl.** Use multi-column grids (e.g. `grid md:grid-cols-2 xl:grid-cols-3`), a two-pane layout on lg (main column + right rail of cards), and cards in a grid instead of carousels where there is room. Use hover affordances on pointer devices. Desktop gutters are `lg:px-10`.
+> - Don't stretch text lines beyond about 72ch.
+>
+> **Motion (consistent everywhere).**
+> - **Entrance:** use `<Reveal>` (fade + 12px rise, 420ms ease-out, on scroll-into-view, once) and `<Stagger step={0.05}>` for lists and grids. Page sections reveal top-down. Never animate layout-critical controls on each re-render.
+> - **Hover colour fill (pointer devices only, `@media (hover:hover)`):** interactive surfaces (Buttons, ListRows, Cards marked interactive, Chips, nav items, MediaTiles) get a soft apricot fill. It sweeps in from the left or blooms from the cursor over about 280ms, with a 1px `border-line-strong` and a tiny lift of 1–2px on cards. Use one shared implementation (CSS class or component prop), not ad-hoc versions.
+> - **Press:** `active:scale-[0.97]`.
+> - **Focus:** a visible 2px `flare` outline.
+> - **Reduced motion:** honour `prefers-reduced-motion`; this is already global, and Reveal checks it.
+>
+> **Brand.** The brand is "Resona". The brand kit lives in `BRAND.md`, `public/` (favicon/icons) and `src/brand/` (Logo components). Always use `<Logo/>` and `<LogoMark/>` from `@/brand`, never ad-hoc marks.
+
+
 Source of truth for tokens: `app/src/index.css` (`@theme`). This document gives the rules for using them. Every agent building UI must follow it exactly. If a value you need is missing, use the nearest token. Never add a new hex code, px value or radius.
 
 References: the user's two Dribbble shots.

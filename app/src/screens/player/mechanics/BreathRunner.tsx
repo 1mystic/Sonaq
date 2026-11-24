@@ -80,8 +80,8 @@ export default function BreathRunner({ mech, onFinish, onProgress }: RunnerProps
           transition={{ duration: HOLD.has(phase.label) ? 0.2 : phase.seconds, ease }}
         />
         <div className="relative text-center" aria-live="polite">
-          <p className="text-title font-semibold text-white">{COPY[phase.label] ?? phase.label}</p>
-          <p className="font-mono text-display text-white tabular-nums">{left}</p>
+          <p className="text-title font-semibold text-on-accent">{COPY[phase.label] ?? phase.label}</p>
+          <p className="font-mono text-display text-on-accent tabular-nums">{left}</p>
         </div>
       </div>
       <Button variant="ghost" onClick={finishEarly}>Stop here</Button>
