@@ -79,7 +79,7 @@ export default function PitchPipeTool() {
                 )
               })}
               <circle cx={CX} cy={CY} r={66} fill="rgb(0 0 0 / 0.45)" />
-              <text x={CX} y={CY + 4} textAnchor="middle" fontSize={26} fontWeight={700} className="font-mono" fill="var(--color-led-amber)">{nowName ?? '—'}</text>
+              <text x={CX} y={CY + 4} textAnchor="middle" fontSize={26} fontWeight={700} className="font-mono" fill="var(--color-led-amber)">{nowName ?? '-'}</text>
               <text x={CX} y={CY + 26} textAnchor="middle" fontSize={11} fill="rgb(255 255 255 / 0.6)">A4 = {a4} Hz</text>
             </svg>
             <Button variant="surface" icon={<Square className="fill-current" />} onClick={halt} disabled={!playing}>Stop</Button>

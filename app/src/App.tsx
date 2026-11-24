@@ -5,7 +5,9 @@ import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-ro
 import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, SlidersHorizontal, Piano, Play, Flame, Sun, Moon, Settings } from 'lucide-react'
 import { BottomNav, PageTransition, Sidebar, ToastProvider, Toaster } from '@/ui'
 import { Logo } from '@/brand'
-import { useUser, useProgress, useStreak, useSettings, applyTheme } from '@/store'
+import { useUser, useProgress, useStreak, useSettings, applyTheme, applyAppearance } from '@/store'
+import { initCloudSync } from '@/store/cloud'
+import { setMasterVolume, setRmsGate } from '@/audio'
 
 const Home = lazy(() => import('@/screens/Home'))
 const Onboarding = lazy(() => import('@/screens/onboarding/Onboarding'))
@@ -28,6 +30,8 @@ const RecorderTool = lazy(() => import('@/screens/tools/RecorderTool'))
 const InstrumentsRouter = lazy(() => import('@/screens/instruments/InstrumentsRouter'))
 const Showcase = lazy(() => import('@/ui/Showcase'))
 const BrandKit = lazy(() => import('@/brand/BrandKit'))
+const AuthScreen = lazy(() => import('@/screens/auth/AuthScreen'))
+const SettingsScreen = lazy(() => import('@/screens/settings/Settings'))
 
 const NAV = [
   { to: '/', icon: <HomeIcon size={22} strokeWidth={1.75} />, label: 'Home', end: true },
@@ -98,7 +102,7 @@ function SidebarSettings() {
   return (
     <div className="mt-3 flex items-center gap-2">
       <Link
-        to="/profile"
+        to="/settings"
         className="interactive text-fg-2 hover:text-fg text-body flex h-11 flex-1 items-center gap-3 rounded-md px-3 font-medium"
       >
         <Settings size={20} strokeWidth={1.75} />
@@ -111,7 +115,7 @@ function SidebarSettings() {
 }
 
 /** Full-screen flows hide the bottom nav. */
-const NO_NAV = [/^\/onboarding/, /^\/session/, /^\/exercise\//, /^\/lesson\//, /^\/dev/]
+const NO_NAV = [/^\/auth/, /^\/onboarding/, /^\/session/, /^\/exercise\//, /^\/lesson\//, /^\/dev/]
 
 function RequireOnboarded({ children }: { children: ReactNode }) {
   const onboarded = useUser((s) => s.profile.onboarded)
@@ -125,6 +129,15 @@ function Shell() {
   useEffect(() => { if (onboarded) void ensureToday() }, [onboarded, ensureToday])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   const theme = useSettings((x) => x.theme)
+  // Appearance (theme, motion, text size, contrast, density) + audio prefs, re-applied on any settings change
+  useEffect(() => {
+    applyAppearance()
+    const st = useSettings.getState()
+    setMasterVolume(st.masterVolume)
+    setRmsGate(st.rmsGate)
+    initCloudSync()
+    return useSettings.subscribe(() => applyAppearance())
+  }, [])
   useEffect(() => {
     applyTheme(theme)
     if (theme !== 'system') return
@@ -163,6 +176,8 @@ function Shell() {
           <Route path="/instruments/*" element={<InstrumentsRouter />} />
           <Route path="/dev/ui" element={<Showcase />} />
           <Route path="/brand" element={<BrandKit />} />
+          <Route path="/auth" element={<AuthScreen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </PageTransition>

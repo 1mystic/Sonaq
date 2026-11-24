@@ -25,6 +25,13 @@
 | CI | `.github/workflows/android.yml` is **manual only** (`workflow_dispatch`, inputs `version`, `release`). It tests, builds the release and debug APKs, verifies them, and optionally publishes a GitHub Release |
 | Signing | The key is at `~/.sonaq-signing/` (alias `sonaq`), **not in the repo**. **Not yet uploaded to GitHub secrets**: the user must run the command in §4. Without it the release APK is debug-signed |
 
+## 2a. UPDATE (end of phase): current status
+- DONE and wired in `App.tsx`: firebase-integration (`/auth`, `initCloudSync`), settings-page (`/settings`, `applyAppearance`). Both build and render with no console errors.
+- **voice-archive agent hit the 5-hour rate limit mid-way** (resets 3pm IST). `app/src/archive/**` exists (data/analysis, unrouted, type-checks). Still TODO: `app/src/screens/archive/**` (Archive.tsx, ArchiveDetail.tsx), routes `/archive` and `/archive/:id`, sidebar link, save-to-archive buttons. Resume that agent with SendMessage ("continue from current files") or re-run the brief in §2.
+- **ui-consistency agent also hit the limit** before finishing. Re-run the audit later (all routes, 360 to 1920 px, both themes), plus add `/settings`, `/auth`, `/archive` to `app/e2e/smoke.mjs`.
+- CI fix: workflow runners pinned to `ubuntu-24.04` (Playwright does not support ubuntu 26.04, which `ubuntu-latest` now points to).
+- One em dash remains in `app/src/screens/instruments/tools/PitchPipeTool.tsx:82`.
+
 ## 2. Work IN FLIGHT at checkpoint time (parallel subagents)
 
 Each agent owned the paths listed. If a session ended mid-way, re-run the agent with the same brief (scope below) and tell it to **continue from the current files** rather than restart.
