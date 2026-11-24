@@ -143,14 +143,31 @@ export function PitchChart({ take, compare, time, onSeek }: { take: Take; compar
 }
 
 /** Simple line chart (no deps). */
-export function LineChart({ points, label, unit = '', invert }: { points: { x: number; y: number }[]; label: string; unit?: string; invert?: boolean }) {
+export function LineChart({ points, label, hint, unit = '', invert }: { points: { x: number; y: number }[]; label: string; hint?: string; unit?: string; invert?: boolean }) {
   const W = 300
   const H = 90
+  const head = (value?: string) => (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-body font-semibold text-fg">{label}</p>
+        {hint && <p className="text-micro text-fg-3 mt-0.5">{hint}</p>}
+      </div>
+      {value && <p className="font-mono text-title font-semibold tabular-nums leading-none">{value}</p>}
+    </div>
+  )
   if (points.length < 2) {
     return (
-      <div className="surface-2 rounded-lg p-4">
-        <p className="text-meta text-fg-2">{label}</p>
-        <p className="mt-2 text-meta text-fg-3">{points.length ? `${points[0].y}${unit} so far. Record again to see a trend.` : 'No data yet.'}</p>
+      <div className="surface-1 flex min-h-[176px] flex-col rounded-xl p-5">
+        {head(points.length ? `${points[0].y}${unit}` : undefined)}
+        <div className="relative mt-3 flex-1">
+          <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" preserveAspectRatio="none" aria-hidden>
+            <line x1="0" x2={W} y1={H - 4} y2={H - 4} stroke="var(--color-line)" />
+            <path d={`M6 ${H - 22} C 70 ${H - 30}, 110 ${H - 52}, 160 ${H - 46} S 250 ${H - 70}, ${W - 6} ${H - 64}`} fill="none" stroke="var(--color-line-strong)" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" />
+          </svg>
+          <p className="text-meta text-fg-2 absolute inset-0 flex items-center justify-center text-center">
+            {points.length ? 'Record one more take to see a trend' : 'Record 2 takes to see a trend'}
+          </p>
+        </div>
       </div>
     )
   }
@@ -166,12 +183,9 @@ export function LineChart({ points, label, unit = '', invert }: { points: { x: n
   const last = ys[ys.length - 1]
   const better = invert ? last <= ys[0] : last >= ys[0]
   return (
-    <div className="surface-2 rounded-lg p-4">
-      <div className="flex items-baseline justify-between">
-        <p className="text-meta text-fg-2">{label}</p>
-        <p className="font-mono text-body font-semibold tabular-nums">{last}{unit}</p>
-      </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={`${label} over time, ${better ? 'improving' : 'changing'}`}>
+    <div className="surface-1 flex min-h-[176px] flex-col rounded-xl p-5">
+      {head(`${last}${unit}`)}
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" role="img" aria-label={`${label} over time, ${better ? 'improving' : 'changing'}`}>
         <line x1="0" x2={W} y1={H - 4} y2={H - 4} stroke="var(--color-line)" />
         <path d={d} fill="none" stroke="var(--color-flare)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         {points.map((p, i) => <circle key={i} cx={X(p.x)} cy={Y(p.y)} r="2.5" fill="var(--color-flare)" />)}

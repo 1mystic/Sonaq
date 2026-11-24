@@ -15,13 +15,18 @@ export interface SheetProps {
 }
 export function Sheet({ open, onClose, title, children, className }: SheetProps) {
   const ref = useRef<HTMLDivElement>(null)
+  // Keep the latest onClose without re-running the effect: callers pass inline functions,
+  // and re-running would steal focus from inputs inside the sheet on every keystroke.
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     window.addEventListener('keydown', onKey)
-    ref.current?.focus()
+    // Focus the panel once on open, unless something inside already has focus.
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus()
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open])
   return (
     <AnimatePresence>
       {open && (
