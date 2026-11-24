@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Check, Flame, Play, RefreshCw, Sparkles, Timer, Trophy } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, ListRow, Reveal, Screen, SectionHeader, Stagger, StatTile, TopBar, useToast } from '@/ui'
+import { Check, ChevronRight, Flame, Play, RefreshCw, Sparkles, Timer, Trophy } from 'lucide-react'
+import { Badge, Button, Card, EmptyState, ListRow, ProgressRing, Reveal, Screen, SectionHeader, Stagger, StatTile, TopBar, useToast } from '@/ui'
 import { useProgress } from '@/store'
 import { getExercise } from '@/content'
 import { PHASE_ORDER, SKILL_LABEL } from '@/engine'
@@ -25,6 +25,8 @@ export default function Session() {
   const [mode, setMode] = useState<Mode>('overview')
   const [results, setResults] = useState<ExerciseResult[]>([])
   const [busy, setBusy] = useState(false)
+  /** Exercise the user tapped in the list (overrides the default "next" order for one run). */
+  const [pickId, setPickId] = useState<string | null>(null)
   const before = useRef<SkillState[]>([])
 
   const items = useMemo(
@@ -35,18 +37,28 @@ export default function Session() {
   const completed = session?.completed ?? []
   const remaining = playable.filter((i) => !completed.includes(i.block.exerciseId))
   const next = remaining[0]
-  const position = next ? playable.indexOf(next) + 1 : playable.length
+  const picked = pickId ? playable.find((i) => i.block.exerciseId === pickId) : undefined
+  const active = picked ?? next
+  const position = active ? playable.indexOf(active) + 1 : playable.length
 
   const start = () => {
     before.current = useProgress.getState().skills
     setResults([])
+    setPickId(null)
     setMode(next ? 'running' : 'overview')
+  }
+  /** Tap a row: play that exercise now, then continue with the remaining ones in order. */
+  const playItem = (id: string) => {
+    if (mode !== 'running' && !results.length) before.current = useProgress.getState().skills
+    setPickId(id)
+    setMode('running')
   }
 
   const onDone = (r: ExerciseResult, ex: Exercise) => {
     useProgress.getState().addResult(r, ex)
     const all = [...results, r]
     setResults(all)
+    setPickId(null) // after a picked exercise, continue with the next unfinished one
     const left = playable.filter((i) => !useProgress.getState().todaySession?.completed.includes(i.block.exerciseId))
     if (!left.length) setMode('done')
   }
@@ -58,19 +70,19 @@ export default function Session() {
     toast('New plan ready', 'ok')
   }
 
-  if (mode === 'running' && next) {
+  if (mode === 'running' && active) {
     return (
       <ExercisePlayer
-        key={next.ex.id}
-        exercise={next.ex}
+        key={active.ex.id + (picked ? ':pick' : '')}
+        exercise={active.ex}
         positionLabel={`${position} of ${playable.length}`}
-        onDone={(r: ExerciseResult) => onDone(r, next.ex)}
-        onExit={() => setMode('overview')}
+        onDone={(r: ExerciseResult) => onDone(r, active.ex)}
+        onExit={() => { setPickId(null); setMode('overview') }}
       />
     )
   }
 
-  if (mode === 'done' || (mode === 'running' && !next)) {
+  if (mode === 'done' || (mode === 'running' && !active)) {
     return <Completion results={results} before={before.current} streak={streak} onHome={() => nav('/')} />
   }
 
@@ -94,12 +106,31 @@ export default function Session() {
   return (
     <Screen width="focus">
       <TopBar title="Today's session" backTo={'/'} />
+
+      {/* Summary + primary actions first, so it is obvious how to begin */}
       <Reveal className="mt-4">
-        <p className="text-meta text-fg-2">{session.focusMessage}</p>
-        <div className="mt-3 flex items-center gap-2">
-          <Badge><Timer className="mr-1 size-3" aria-hidden />{session.estimatedMin} min</Badge>
-          <Badge>{doneCount}/{playable.length} done</Badge>
-        </div>
+        <Card variant="glow" className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
+          <ProgressRing value={playable.length ? doneCount / playable.length : 0} size={84} stroke={7} label="Session progress">
+            <span className="font-mono text-body font-semibold tabular-nums">{doneCount}/{playable.length}</span>
+          </ProgressRing>
+          <div className="min-w-0 flex-1">
+            <p className="text-body font-semibold text-fg">{next ? (doneCount ? 'Pick up where you left off' : 'Ready when you are') : 'All done for today'}</p>
+            <p className="text-meta text-fg-2 mt-1">{session.focusMessage}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Badge><Timer className="mr-1 size-3" aria-hidden />{session.estimatedMin} min</Badge>
+              <Badge>{doneCount} of {playable.length} done</Badge>
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 sm:w-56">
+            {next ? (
+              <Button size="lg" full icon={<Play />} onClick={start}>{doneCount ? 'Continue session' : 'Start session'}</Button>
+            ) : (
+              <Button size="lg" full variant="white" onClick={() => nav('/')}>Back home</Button>
+            )}
+            <Button size="sm" variant="ghost" full loading={busy} icon={<RefreshCw />} onClick={regen}>Regenerate plan</Button>
+          </div>
+        </Card>
+        <p className="text-micro text-fg-3 mt-3">Your plan for today. Start the session to go through it in order, or tap any exercise to do it now.</p>
       </Reveal>
 
       {groups.map((g) => (
@@ -108,14 +139,26 @@ export default function Session() {
           <Stagger className="flex flex-col gap-2">
             {g.rows.map(({ block, ex }) => {
               const isDone = completed.includes(block.exerciseId)
+              const isNext = !!next && next.block.exerciseId === block.exerciseId
+              const n = playable.findIndex((i) => i.block.exerciseId === block.exerciseId) + 1
               return ex ? (
                 <ListRow
                   key={block.exerciseId}
-                  thumb={isDone ? { kind: 'gradient', icon: <Check /> } : { kind: 'icon', icon: <Play /> }}
+                  className={isNext ? 'border-line-strong' : undefined}
+                  thumb={isDone
+                    ? { kind: 'gradient', icon: <Check /> }
+                    : { kind: 'icon', icon: <span className="font-mono text-section font-semibold tabular-nums text-fg">{n}</span> }}
                   title={ex.title}
                   subtitle={block.reason}
                   meta={`${Math.max(1, Math.round(ex.durationSec / 60))}m`}
-                  trailing={<span className="size-1" aria-hidden />}
+                  onPress={() => playItem(block.exerciseId)}
+                  trailing={
+                    <span className="flex items-center gap-2">
+                      {isNext && <Badge tone="accent">Up next</Badge>}
+                      {isDone && <span className="text-meta text-ok">Done</span>}
+                      <ChevronRight className="size-5 text-fg-3" aria-hidden />
+                    </span>
+                  }
                 />
               ) : (
                 <ListRow
@@ -130,18 +173,6 @@ export default function Session() {
           </Stagger>
         </Reveal>
       ))}
-
-      <Reveal className="mt-8 flex flex-col gap-3">
-        {next ? (
-          <Button size="lg" full icon={<Play />} onClick={start}>{doneCount ? 'Continue session' : 'Start session'}</Button>
-        ) : (
-          <>
-            <p className="text-center text-meta text-fg-2">All done for today. Nice work.</p>
-            <Button size="lg" full variant="white" onClick={() => nav('/')}>Back home</Button>
-          </>
-        )}
-        <Button variant="surface" full loading={busy} icon={<RefreshCw />} onClick={regen}>Regenerate plan</Button>
-      </Reveal>
     </Screen>
   )
 }
