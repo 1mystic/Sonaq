@@ -1,9 +1,9 @@
 /* App shell + routes. Owned by lead. Screen files are owned by Wave 2 agents;
    each path below MUST default-export a React component. HashRouter = works in Capacitor (file://). */
-import { lazy, Suspense, useEffect, type ReactNode } from 'react'
-import { HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, SlidersHorizontal, Piano, Play, Flame, Sun, Moon, Settings } from 'lucide-react'
-import { BottomNav, PageTransition, Sidebar, ToastProvider, Toaster } from '@/ui'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, Piano, Play, Flame, Sun, Moon, Settings, Mic, LayoutGrid, Palette } from 'lucide-react'
+import { BottomNav, PageTransition, Sheet, Sidebar, ToastProvider, Toaster } from '@/ui'
 import { Logo } from '@/brand'
 import { useUser, useProgress, useStreak, useSettings, applyTheme, applyAppearance } from '@/store'
 import { initCloudSync } from '@/store/cloud'
@@ -22,11 +22,7 @@ const Tracks = lazy(() => import('@/screens/explore/Tracks'))
 const TrackDetail = lazy(() => import('@/screens/explore/TrackDetail'))
 const Languages = lazy(() => import('@/screens/explore/Languages'))
 const LanguageDetail = lazy(() => import('@/screens/explore/LanguageDetail'))
-const Tools = lazy(() => import('@/screens/tools/Tools'))
-const Tuner = lazy(() => import('@/screens/tools/Tuner'))
-const MetronomeTool = lazy(() => import('@/screens/tools/MetronomeTool'))
-const RangeTool = lazy(() => import('@/screens/tools/RangeTool'))
-const RecorderTool = lazy(() => import('@/screens/tools/RecorderTool'))
+const Studio = lazy(() => import('@/screens/Studio'))
 const InstrumentsRouter = lazy(() => import('@/screens/instruments/InstrumentsRouter'))
 const Showcase = lazy(() => import('@/ui/Showcase'))
 const BrandKit = lazy(() => import('@/brand/BrandKit'))
@@ -37,23 +33,31 @@ const ArchiveDetail = lazy(() => import('@/screens/archive/ArchiveDetail'))
 const Songs = lazy(() => import('@/screens/songs/Songs'))
 const SongDetail = lazy(() => import('@/screens/songs/SongDetail'))
 
+/** Primary destinations: the sidebar's first group and the phone bottom nav (plus a More sheet). */
 const NAV = [
   { to: '/', icon: <HomeIcon size={22} strokeWidth={1.75} />, label: 'Home', end: true },
   { to: '/practice', icon: <Dumbbell size={22} strokeWidth={1.75} />, label: 'Practice' },
   { to: '/learn', icon: <BookOpen size={22} strokeWidth={1.75} />, label: 'Learn' },
-  { to: '/profile', icon: <User size={22} strokeWidth={1.75} />, label: 'Profile' },
+  { to: '/studio', icon: <Mic size={22} strokeWidth={1.75} />, label: 'Studio', match: ['/archive', '/songs'] },
 ]
 const I = { size: 20, strokeWidth: 1.75 }
+/** Explore group (sidebar) = the top of the phone More sheet. */
 const EXPLORE = [
   { to: '/tracks', icon: <RouteIcon {...I} />, label: 'Career tracks' },
   { to: '/languages', icon: <Globe2 {...I} />, label: 'World Voice' },
-  { to: '/tools', icon: <SlidersHorizontal {...I} />, label: 'Tools' },
-  { to: '/instruments', icon: <Piano {...I} />, label: 'Instruments' },
+  { to: '/instruments', icon: <Piano {...I} />, label: 'Instruments and tools' },
 ]
+const MORE_ITEMS = [
+  ...EXPLORE,
+  { to: '/profile', icon: <User {...I} />, label: 'Profile' },
+  { to: '/settings', icon: <Settings {...I} />, label: 'Settings' },
+  { to: '/brand', icon: <Palette {...I} />, label: 'Brand kit' },
+]
+const MORE_PATHS = MORE_ITEMS.map((i) => i.to)
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-3" aria-label="Sonaq home">
+    <Link to="/" className="flex h-11 items-center gap-3" aria-label="Sonaq home">
       <Logo size={36} />
     </Link>
   )
@@ -104,7 +108,15 @@ function ThemeIconButton({ className }: { className?: string }) {
 function SidebarSettings() {
   const { isLight } = useThemeToggle()
   return (
-    <div className="mt-3 flex items-center gap-2">
+    <div className="mt-3 flex flex-col gap-1">
+      <NavLink
+        to="/profile"
+        className={({ isActive }) => 'interactive text-body flex h-11 items-center gap-3 rounded-md px-3 font-medium ' + (isActive ? 'text-fg' : 'text-fg-2 hover:text-fg')}
+      >
+        <User size={20} strokeWidth={1.75} />
+        <span className="truncate">Profile</span>
+      </NavLink>
+      <div className="flex items-center gap-2">
       <Link
         to="/settings"
         className="interactive text-fg-2 hover:text-fg text-body flex h-11 flex-1 items-center gap-3 rounded-md px-3 font-medium"
@@ -114,7 +126,47 @@ function SidebarSettings() {
         <span className="text-meta text-fg-3 ml-auto">{isLight ? 'Light' : 'Dark'}</span>
       </Link>
       <ThemeIconButton className="surface-2 size-11 rounded-md [&>svg]:size-5" />
+      </div>
     </div>
+  )
+}
+
+/** Phone-only "More" button: opens a sheet with everything that is not in the bottom bar. */
+function MoreButton() {
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+  const { isLight, toggle } = useThemeToggle()
+  const active = MORE_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))
+  useEffect(() => setOpen(false), [pathname])
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="More"
+        aria-haspopup="dialog"
+        className={'interactive inline-flex size-14 items-center justify-center rounded-full [&>svg]:size-[22px] [&>svg]:stroke-[1.75] ' + (active ? 'text-on-accent' : 'text-fg-2 hover:text-fg')}
+      >
+        {active && <span className="bg-accent absolute inset-0 -z-[1] rounded-full shadow-glow" aria-hidden />}
+        <LayoutGrid />
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="More">
+        <ul className="grid grid-cols-3 gap-2">
+          {MORE_ITEMS.map((it) => (
+            <li key={it.to}>
+              <Link to={it.to} className="surface-2 text-meta hover:bg-ink-700 flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-lg p-2 text-center font-semibold [&>svg]:text-fg-2">
+                {it.icon}
+                <span className="leading-tight">{it.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={toggle} className="surface-2 text-body mt-3 flex h-12 w-full items-center justify-between rounded-lg px-4 font-medium">
+          <span className="inline-flex items-center gap-3">{isLight ? <Moon size={20} strokeWidth={1.75} /> : <Sun size={20} strokeWidth={1.75} />}Theme</span>
+          <span className="text-meta text-fg-2">{isLight ? 'Light, switch to dark' : 'Dark, switch to light'}</span>
+        </button>
+      </Sheet>
+    </>
   )
 }
 
@@ -171,11 +223,13 @@ function Shell() {
           <Route path="/tracks/:id" element={<TrackDetail />} />
           <Route path="/languages" element={<Languages />} />
           <Route path="/languages/:code" element={<LanguageDetail />} />
-          <Route path="/tools" element={<Tools />} />
-          <Route path="/tools/tuner" element={<Tuner />} />
-          <Route path="/tools/metronome" element={<MetronomeTool />} />
-          <Route path="/tools/range" element={<RangeTool />} />
-          <Route path="/tools/recorder" element={<RecorderTool />} />
+          <Route path="/studio" element={<Studio />} />
+          {/* Tools merged into Instruments; Recorder merged into the Voice Archive. Old paths redirect. */}
+          <Route path="/tools" element={<Navigate to="/instruments" replace />} />
+          <Route path="/tools/tuner" element={<Navigate to="/instruments/tuner" replace />} />
+          <Route path="/tools/metronome" element={<Navigate to="/instruments/metronome" replace />} />
+          <Route path="/tools/range" element={<Navigate to="/instruments/range" replace />} />
+          <Route path="/tools/recorder" element={<Navigate to="/archive" replace />} />
           <Route path="/profile" element={<RequireOnboarded><Profile /></RequireOnboarded>} />
           <Route path="/instruments/*" element={<InstrumentsRouter />} />
           <Route path="/dev/ui" element={<Showcase />} />
@@ -191,7 +245,7 @@ function Shell() {
         </PageTransition>
       </Suspense>
       </div>
-      {showNav && <BottomNav items={NAV} trailing={<ThemeIconButton />} />}
+      {showNav && <BottomNav items={NAV} trailing={<MoreButton />} className="px-3" />}
       <Toaster />
     </>
   )

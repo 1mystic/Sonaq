@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, Flame, Gauge, Globe2, Heart, Layers, Mic, Music2, Piano, Play, Timer, Waves } from 'lucide-react'
+import { Flame, Gauge, Globe2, Layers, Library, Mic, Music2, Piano, Play, Settings, Timer, Waves } from 'lucide-react'
 import {
   Avatar, Card, ConsoleButton, ConsolePanel, ListRow, MediaTile, ProgressBar, ProgressRing, Screen, SearchBar, SectionHeader, IconButton, Button, StatTile, Badge, Reveal, Stagger, cn, LessonArt,
 } from '@/ui'
@@ -89,11 +89,30 @@ export default function Home() {
 
   const tools = (
     <ConsolePanel className="grid grid-cols-4 justify-items-center gap-3 !p-4 md:grid-cols-4 lg:grid-cols-2 lg:gap-y-5">
-      <ConsoleButton icon={<Gauge />} label="Tuner" onClick={() => nav('/tools/tuner')} />
-      <ConsoleButton icon={<Music2 />} label="Metronome" onClick={() => nav('/tools/metronome')} />
-      <ConsoleButton icon={<Waves />} label="Range" onClick={() => nav('/tools/range')} />
-      <ConsoleButton icon={<Mic />} label="Recorder" onClick={() => nav('/tools/recorder')} />
+      <ConsoleButton icon={<Gauge />} label="Tuner" onClick={() => nav('/instruments/tuner')} />
+      <ConsoleButton icon={<Music2 />} label="Metronome" onClick={() => nav('/instruments/metronome')} />
+      <ConsoleButton icon={<Waves />} label="Range" onClick={() => nav('/instruments/range')} />
+      <ConsoleButton icon={<Piano />} label="Piano" onClick={() => nav('/instruments/piano')} />
     </ConsolePanel>
+  )
+
+  const studio = (
+    <div className="flex flex-col gap-2">
+      <ListRow
+        thumb={{ kind: 'icon', icon: <Mic /> }}
+        title="Record a take"
+        subtitle="Sing, listen back and save it to your archive"
+        onPress={() => nav('/archive')}
+        playLabel="Open Voice Archive"
+      />
+      <ListRow
+        thumb={{ kind: 'icon', icon: <Library /> }}
+        title="Learn a song"
+        subtitle="Work through songs you love, phrase by phrase"
+        onPress={() => nav('/songs')}
+        playLabel="Open Song Studio"
+      />
+    </div>
   )
 
   const explore = (
@@ -125,13 +144,12 @@ export default function Home() {
   return (
     <Screen>
       <header className="flex h-14 items-center gap-3">
-        <Avatar name={profile.name || 'You'} size={48} className="lg:hidden" />
+        <button type="button" onClick={() => nav('/profile')} aria-label="Open profile" className="rounded-full lg:hidden"><Avatar name={profile.name || 'You'} size={48} /></button>
         <div className="min-w-0 flex-1">
           <p className="text-meta text-fg-2">{greetingFor()}</p>
           <p className="truncate text-body font-semibold">{profile.name || 'Singer'}</p>
         </div>
-        <IconButton icon={<Bell />} aria-label="Tools" onClick={() => nav('/tools')} />
-        <IconButton icon={<Heart />} aria-label="Practice library" onClick={() => nav('/practice')} />
+        <IconButton icon={<Settings />} aria-label="Settings" className="lg:hidden" onClick={() => nav('/settings')} />
       </header>
 
       <div className="lg:mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
@@ -204,10 +222,14 @@ export default function Home() {
             {stats}
           </Reveal>
           <Reveal>
-            <SectionHeader title="Quick tools" onSeeAll={() => nav('/tools')} />
-            {tools}
+            <SectionHeader title="Studio" onSeeAll={() => nav('/studio')} />
+            {studio}
           </Reveal>
           <Reveal className="mt-8 lg:mt-0">
+            <SectionHeader title="Quick tools" onSeeAll={() => nav('/instruments')} />
+            {tools}
+          </Reveal>
+          <Reveal className="mt-8 lg:hidden">
             <SectionHeader title="Explore" />
             {explore}
           </Reveal>

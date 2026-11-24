@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Play } from 'lucide-react'
-import { Card, ProgressBar, Reveal, Screen, SectionHeader, Stagger } from '@/ui'
+import { Card, ProgressBar, Reveal, PageHeader, Screen, SectionHeader, Stagger } from '@/ui'
 import { allLessons, lessonModules } from '@/content'
 import { CARD_HOVER } from '../core/fx'
 import { cn } from '@/ui'
@@ -22,10 +22,7 @@ export default function Learn() {
 
   return (
     <Screen>
-      <Reveal><header className="pt-4">
-        <h1 className="text-title font-bold lg:text-display">Learn</h1>
-        <p className="mt-1 text-meta text-fg-2">Short lessons on how your voice, ear and rhythm work.</p>
-      </header></Reveal>
+      <PageHeader title="Learn" subtitle="Short lessons on how your voice, ear and rhythm work." />
 
       {next && (
         <Reveal className="mt-8">

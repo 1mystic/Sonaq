@@ -62,7 +62,7 @@ export default function RangeTool() {
 
   return (
     <Screen>
-      <TopBar title="Range" onBack={() => nav('/tools')} />
+      <TopBar title="Range" onBack={() => nav('/instruments')} />
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
       <div>
       <Reveal><ConsolePanel className="mt-4">

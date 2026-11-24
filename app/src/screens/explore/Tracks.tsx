@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import { Badge, ListRow, MediaTile, Reveal, Screen, SectionHeader, Stagger, TopBar } from '@/ui'
+import { Badge, ListRow, MediaTile, Reveal, Screen, SectionHeader, Stagger, PageHeader } from '@/ui'
 import { careerTracks } from '@/content'
 import { useUser } from '@/store'
 import { iconByName } from './icons'
@@ -14,11 +14,7 @@ export default function Tracks() {
 
   return (
     <Screen>
-      <TopBar title="Tracks" onBack={() => nav(-1)} />
-      <Reveal><header className="mt-4">
-        <h1 className="text-title font-bold">Career tracks</h1>
-        <p className="mt-1 text-meta text-fg-2">Pick the road you want to walk. Your daily plan follows it.</p>
-      </header></Reveal>
+      <PageHeader title="Career tracks" subtitle="Pick the road you want to walk. Your daily plan follows it." />
 
       <Reveal className="mt-8">
         <SectionHeader title="Popular" />

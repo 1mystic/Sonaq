@@ -160,7 +160,7 @@ export function LessonArt({ module, seed, className }: LessonArtProps) {
         <rect width={W} height={H} fill={`url(#${gid})`} />
         <g className="la-motif" transform={`translate(${BX} ${BY})`}><Motif r={r} /></g>
       </svg>
-      <span className="text-fg-2 border-line absolute left-2.5 top-2.5 inline-flex h-5 items-center gap-1 rounded-full border bg-[var(--glass-bg)] pl-1.5 pr-2 text-[10px] font-semibold leading-none tracking-wide backdrop-blur-sm">
+      <span className="text-fg-2 border-line absolute left-2.5 top-2.5 inline-flex h-5 items-center gap-1 rounded-full border bg-[var(--glass-bg)] pl-1.5 pr-2 text-[11px] font-semibold leading-none tracking-wide backdrop-blur-sm">
         <Icon className="size-3 text-violet [&]:stroke-[2]" />
         {text}
       </span>

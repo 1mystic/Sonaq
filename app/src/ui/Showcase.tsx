@@ -43,7 +43,6 @@ function Demo() {
   const h = (t: string) => <h2 className="mb-4 mt-8 text-section font-semibold">{t}</h2>
   return (
     <Screen>
-      <TopBar variant="greeting" name="Asha Rao" notifications={3} />
       <TopBar title="Showcase" onBack={() => {}} action={<IconButton icon={theme === 'dark' ? <Sun /> : <Moon />} aria-label="Toggle theme" variant="surface" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
       <h1 className="mt-4 text-display">Find your <span className="text-accent italic">voice</span></h1>
       <p className="text-meta text-fg-2">Your music . Your flow</p>

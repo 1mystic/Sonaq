@@ -51,7 +51,7 @@ export default function MetronomeTool() {
 
   return (
     <Screen>
-      <TopBar title="Metronome" onBack={() => nav('/tools')} />
+      <TopBar title="Metronome" onBack={() => nav('/instruments')} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8">
       <Reveal><ConsolePanel className="mt-4">
         <div className="flex items-center justify-between">

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, AudioLines, Guitar, Hand, Piano, Waves, Wind, ArrowUpDown, Gauge } from 'lucide-react'
+import { ArrowRight, AudioLines, Guitar, Hand, Piano, Waves, Wind, ArrowUpDown, Gauge, Ruler, Timer } from 'lucide-react'
 import { Card, ConsolePanel, Led, ResponsiveGrid, Reveal, Screen, Stagger, TopBar } from '@/ui'
 import type { ReactNode } from 'react'
 
@@ -13,11 +13,16 @@ const TOOLS: { to: string; icon: ReactNode; title: string; desc: string }[] = [
   { to: 'tempo', icon: <Hand />, title: 'Tap tempo', desc: 'Tap a beat, send it to the metronome, or train your speed.' },
 ]
 
+const VOICE_TOOLS: typeof TOOLS = [
+  { to: 'metronome', icon: <Timer />, title: 'Metronome', desc: 'Steady click with time signatures, subdivisions and tap tempo.' },
+  { to: 'range', icon: <Ruler />, title: 'Range finder', desc: 'Find your lowest and highest notes and estimate your voice type.' },
+]
+
 export default function Instruments() {
   const nav = useNavigate()
   return (
     <Screen>
-      <TopBar title="Instrument mode" onBack={() => nav(-1)} />
+      <TopBar title="Instruments and tools" />
       <Reveal>
         <p className="mt-2 text-meta text-fg-2">Your Sonaq toolkit</p>
         <h2 className="max-w-[18ch] text-display font-bold">Play along with <span className="italic text-accent">every</span> instrument</h2>
@@ -41,22 +46,26 @@ export default function Instruments() {
         </ConsolePanel>
       </Reveal>
 
-      <Reveal className="mt-8"><h2 className="mb-4 flex items-center gap-2 text-section font-semibold"><AudioLines className="size-5 text-fg-2" aria-hidden /> Tools</h2></Reveal>
-      <Stagger>
-        <ResponsiveGrid base={1} md={2} xl={3} gap={4}>
-          {TOOLS.map((t) => (
-            <Card key={t.to} interactive onClick={() => nav(`/instruments/${t.to}`)} aria-label={t.title} className="h-full">
-              <div className="flex items-start gap-4">
-                <span className="surface-2 inline-flex size-12 shrink-0 items-center justify-center rounded-md text-fg [&>svg]:size-[22px] [&>svg]:stroke-[1.75]">{t.icon}</span>
-                <div className="min-w-0">
-                  <h3 className="text-body font-semibold">{t.title}</h3>
-                  <p className="mt-0.5 text-meta text-fg-2">{t.desc}</p>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </ResponsiveGrid>
-      </Stagger>
+      {[{ id: 'instrument', title: 'Instrument tools', icon: <AudioLines className="size-5 text-fg-2" aria-hidden />, list: TOOLS }, { id: 'voice', title: 'Voice and rhythm', icon: <Gauge className="size-5 text-fg-2" aria-hidden />, list: VOICE_TOOLS }].map((g) => (
+        <section key={g.id}>
+          <Reveal className="mt-8"><h2 className="mb-4 flex items-center gap-2 text-section font-semibold">{g.icon} {g.title}</h2></Reveal>
+          <Stagger>
+            <ResponsiveGrid base={1} md={2} xl={3} gap={4}>
+              {g.list.map((t) => (
+                <Card key={t.to} interactive onClick={() => nav(`/instruments/${t.to}`)} aria-label={t.title} className="h-full">
+                  <div className="flex items-start gap-4">
+                    <span className="surface-2 inline-flex size-12 shrink-0 items-center justify-center rounded-md text-fg [&>svg]:size-[22px] [&>svg]:stroke-[1.75]">{t.icon}</span>
+                    <div className="min-w-0">
+                      <h3 className="text-body font-semibold">{t.title}</h3>
+                      <p className="mt-0.5 text-meta text-fg-2">{t.desc}</p>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </ResponsiveGrid>
+          </Stagger>
+        </section>
+      ))}
     </Screen>
   )
 }

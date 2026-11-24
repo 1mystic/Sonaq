@@ -9,6 +9,8 @@ const PianoTool = lazy(() => import('./tools/PianoTool'))
 const PitchPipeTool = lazy(() => import('./tools/PitchPipeTool'))
 const DroneTool = lazy(() => import('./tools/DroneTool'))
 const TransposeTool = lazy(() => import('./tools/TransposeTool'))
+const MetronomeTool = lazy(() => import('./tools/MetronomeTool'))
+const RangeTool = lazy(() => import('./tools/RangeTool'))
 const TempoTool = lazy(() => import('./tools/TempoTool'))
 
 export default function InstrumentsRouter() {
@@ -23,6 +25,8 @@ export default function InstrumentsRouter() {
         <Route path="pitch-pipe" element={<PitchPipeTool />} />
         <Route path="drone" element={<DroneTool />} />
         <Route path="transpose" element={<TransposeTool />} />
+        <Route path="metronome" element={<MetronomeTool />} />
+        <Route path="range" element={<RangeTool />} />
         <Route path="tempo" element={<TempoTool />} />
         <Route path="*" element={<Navigate to="/instruments" replace />} />
       </Routes>

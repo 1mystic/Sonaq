@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { HeartPulse } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { HeartPulse, Library, Mic } from 'lucide-react'
 import type { Exercise, ExerciseResult } from '@/types'
-import { Button, ProgressRing, SegmentedControl, StatTile, Stars, ToggleSwitch, cn } from '@/ui'
+import { Button, ProgressRing, SegmentedControl, Sheet, StatTile, Stars, ToggleSwitch, cn } from '@/ui'
 import { clamp, type RunResult } from './shared'
 
+const TakeRecorder = lazy(() => import('@/screens/archive/TakeRecorder'))
 const STAR = (s: number) => (s >= 85 ? 3 : s >= 65 ? 2 : s >= 40 ? 1 : 0)
 const FRIENDLY_KINDS = new Set(['sustain', 'match', 'pattern', 'glide'])
 
@@ -27,6 +29,7 @@ export default function Results({ exercise, run, attempt, firstCents, onRetry, o
 }) {
   const [feel, setFeel] = useState<'easy' | 'right' | 'hard'>('right')
   const [strain, setStrain] = useState(false)
+  const [recOpen, setRecOpen] = useState(false)
   const score = displayScore(exercise, run)
   const stars = STAR(score)
   const mt = run.metrics
@@ -85,6 +88,16 @@ export default function Results({ exercise, run, attempt, firstCents, onRetry, o
           </div>
         )}
       </div>
+
+      <div className="mt-6 flex w-full flex-wrap items-center justify-center gap-2">
+        <Button variant="ghost" size="sm" icon={<Mic />} onClick={() => setRecOpen(true)}>Save a take to your archive</Button>
+        <Link to="/archive" className="text-meta text-fg-2 hover:text-fg inline-flex h-11 items-center gap-1.5 px-3"><Library className="size-4" aria-hidden />Voice Archive</Link>
+      </div>
+      <Sheet open={recOpen} onClose={() => setRecOpen(false)} title="Record a take">
+        <Suspense fallback={null}>
+          <TakeRecorder exerciseId={exercise.id} tags={['exercise']} onSaved={() => setRecOpen(false)} />
+        </Suspense>
+      </Sheet>
 
       <div className="mt-8 grid w-full grid-cols-2 gap-3 pb-6">
         <Button variant="surface" size="lg" onClick={onRetry}>Try again</Button>

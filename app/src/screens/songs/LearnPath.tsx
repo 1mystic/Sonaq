@@ -1,0 +1,405 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AlertCircle, ArrowRight, Check, Ear, Headphones, Mic, Music, Play, Repeat2, Square, Turtle, Waves } from 'lucide-react'
+import { midiToNote, playNote } from '@/audio'
+import { getExercise } from '@/content'
+import { Badge, Button, Card, Chip, PitchTrace, ProgressRing, StatTile, cn, useToast } from '@/ui'
+import type { PitchTarget } from '@/ui'
+import { useSettings } from '@/store'
+import { beatTimes, contourToNotes, notesToPhrases } from '@/songs/analysis'
+import { archiveAvailable, saveTakeToArchive } from '@/songs/archive-bridge'
+import { scoreTake, type TakeReport } from '@/songs/feedback'
+import type { PlayerState, SongPlayer } from '@/songs/player'
+import type { LearnStep, Phrase, Song, SongSection } from '@/songs/types'
+import type { RunResult, useRun } from './useStudio'
+import { fmtTime } from './format'
+
+type Run = ReturnType<typeof useRun>
+
+interface StepDef {
+  id: LearnStep
+  label: string
+  icon: typeof Ear
+  title: string
+  how: string
+}
+
+const STEPS: StepDef[] = [
+  { id: 'listen', label: 'Listen', icon: Ear, title: 'Listen to the section', how: 'Loop this part and follow the guide line against the piano keys. Notice where the melody rises, falls and rests. No singing yet.' },
+  { id: 'slow', label: 'Slow', icon: Turtle, title: 'Sing it slowly', how: 'Pick a gentle speed. The pitch stays the same. Sing along and aim your line at the bars.' },
+  { id: 'echo', label: 'Echo', icon: Repeat2, title: 'Listen, then sing it back', how: 'The song plays one phrase, then it is your turn. Sing it back from memory against the guide.' },
+  { id: 'along', label: 'Sing', icon: Music, title: 'Sing along with the track', how: 'The song plays with you. You get a short lead-in, then sing the whole section at full speed.' },
+  { id: 'full', label: 'Full', icon: Waves, title: 'Sing the whole song', how: 'One pass from start to finish, no stopping. Afterwards you get a report for every phrase.' },
+]
+
+export interface LearnPathProps {
+  song: Song
+  update: (p: Partial<Song> | ((s: Song) => Partial<Song>)) => void
+  player: SongPlayer
+  state: PlayerState
+  position: number
+  run: Run
+  sections: SongSection[]
+  selectedId: string
+  onSelect: (id: string) => void
+}
+
+interface ReportState {
+  r: TakeReport
+  step: LearnStep
+  label: string
+  saved?: boolean
+}
+
+export function LearnPath({ song, update, player, state, position, run, sections, selectedId, onSelect }: LearnPathProps) {
+  const { toast } = useToast()
+  const latency = useSettings((s) => s.latencyOffsetMs)
+  const timbre = useSettings((s) => s.referenceTimbre)
+  const [step, setStep] = useState<LearnStep>('listen')
+  const [phraseIdx, setPhraseIdx] = useState(0)
+  const [saveToArchive, setSaveToArchive] = useState(true)
+  const [report, setReport] = useState<ReportState | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const songRef = useRef(song)
+  songRef.current = song
+
+  const section = sections.find((s) => s.id === selectedId) ?? sections[0]
+  const whole = step === 'full'
+  const range = whole ? { start: 0, end: song.durationSec } : { start: section.start, end: section.end }
+  const transpose = song.transposeSemis
+  const contour = song.referenceContour
+
+  const notes = useMemo(() => (contour ? contourToNotes(contour.track, contour.hz) : []), [contour])
+  const phrases = useMemo(() => notesToPhrases(notes), [notes])
+  const secPhrases = useMemo(
+    () => phrases.filter((p) => (p.start + p.end) / 2 >= range.start && (p.start + p.end) / 2 <= range.end),
+    [phrases, range.start, range.end],
+  )
+  const beats = useMemo(() => beatTimes(song.bpm, song.beatOffsetSec, song.durationSec), [song.bpm, song.beatOffsetSec, song.durationSec])
+  const phraseI = Math.min(phraseIdx, Math.max(0, secPhrases.length - 1))
+  const phrase: Phrase | undefined = secPhrases[phraseI]
+
+  useEffect(() => { setPhraseIdx(0) }, [selectedId, step])
+
+  // apply a sensible speed when a step or section is chosen
+  useEffect(() => {
+    if (run.running) return
+    if (player.state.playing) player.pause()
+    player.setLoop(null)
+    if (step === 'slow') { if (player.state.rate > 0.9) player.setRate(0.7) }
+    else if (step !== 'echo') player.setRate(1)
+    setReport(null)
+    setMsg(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, selectedId])
+
+  /* ---- trace data ---- */
+  const trace = useMemo(() => {
+    const vals = notes.filter((n) => n.end > range.start - 1 && n.start < range.end + 1).map((n) => n.midi + transpose)
+    const lo = vals.length ? Math.min(...vals) : 55
+    const hi = vals.length ? Math.max(...vals) : 69
+    const pad = Math.max(2, Math.ceil((14 - (hi - lo)) / 2))
+    return { min: Math.max(28, lo - pad), max: Math.min(96, hi + pad) }
+  }, [notes, range.start, range.end, transpose])
+
+  const nowMs = run.running ? run.nowMs : position * 1000
+  const bucket = Math.floor(nowMs / 400)
+  const targets: PitchTarget[] = useMemo(
+    () => notes.filter((n) => n.end * 1000 > nowMs - 4500 && n.start * 1000 < nowMs + 10000).map((n) => ({ midi: n.midi + transpose, start: n.start * 1000, end: n.end * 1000 })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [notes, transpose, bucket],
+  )
+  const curve = useMemo(() => {
+    if (!contour) return undefined
+    const a = Math.max(0, Math.floor((nowMs / 1000 - 4.5) * contour.hz))
+    const b = Math.min(contour.track.length, Math.ceil((nowMs / 1000 + 10) * contour.hz))
+    const pts: { t: number; midi: number }[] = []
+    for (let i = a; i < b; i++) {
+      const v = contour.track[i]
+      if (v !== null) pts.push({ t: (i / contour.hz) * 1000, midi: v + transpose })
+    }
+    return pts
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contour, transpose, bucket])
+
+  /* ---- actions ---- */
+  const playLoop = async () => {
+    if (state.playing) { player.pause(); return }
+    player.setLoop(range.start, range.end)
+    if (position < range.start || position >= range.end) player.seek(range.start)
+    await player.play()
+  }
+
+  const guideTone = () => {
+    const list = (step === 'echo' && phrase ? phrase.notes : secPhrases.flatMap((p) => p.notes)).slice(0, 48)
+    if (!list.length) return
+    const base = list[0].start
+    const rate = Math.max(0.5, state.rate)
+    list.forEach((n) => {
+      window.setTimeout(
+        () => playNote(midiToNote(n.midi + transpose), Math.min(1.2, (n.end - n.start) / rate), { timbre, gain: 0.45 }),
+        ((n.start - base) / rate) * 1000,
+      )
+    })
+  }
+
+  const finishRun = async (res: RunResult, ph: Phrase[], runStep: LearnStep, label: string, sectionId: string) => {
+    if (!res.completed && res.durationSec < 2) { setMsg('That take was too short to score. Try a full pass.'); return }
+    if (!ph.length) { setMsg('There is no reference melody in this range to compare with.'); return }
+    const cur = songRef.current
+    const r = scoreTake(res.frames, ph, { beats, transpose: cur.transposeSemis })
+    let archiveId: string | undefined
+    if (saveToArchive && res.blob && res.blob.size > 0) {
+      archiveId = await saveTakeToArchive(res.blob, {
+        title: `${cur.title}: ${label}`,
+        tags: ['song', cur.id],
+        durationSec: Math.round(res.durationSec),
+        notes: `Song Studio, ${STEPS.find((s) => s.id === runStep)?.label}, score ${r.score}`,
+      })
+    }
+    const prevBest = cur.practice[sectionId]?.bestScore ?? 0
+    setReport({ r, step: runStep, label, saved: !!archiveId })
+    update((s) => {
+      const prev = s.practice[sectionId] ?? { bestScore: 0, takes: [] }
+      return {
+        practice: {
+          ...s.practice,
+          [sectionId]: {
+            bestScore: Math.max(prev.bestScore, r.score),
+            takes: [...prev.takes, { at: Date.now(), score: r.score, inTunePct: r.inTunePct, timingMs: r.timingMs, archiveId, step: runStep }].slice(-30),
+          },
+        },
+      }
+    })
+    if (r.score > prevBest && prevBest > 0) toast('New best for this section', 'ok')
+  }
+
+  const startRun = () => {
+    setMsg(null)
+    setReport(null)
+    if (run.running) return run.stop()
+    if (!contour) { setMsg('Add a reference melody first.'); return }
+    const secId = whole ? 'full' : section.id
+    if (step === 'echo') {
+      if (!phrase) { setMsg('No phrases were found in this section. Try another section or rebuild the melody.'); return }
+      void run.start({
+        from: Math.max(0, phrase.start - 0.1),
+        to: phrase.end + 0.1,
+        rate: Math.min(1, player.state.rate),
+        mode: 'echo',
+        onDone: (res) => void finishRun(res, [phrase], 'echo', `${section.name}, phrase ${phraseI + 1}`, secId),
+      })
+      return
+    }
+    void run.start({
+      from: range.start,
+      to: range.end,
+      rate: Math.min(1, player.state.rate),
+      mode: 'along',
+      preroll: Math.min(range.start, (60 / song.bpm) * 4),
+      onDone: (res) => void finishRun(res, secPhrases, step, whole ? 'Full run' : section.name, secId),
+    })
+  }
+
+  const def = STEPS.find((s) => s.id === step) as StepDef
+  const practice = song.practice[whole ? 'full' : section.id]
+  const recent = practice?.takes.slice(-5).map((t) => t.score) ?? []
+  const canSing = step !== 'listen'
+  const idx = STEPS.findIndex((s) => s.id === step)
+  const doneSteps = new Set((practice?.takes ?? []).map((t) => t.step))
+
+  return (
+    <Card>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-section font-semibold">Learn this song</h2>
+        {practice && <Badge tone="accent">Best {practice.bestScore}</Badge>}
+      </div>
+
+      <label className="mt-3 block text-meta text-fg-2">
+        Section
+        <select
+          value={whole ? '__all' : selectedId}
+          onChange={(e) => {
+            if (run.running) run.stop()
+            if (e.target.value === '__all') setStep('full')
+            else { onSelect(e.target.value); if (step === 'full') setStep('along') }
+          }}
+          className="field mt-1 h-12 w-full rounded-md px-3 text-body text-fg"
+        >
+          {sections.map((s) => <option key={s.id} value={s.id}>{s.name} ({fmtTime(s.start)} to {fmtTime(s.end)})</option>)}
+          <option value="__all">Whole song</option>
+        </select>
+      </label>
+
+      <ol className="mt-4 grid grid-cols-5 gap-1.5" aria-label="Learning steps">
+        {STEPS.map((s, i) => {
+          const Icon = s.icon
+          const active = s.id === step
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                aria-current={active ? 'step' : undefined}
+                onClick={() => { if (run.running) run.stop(); setStep(s.id) }}
+                className={cn(
+                  'interactive flex h-16 w-full flex-col items-center justify-center gap-1 rounded-lg text-center text-micro font-semibold transition-colors active:scale-[0.97]',
+                  active ? 'bg-accent text-on-accent shadow-glow' : 'surface-2 text-fg-2',
+                )}
+              >
+                {doneSteps.has(s.id) && !active ? <Check className="size-[18px] text-ok" aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
+                <span className="max-w-full truncate px-0.5">{s.label}</span>
+                <span className="sr-only">Step {i + 1} of 5</span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+
+      <div className="mt-4">
+        <h3 className="text-body font-semibold">{idx + 1}. {def.title}</h3>
+        <p className="mt-1 text-meta text-fg-2">{def.how}</p>
+      </div>
+
+      {!contour ? (
+        <p className="surface-2 mt-4 rounded-xl p-4 text-meta text-fg-2">Choose a reference melody above (vocal stem, hum it, or from the mix) to see the guide line.</p>
+      ) : (
+        <div className="mt-4 overflow-hidden rounded-xl">
+          <PitchTrace frames={run.live} targets={targets} curve={curve} now={nowMs} windowMs={7000} minMidi={trace.min} maxMidi={trace.max} height={240} />
+        </div>
+      )}
+      {contour?.approximate && <p className="mt-2 text-micro text-fg-3">The guide line is approximate. Trust your ear where it looks odd.</p>}
+
+      <div className="mt-4 space-y-3">
+        {step === 'slow' && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Speed">
+            {[0.5, 0.6, 0.7, 0.8, 0.9].map((r) => (
+              <Chip key={r} selected={Math.abs(state.rate - r) < 0.01} onClick={() => player.setRate(r)} disabled={run.running}>{Math.round(r * 100)}%</Chip>
+            ))}
+          </div>
+        )}
+        {step === 'echo' && secPhrases.length > 0 && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Phrase">
+            {secPhrases.slice(0, 24).map((p, i) => (
+              <Chip key={i} selected={i === phraseI} onClick={() => setPhraseIdx(i)} disabled={run.running}>
+                {i + 1}
+                <span className="sr-only"> starts at {fmtTime(p.start)}</span>
+              </Chip>
+            ))}
+          </div>
+        )}
+        {canSing && (
+          <p className="flex items-start gap-2 text-micro text-fg-3">
+            <Headphones className="mt-0.5 size-4 shrink-0" aria-hidden />
+            Wear headphones so the song does not leak into the mic. Only your voice is recorded{latency ? `, shifted by ${latency} ms to match your device` : ''}.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {(step === 'listen' || step === 'slow') && (
+            <Button variant={canSing ? 'surface' : 'accent'} icon={state.playing ? <Square className="fill-current" /> : <Play className="fill-current" />} onClick={() => void playLoop()} disabled={run.running}>
+              {state.playing ? 'Stop' : 'Loop section'}
+            </Button>
+          )}
+          {step === 'listen' && contour && <Button variant="surface" icon={<Music />} onClick={guideTone} disabled={run.running}>Hear guide notes</Button>}
+          {canSing && (
+            <Button icon={run.running ? <Square className="fill-current" /> : <Mic />} onClick={startRun} disabled={!contour}>
+              {run.running ? 'Stop' : step === 'echo' ? 'Play, then sing back' : step === 'full' ? 'Sing the whole song' : 'Start singing'}
+            </Button>
+          )}
+        </div>
+        {run.phase === 'listen' && <p className="text-meta text-fg-2" aria-live="polite">Listen...</p>}
+        {run.phase === 'sing' && step === 'echo' && <p className="text-meta text-ok" aria-live="polite">Your turn. Sing it back now.</p>}
+        {(run.error || msg) && (
+          <p role="alert" className="flex items-start gap-2 text-meta text-off"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{run.error ?? msg}</p>
+        )}
+        {canSing && archiveAvailable() && (
+          <label className="flex items-center gap-2 text-meta text-fg-2">
+            <input type="checkbox" checked={saveToArchive} onChange={(e) => setSaveToArchive(e.target.checked)} className="size-4 accent-[var(--color-violet)]" />
+            Save takes to my Voice Archive
+          </label>
+        )}
+        {recent.length > 0 && <p className="font-mono text-micro text-fg-3 tabular-nums">Recent scores: {recent.join(' · ')}</p>}
+      </div>
+
+      {report && <ReportView report={report} song={song} />}
+
+      {idx < STEPS.length - 1 && !run.running && (
+        <Button className="mt-4" variant="ghost" size="sm" icon={<ArrowRight />} onClick={() => setStep(STEPS[idx + 1].id)}>
+          Next: {STEPS[idx + 1].title}
+        </Button>
+      )}
+    </Card>
+  )
+}
+
+/* ---------------- report ---------------- */
+function ReportView({ report, song }: { report: ReportState; song: Song }) {
+  const { r } = report
+  const sectionBest = Math.max(0, ...Object.values(song.practice).map((p) => p.bestScore))
+  const timing = r.gridMs ?? r.timingMs
+  return (
+    <div className="mt-6 border-t border-line pt-5" aria-live="polite">
+      <div className="flex items-center gap-4">
+        <ProgressRing value={r.score / 100} size={72} label="Take score">
+          <span className="font-mono text-body font-semibold tabular-nums">{r.score}</span>
+        </ProgressRing>
+        <div className="min-w-0">
+          <h3 className="text-body font-semibold">{report.label}</h3>
+          <p className="text-meta text-fg-2">
+            {r.score >= 85 ? 'Very close to the line.' : r.score >= 60 ? 'Good, the shape is there.' : 'Keep going. Each pass gets closer.'}
+            {report.saved && ' Saved to your Voice Archive.'}
+          </p>
+          {sectionBest > 0 && <p className="text-micro text-fg-3">Best take so far {sectionBest}</p>}
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        <StatTile value={`${r.inTunePct}%`} label="In tune" />
+        <StatTile value={timing === null ? 'n/a' : `${timing > 0 ? '+' : ''}${timing} ms`} label={r.gridMs !== null ? 'Vs beat grid' : 'Timing'} />
+        <StatTile value={r.driftCentsPerSec === null ? 'n/a' : `${r.driftCentsPerSec > 0 ? '+' : ''}${r.driftCentsPerSec}`} label="Drift c/s" />
+      </div>
+
+      {r.phrases.length > 1 && (
+        <ul className="mt-4 space-y-1.5" aria-label="Per phrase results">
+          {r.phrases.slice(0, 30).map((p) => (
+            <li key={p.index} className="flex items-center gap-3 text-meta">
+              <span className="w-12 shrink-0 font-mono text-micro text-fg-3 tabular-nums">{fmtTime(p.start)}</span>
+              <span className="h-2 flex-1 overflow-hidden rounded-full bg-ink-700" aria-hidden>
+                <span className={cn('block h-full rounded-full', p.score >= 75 ? 'bg-ok' : p.score >= 45 ? 'bg-near' : 'bg-off')} style={{ width: `${Math.max(3, p.score)}%` }} />
+              </span>
+              <span className="w-24 shrink-0 text-right font-mono text-micro tabular-nums text-fg-2">
+                {p.score}{p.biasCents !== null && Math.abs(p.biasCents) >= 20 ? (p.biasCents < 0 ? ' flat' : ' sharp') : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {r.items.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {r.items.map((it, i) => (
+            <li key={i} className="surface-2 rounded-xl p-3">
+              <p className="flex items-center gap-2 text-body font-semibold">
+                {it.tone === 'strength' ? <Check className="size-4 text-ok" aria-hidden /> : <AlertCircle className="size-4 text-near" aria-hidden />}
+                {it.title}
+              </p>
+              <p className="mt-1 text-meta text-fg-2">{it.detail}</p>
+              {it.suggestedExerciseIds && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {it.suggestedExerciseIds.map((id) => {
+                    const ex = getExercise(id)
+                    if (!ex) return null
+                    return (
+                      <Link key={id} to={`/exercise/${id}`} className="interactive surface-2 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-micro font-semibold">
+                        {ex.title} <ArrowRight className="size-3.5" aria-hidden />
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

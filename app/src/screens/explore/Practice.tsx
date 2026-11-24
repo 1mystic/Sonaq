@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronRight, Globe, Play, SlidersHorizontal, Target, Wrench } from 'lucide-react'
-import { Button, Card, Carousel, Chip, EmptyState, ListRow, Reveal, Screen, SearchBar, SectionHeader, SegmentedControl, Sheet, Stagger } from '@/ui'
+import { ChevronRight, Mic, Music2, Play, SlidersHorizontal, Target, Wrench } from 'lucide-react'
+import { Button, Card, Carousel, Chip, EmptyState, ListRow, PageHeader, Reveal, Screen, SearchBar, SectionHeader, SegmentedControl, Sheet, Stagger } from '@/ui'
 import { allExercises } from '@/content'
 import { ALL_SKILLS } from '@/engine/assessment'
 import { SKILL_LABEL } from '@/engine/planner'
@@ -68,11 +68,8 @@ export default function Practice() {
 
   return (
     <Screen>
+      <PageHeader title="Practice" subtitle={`${allExercises.length} exercises for every voice, level and goal.`} />
       <Reveal>
-      <header className="pt-4">
-        <h1 className="text-title font-bold lg:text-display">Practice</h1>
-        <p className="mt-1 text-meta text-fg-2">{allExercises.length} exercises for every voice, level and goal.</p>
-      </header>
 
       <SearchBar className="mt-4 lg:max-w-[560px]" value={q} onChange={setQ} placeholder="Search exercises" pillLabel="Coach" onPillClick={() => nav('/session')} />
       </Reveal>
@@ -86,9 +83,9 @@ export default function Practice() {
           </Carousel>
           <Stagger className="mt-4 grid grid-cols-3 gap-2 md:gap-3" itemClassName="[&>*]:h-full">
             {[
-              { to: '/tools', label: 'Tools', icon: <Wrench /> },
-              { to: '/tracks', label: 'Tracks', icon: <Target /> },
-              { to: '/languages', label: 'World Voice', icon: <Globe /> },
+              { to: '/archive', label: 'Voice Archive', icon: <Mic /> },
+              { to: '/songs', label: 'Learn a song', icon: <Music2 /> },
+              { to: '/instruments', label: 'Instruments', icon: <Wrench /> },
             ].map((l) => (
               <button key={l.to} type="button" onClick={() => nav(l.to)} className={`surface-1 flex min-h-[88px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-transparent p-3 text-meta font-semibold [&>svg]:size-6 ${CARD_HOVER} [&>svg]:stroke-[1.75] [&>svg]:text-fg-2`}>
                 {l.icon}

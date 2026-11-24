@@ -203,7 +203,7 @@ export function MediaTile({ thumb, title, meta, minutes, level, cta = 'Start', o
   )
 }
 
-/* ---------------- MicButton / MoodOrb ---------------- */
+/* ---------------- MicButton ---------------- */
 export interface MicButtonProps {
   active?: boolean
   onClick?: () => void
@@ -235,4 +235,3 @@ export function MicButton({ active, onClick, icon, label, className, stopIcon = 
     </button>
   )
 }
-export const MoodOrb = MicButton

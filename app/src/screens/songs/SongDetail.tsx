@@ -1,5 +1,224 @@
-/* STUB: replaced by its owning agent (see HANDOFF.md). */
-import { Screen } from '@/ui'
+import { useCallback, useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Flag, Music2, Scissors, Trash2 } from 'lucide-react'
+import { Badge, Button, Card, Chip, EmptyState, Reveal, Screen, SegmentedControl, TopBar, TwoPane } from '@/ui'
+import { useSettings } from '@/store'
+import type { Song, SongSection } from '@/songs/types'
+import { LearnPath } from './LearnPath'
+import { ReferencePanel } from './ReferencePanel'
+import { Transport, usePlayerState } from './Transport'
+import { Waveform, type WaveMode } from './Waveform'
+import { SECTION_NAMES, fmtTime } from './format'
+import { usePosition, useRun, useSongPlayer } from './useStudio'
+
 export default function SongDetail() {
-  return <Screen><h1 className="text-title mt-8">SongDetail</h1></Screen>
+  const { id } = useParams()
+  const nav = useNavigate()
+  const { song, update, player, mono, loading, error } = useSongPlayer(id)
+  const back = () => nav('/songs')
+
+  if (loading || !song || !player) {
+    return (
+      <Screen>
+        <TopBar title="Song Studio" onBack={back} />
+        {error ? (
+          <Card className="mx-auto mt-8 max-w-[520px]">
+            <EmptyState icon={<Music2 />} title="Could not open this song" body={error} action={<Button onClick={back}>Back to library</Button>} />
+          </Card>
+        ) : (
+          <p className="mt-10 text-center text-meta text-fg-2" aria-live="polite">Opening song...</p>
+        )}
+      </Screen>
+    )
+  }
+  return <Studio song={song} update={update} player={player} mono={mono} onBack={back} />
+}
+
+interface StudioProps {
+  song: Song
+  update: (p: Partial<Song> | ((s: Song) => Partial<Song>)) => void
+  player: NonNullable<ReturnType<typeof useSongPlayer>['player']>
+  mono: ReturnType<typeof useSongPlayer>['mono']
+  onBack: () => void
+}
+
+function Studio({ song, update, player, mono, onBack }: StudioProps) {
+  const latency = useSettings((s) => s.latencyOffsetMs)
+  const pState = usePlayerState(player)
+  const pos = usePosition(player)
+  const run = useRun(player, latency)
+  const [mode, setMode] = useState<WaveMode>('seek')
+  const [selectedId, setSelectedId] = useState(song.sections[0].id)
+  const [pendingA, setPendingA] = useState<number | null>(null)
+
+  const sections = song.sections
+  const selected = sections.find((s) => s.id === selectedId) ?? sections[0]
+  const selIdx = sections.findIndex((s) => s.id === selected.id)
+
+  const setSections = useCallback((next: SongSection[]) => update({ sections: next }), [update])
+
+  const mark = (t: number) => {
+    const s = sections.find((x) => t >= x.start && t < x.end)
+    if (!s || t - s.start < 1 || s.end - t < 1) return
+    const used = new Set(sections.map((x) => x.name))
+    const name = SECTION_NAMES.find((n) => !used.has(n)) ?? `Section ${sections.length + 1}`
+    const fresh: SongSection = { id: `s${Date.now().toString(36)}`, name, start: t, end: s.end }
+    const next = sections.flatMap((x) => (x.id === s.id ? [{ ...x, name: x.name === 'Whole song' ? 'Intro' : x.name, end: t }, fresh] : [x]))
+    setSections(next)
+    setSelectedId(fresh.id)
+  }
+  const rename = (name: string) => setSections(sections.map((x) => (x.id === selected.id ? { ...x, name } : x)))
+  const removeMarker = () => {
+    if (selIdx <= 0) return
+    const prev = sections[selIdx - 1]
+    setSections(sections.filter((x) => x.id !== selected.id).map((x) => (x.id === prev.id ? { ...x, end: selected.end } : x)))
+    setSelectedId(prev.id)
+  }
+
+  const loopPoint = (t: number) => {
+    if (pendingA === null) { setPendingA(t); return }
+    const a = Math.min(pendingA, t)
+    const b = Math.max(pendingA, t)
+    setPendingA(null)
+    if (b - a >= 0.5) player.setLoop(a, b)
+  }
+  const toggleLoop = () => {
+    if (pState.loop) player.setLoop(null)
+    else player.setLoop(selected.start, selected.end)
+  }
+  const setTranspose = (v: number) => {
+    const t = Math.max(-6, Math.min(6, v))
+    player.setTranspose(t)
+    update({ transposeSemis: t })
+  }
+
+  const wholeOnly = sections.length === 1
+  const rangeLabel = wholeOnly ? 'the whole song' : selected.name
+  const loopLabel = useMemo(() => (pState.loop ? `${fmtTime(pState.loop.a)} to ${fmtTime(pState.loop.b)}` : undefined), [pState.loop])
+
+  const main = (
+    <div className="space-y-4">
+      <Reveal>
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-section font-semibold">Waveform</h2>
+            <SegmentedControl
+              aria-label="Tap action"
+              className="w-full sm:w-[320px]"
+              value={mode}
+              onChange={(m) => { setMode(m); setPendingA(null) }}
+              options={[{ value: 'seek', label: 'Seek' }, { value: 'mark', label: 'Sections' }, { value: 'loop', label: 'A-B loop' }]}
+            />
+          </div>
+          <p className="mt-2 text-meta text-fg-2" aria-live="polite">
+            {mode === 'seek' && 'Tap to jump anywhere. Tapping inside a section selects it.'}
+            {mode === 'mark' && 'Tap the waveform to split the song at that point, then name the section below.'}
+            {mode === 'loop' && (pendingA === null ? 'Tap the start of the part to loop (A).' : `A set at ${fmtTime(pendingA)}. Tap the end (B).`)}
+          </p>
+          <div className="mt-3">
+            <Waveform
+              peaks={song.peaks}
+              duration={song.durationSec}
+              sections={sections}
+              selectedId={selected.id}
+              loop={pState.loop}
+              pendingA={pendingA}
+              position={pos}
+              mode={mode}
+              onSeek={(t) => player.seek(t)}
+              onMark={mark}
+              onLoopPoint={loopPoint}
+              onSelectSection={setSelectedId}
+            />
+          </div>
+
+          <div className="mt-4">
+            <p className="flex items-center gap-2 text-meta text-fg-2">
+              <Flag className="size-4" aria-hidden />
+              Section
+              <span className="font-mono text-fg tabular-nums">{fmtTime(selected.start)} to {fmtTime(selected.end)}</span>
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Name this section">
+              {SECTION_NAMES.map((n) => (
+                <Chip key={n} selected={selected.name === n} onClick={() => rename(n)}>{n}</Chip>
+              ))}
+              {selIdx > 0 && <Chip icon={<Scissors />} onClick={removeMarker}>Merge with previous</Chip>}
+              {pState.loop && <Chip icon={<Trash2 />} onClick={() => { player.setLoop(null); setPendingA(null) }}>Clear loop</Chip>}
+            </div>
+            {sections.length > 1 && (
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Choose a section">
+                {sections.map((s) => (
+                  <Chip key={s.id} selected={s.id === selected.id} onClick={() => { setSelectedId(s.id); player.seek(s.start) }}>{s.name}</Chip>
+                ))}
+              </div>
+            )}
+          </div>
+        </Card>
+      </Reveal>
+
+      <Reveal>
+        <Card>
+          <Transport
+            player={player}
+            state={pState}
+            position={pos}
+            duration={song.durationSec}
+            transpose={song.transposeSemis}
+            onTranspose={setTranspose}
+            onToggleLoop={toggleLoop}
+            loopLabel={loopLabel}
+            disabled={run.running}
+          />
+        </Card>
+      </Reveal>
+
+      <Reveal>
+        <Card>
+          <label className="block">
+            <span className="text-section font-semibold">Lyrics</span>
+            <span className="ml-2 text-meta text-fg-3">optional, paste your own</span>
+            <textarea
+              defaultValue={song.lyrics ?? ''}
+              onBlur={(e) => { const v = e.target.value; if (v !== (song.lyrics ?? '')) update({ lyrics: v }) }}
+              rows={6}
+              placeholder="Paste lyrics here to sing along with the words in view."
+              className="field mt-3 w-full resize-y rounded-md p-4 text-body leading-relaxed text-fg"
+            />
+          </label>
+        </Card>
+      </Reveal>
+    </div>
+  )
+
+  const aside = (
+    <>
+      <Reveal>
+        <ReferencePanel
+          song={song}
+          update={update}
+          player={player}
+          mono={mono}
+          run={run}
+          range={{ from: selected.start, to: selected.end, label: rangeLabel }}
+          onTranspose={setTranspose}
+        />
+      </Reveal>
+      <Reveal>
+        <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} />
+      </Reveal>
+    </>
+  )
+
+  return (
+    <Screen>
+      <TopBar title={song.title} onBack={onBack} />
+      <div className="mb-5 flex flex-wrap items-center gap-2 lg:-mt-2">
+        {song.artist && <span className="text-meta text-fg-2">{song.artist}</span>}
+        <Badge>{Math.round(song.bpm)} BPM</Badge>
+        <Badge>{song.keyGuess}</Badge>
+        <Badge>{fmtTime(song.durationSec)}</Badge>
+      </div>
+      <TwoPane main={main} aside={aside} sticky={false} />
+    </Screen>
+  )
 }

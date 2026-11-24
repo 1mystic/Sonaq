@@ -1,8 +1,8 @@
 import { useId } from 'react'
 import { motion } from 'motion/react'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
-import { ArrowLeft, Bell, Star } from 'lucide-react'
+import { NavLink, useLocation } from 'react-router-dom'
+import { ArrowLeft, Star } from 'lucide-react'
 import { cn } from './cn'
 import { IconButton } from './controls'
 
@@ -76,30 +76,8 @@ export function Tag({ zone, children, className }: { zone: Zone; children?: Reac
 }
 
 /* ---------------- TopBar ---------------- */
-export type TopBarProps =
-  | { variant?: 'title'; title: string; onBack?: () => void; action?: ReactNode; className?: string }
-  | { variant: 'greeting'; name: string; greeting?: string; avatarSrc?: string; notifications?: number; onBell?: () => void; className?: string }
+export interface TopBarProps { title: string; onBack?: () => void; action?: ReactNode; className?: string }
 export function TopBar(props: TopBarProps) {
-  if (props.variant === 'greeting') {
-    const { name, greeting = 'Good to see you,', avatarSrc, notifications = 0, onBell, className } = props
-    return (
-      <header className={cn('flex h-14 items-center gap-3', className)}>
-        <Avatar name={name} src={avatarSrc} size={48} />
-        <div className="min-w-0 flex-1">
-          <p className="text-meta text-fg-2">{greeting}</p>
-          <p className="truncate text-body font-semibold">{name}</p>
-        </div>
-        <div className="relative">
-          <IconButton icon={<Bell />} aria-label={notifications ? `Notifications, ${notifications} new` : 'Notifications'} onClick={onBell} />
-          {notifications > 0 && (
-            <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-micro text-on-accent shadow-glow">
-              {notifications > 9 ? '9+' : notifications}
-            </span>
-          )}
-        </div>
-      </header>
-    )
-  }
   const { title, onBack, action, className } = props
   return (
     <header className={cn('grid h-14 grid-cols-[48px_1fr_auto] items-center gap-2 lg:h-16 lg:grid-cols-[auto_1fr_auto] lg:gap-3', !onBack && 'lg:grid-cols-[1fr_auto]', className)}>
@@ -107,6 +85,16 @@ export function TopBar(props: TopBarProps) {
       <h1 className="truncate text-center text-section font-semibold lg:text-left lg:text-title">{title}</h1>
       <div className="flex min-w-12 justify-end">{action}</div>
     </header>
+  )
+}
+
+/** The one header every screen uses: title, optional back, optional one-line subtitle, optional action. */
+export function PageHeader({ title, subtitle, onBack, action, className }: { title: string; subtitle?: string; onBack?: () => void; action?: ReactNode; className?: string }) {
+  return (
+    <>
+      <TopBar title={title} onBack={onBack} action={action} className={className} />
+      {subtitle && <p className="text-meta text-fg-2 mb-2 -mt-1 text-center lg:mt-0 lg:text-left">{subtitle}</p>}
+    </>
   )
 }
 
@@ -278,8 +266,10 @@ export function EmptyState({ icon, title, body, action, className }: { icon?: Re
 }
 
 /* ---------------- BottomNav ---------------- */
-export interface NavItem { to: string; icon: ReactNode; label: string; end?: boolean }
+export interface NavItem { to: string; icon: ReactNode; label: string; end?: boolean; /** extra path prefixes that also mark this item active */ match?: string[] }
+const matches = (it: NavItem, pathname: string) => !!it.match?.some((p) => pathname === p || pathname.startsWith(p + '/'))
 export function BottomNav({ items, className, trailing }: { items: NavItem[]; className?: string; /** extra control after the items (e.g. theme toggle) */ trailing?: ReactNode }) {
+  const { pathname } = useLocation()
   return (
     <nav
       aria-label="Primary"
@@ -296,16 +286,16 @@ export function BottomNav({ items, className, trailing }: { items: NavItem[]; cl
               className={({ isActive }) =>
                 cn(
                   'interactive inline-flex size-14 items-center justify-center rounded-full [&>svg]:size-[22px] [&>svg]:stroke-[1.75]',
-                  isActive ? 'text-on-accent' : 'text-fg-2 hover:text-fg',
+                  isActive || matches(it, pathname) ? 'text-on-accent' : 'text-fg-2 hover:text-fg',
                 )
               }
             >
-              {({ isActive }) => (
+              {({ isActive: a }) => { const isActive = a || matches(it, pathname); return (
                 <>
                   {isActive && <motion.span layoutId="bottomnav-pill" className="bg-accent absolute inset-0 -z-[1] rounded-full shadow-glow" transition={{ type: 'spring', stiffness: 420, damping: 36 }} aria-hidden />}
                   {it.icon}
                 </>
-              )}
+              )}}
             </NavLink>
           </li>
         ))}
@@ -324,11 +314,13 @@ export function BottomNav({ items, className, trailing }: { items: NavItem[]; cl
 export interface SidebarProps {
   primary: NavItem[]
   secondary?: NavItem[]
+  secondaryLabel?: string
   brand?: ReactNode
   footer?: ReactNode
   className?: string
 }
-export function Sidebar({ primary, secondary, brand, footer, className }: SidebarProps) {
+export function Sidebar({ primary, secondary, secondaryLabel = 'Explore', brand, footer, className }: SidebarProps) {
+  const { pathname } = useLocation()
   const link = (it: NavItem) => (
     <li key={it.to}>
       <NavLink
@@ -337,17 +329,17 @@ export function Sidebar({ primary, secondary, brand, footer, className }: Sideba
         className={({ isActive }) =>
           cn(
             'interactive text-body flex h-11 items-center gap-3 rounded-md border border-transparent px-3 font-medium [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:stroke-[1.75]',
-            isActive ? 'text-on-accent' : 'text-fg-2 hover:text-fg',
+            isActive || matches(it, pathname) ? 'text-on-accent' : 'text-fg-2 hover:text-fg',
           )
         }
       >
-        {({ isActive }) => (
+        {({ isActive: a }) => { const isActive = a || matches(it, pathname); return (
           <>
             {isActive && <motion.span layoutId="sidebar-pill" className="bg-accent absolute inset-0 -z-[1] rounded-md shadow-glow" transition={{ type: 'spring', stiffness: 420, damping: 36 }} aria-hidden />}
             {it.icon}
             <span className="truncate">{it.label}</span>
           </>
-        )}
+        )}}
       </NavLink>
     </li>
   )
@@ -364,7 +356,7 @@ export function Sidebar({ primary, secondary, brand, footer, className }: Sideba
         <ul className="flex flex-col gap-1">{primary.map(link)}</ul>
         {secondary && secondary.length > 0 && (
           <div>
-            <p className="text-micro text-fg-3 mb-2 px-3 uppercase">Explore</p>
+            <p className="text-micro text-fg-3 mb-2 px-3 uppercase">{secondaryLabel}</p>
             <ul className="flex flex-col gap-1">{secondary.map(link)}</ul>
           </div>
         )}
@@ -375,12 +367,6 @@ export function Sidebar({ primary, secondary, brand, footer, className }: Sideba
 }
 
 /* ---------------- Layout helpers (desktop) ---------------- */
-/** Centred max-width wrapper for content inside a Screen. */
-export function Container({ size = 'lg', className, ...rest }: HTMLAttributes<HTMLDivElement> & { size?: 'sm' | 'md' | 'lg' | 'xl' }) {
-  const max = { sm: 'max-w-[480px]', md: 'max-w-[720px]', lg: 'max-w-[1120px]', xl: 'max-w-[1360px]' }[size]
-  return <div className={cn('mx-auto w-full', max, className)} {...rest} />
-}
-
 const COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4', 5: 'grid-cols-5', 6: 'grid-cols-6' }
 const MD: Record<number, string> = { 1: 'md:grid-cols-1', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3', 4: 'md:grid-cols-4', 5: 'md:grid-cols-5', 6: 'md:grid-cols-6' }
 const LG: Record<number, string> = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4', 5: 'lg:grid-cols-5', 6: 'lg:grid-cols-6' }

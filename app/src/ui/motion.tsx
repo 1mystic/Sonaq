@@ -3,6 +3,7 @@
    API is a contract used by screens; ui-polish may refine visuals but keep props. */
 import { Children, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { cn } from './cn'
 
 /** Shared easing tokens, same curves as --ease-out / --ease-spring in index.css. */
 export const EASE = [0.22, 1, 0.36, 1] as const
@@ -29,7 +30,7 @@ export function Stagger({ children, step = 0.05, delay = 0, className, itemClass
   return (
     <div className={className}>
       {Children.toArray(children).map((c, i) => (
-        <Reveal key={i} delay={delay + Math.min(i, 10) * step} className={itemClassName}>{c}</Reveal>
+        <Reveal key={i} delay={delay + Math.min(i, 10) * step} className={cn('min-w-0', itemClassName)}>{c}</Reveal>
       ))}
     </div>
   )

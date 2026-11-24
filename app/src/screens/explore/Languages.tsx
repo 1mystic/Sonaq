@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Card, LangBadge, Reveal, Screen, SectionHeader, Stagger, TopBar, cn } from '@/ui'
+import { Card, LangBadge, Reveal, Screen, SectionHeader, Stagger, PageHeader, cn } from '@/ui'
 import { CARD_HOVER } from '../core/fx'
 import { languagePacks } from '@/content'
 
@@ -9,10 +9,10 @@ export default function Languages() {
   const nav = useNavigate()
   return (
     <Screen>
-      <TopBar title="World Voice" onBack={() => nav(-1)} />
+      <PageHeader title="World Voice" />
       <Reveal><Card variant="hero" className="mt-4 lg:max-w-[820px]">
         <p className="text-meta text-fg-2">Sing beyond your mother tongue</p>
-        <h1 className="mt-1 text-title font-bold">Foreign sounds build a whole voice</h1>
+        <h2 className="mt-1 text-title font-bold">Foreign sounds build a whole voice</h2>
         <p className="mt-2 text-meta text-fg-2">
           Each language asks your mouth, tongue and breath to move differently: pure vowels, rolled r's, tones, aspirated consonants. Practising them widens your articulation and control, and that carries over to every song you sing.
         </p>
