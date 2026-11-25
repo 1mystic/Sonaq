@@ -3,7 +3,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, Piano, Play, Flame, Sun, Moon, Settings, Mic, LayoutGrid, Palette } from 'lucide-react'
-import { BottomNav, PageTransition, Sheet, Sidebar, ToastProvider, Toaster } from '@/ui'
+import { BottomNav, PageTransition, RecordTipsProvider, Sheet, Sidebar, ToastProvider, Toaster } from '@/ui'
 import { Logo } from '@/brand'
 import { useUser, useProgress, useStreak, useSettings, applyTheme, applyAppearance } from '@/store'
 import { initCloudSync, useCloudStore } from '@/store/cloud'
@@ -14,6 +14,7 @@ const Landing = lazy(() => import('@/screens/landing/Landing'))
 const Onboarding = lazy(() => import('@/screens/onboarding/Onboarding'))
 const Session = lazy(() => import('@/screens/Session'))
 const Profile = lazy(() => import('@/screens/Profile'))
+const VoiceMap = lazy(() => import('@/screens/VoiceMap'))
 const ExerciseScreen = lazy(() => import('@/screens/player/ExerciseScreen'))
 const Practice = lazy(() => import('@/screens/explore/Practice'))
 const Learn = lazy(() => import('@/screens/explore/Learn'))
@@ -249,6 +250,7 @@ function Shell() {
           <Route path="/tools/range" element={<Navigate to="/instruments/range" replace />} />
           <Route path="/tools/recorder" element={<Navigate to="/archive" replace />} />
           <Route path="/profile" element={<RequireOnboarded><Profile /></RequireOnboarded>} />
+          <Route path="/voice-map" element={<RequireOnboarded><VoiceMap /></RequireOnboarded>} />
           <Route path="/instruments/*" element={<InstrumentsRouter />} />
           <Route path="/dev/ui" element={<Showcase />} />
           <Route path="/brand" element={<BrandKit />} />
@@ -272,9 +274,11 @@ function Shell() {
 export default function App() {
   return (
     <ToastProvider>
-      <HashRouter>
-        <Shell />
-      </HashRouter>
+      <RecordTipsProvider>
+        <HashRouter>
+          <Shell />
+        </HashRouter>
+      </RecordTipsProvider>
     </ToastProvider>
   )
 }

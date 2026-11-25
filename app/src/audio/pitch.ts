@@ -2,6 +2,7 @@ import { PitchDetector } from 'pitchy'
 import type { PitchFrame } from '../types'
 import { getAudioContext, resumeAudio } from './context'
 import { hzToMidi, midiToNote } from './notes'
+import { feedVoiceMap } from '../voicemap/capture'
 
 let rmsGate = 0.01
 /** Set the silence gate (linear RMS, 0–1). Default 0.01. */
@@ -119,7 +120,7 @@ export async function startPitch(onFrame: (f: PitchFrame) => void): Promise<() =
         return
       }
       const nearest = Math.round(midi)
-      onFrame({
+      const frame: PitchFrame = {
         t,
         hz: 440 * Math.pow(2, (midi - 69) / 12),
         clarity,
@@ -127,7 +128,9 @@ export async function startPitch(onFrame: (f: PitchFrame) => void): Promise<() =
         note: midiToNote(nearest),
         cents: (midi - nearest) * 100,
         rms,
-      })
+      }
+      feedVoiceMap(frame) // Voice Map sink: cheap, throttled, never throws
+      onFrame(frame)
     }
     raf = requestAnimationFrame(tick)
 
