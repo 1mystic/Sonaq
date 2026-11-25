@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { CheckCircle2, Info, TriangleAlert } from 'lucide-react'
 import { cn } from './cn'
@@ -25,14 +26,23 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
     window.addEventListener('keydown', onKey)
     // Focus the panel once on open, unless something inside already has focus.
     if (!ref.current?.contains(document.activeElement)) ref.current?.focus()
-    return () => window.removeEventListener('keydown', onKey)
+    // Lock page scroll behind the sheet.
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
   }, [open])
-  return (
+  if (typeof document === 'undefined') return null
+  // Portal to <body>: an ancestor with transform, filter or backdrop-filter (Reveal motion, glass cards)
+  // would otherwise trap the fixed overlay and its z-index, letting page content paint over the sheet.
+  return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
+        <div className="fixed inset-0 z-[55] flex items-end justify-center">
           <motion.div
-            className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-md"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -62,7 +72,8 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }
 
