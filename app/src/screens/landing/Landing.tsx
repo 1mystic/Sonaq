@@ -1,7 +1,7 @@
 /* Public landing page, served to first-time visitors at /welcome. No account needed to use the app. */
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
 import {
   Activity, Archive, ArrowRight, CalendarCheck, Check, ChevronDown, CloudOff, Download, Ear, Globe2, Lock, Menu, Mic,
   Moon, Music2, Piano, Route as RouteIcon, ShieldCheck, Smartphone, Sun, Code2, Palette, type LucideIcon,
@@ -136,7 +136,7 @@ function WaveBackdrop() {
   }).join('')
   return (
     <div className="pointer-events-none absolute inset-x-0 top-24 -z-10 h-[220px] overflow-hidden opacity-60 [mask-image:linear-gradient(90deg,transparent,#000_20%,#000_80%,transparent)]" aria-hidden>
-      <style>{`@keyframes sq-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.sq-wave{animation:none!important}}`}</style>
+      <style>{`@keyframes sq-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes sq-needle{0%{transform:rotate(-24deg)}18%{transform:rotate(9deg)}30%{transform:rotate(-5deg)}40%{transform:rotate(3deg)}50%,62%{transform:rotate(0deg)}72%{transform:rotate(14deg)}84%{transform:rotate(-8deg)}100%{transform:rotate(-24deg)}}.sq-needle{animation:sq-needle 8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.sq-wave,.sq-needle{animation:none!important}}`}</style>
       <svg className="sq-wave h-full w-[200%] max-w-none" style={{ animation: 'sq-wave 38s linear infinite' }} viewBox="0 0 2400 180" preserveAspectRatio="none">
         <defs>
           <linearGradient id="sqw" x1="0" x2="1">
@@ -301,14 +301,10 @@ function TunerPanel() {
             const r1 = long ? 84 : 90
             return <line key={i} x1={120 + Math.cos(a) * r1} y1={120 - Math.sin(a) * r1} x2={120 + Math.cos(a) * 100} y2={120 - Math.sin(a) * 100} stroke={i === 10 ? 'var(--color-led-green)' : 'rgb(255 255 255 / 0.4)'} strokeWidth={long ? 2 : 1} />
           })}
-          <motion.g
-            style={{ originX: '120px', originY: '120px' }}
-            initial={{ rotate: reduce ? 0 : -24 }}
-            animate={reduce ? { rotate: 0 } : { rotate: [-24, 9, -5, 3, 0, 0, 14, -8, 0] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          >
+          {/* Needle pivots on the hub (120,120) in viewBox units; CSS keyframes avoid motion's fill-box origin on SVG */}
+          <g className={reduce ? undefined : 'sq-needle'} style={{ transformBox: 'view-box', transformOrigin: '120px 120px' }}>
             <line x1="120" y1="120" x2="120" y2="30" stroke="var(--color-led-amber)" strokeWidth="2.5" strokeLinecap="round" />
-          </motion.g>
+          </g>
           <circle cx="120" cy="120" r="7" fill="var(--color-led-amber)" />
         </svg>
       </div>
