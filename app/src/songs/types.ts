@@ -46,6 +46,8 @@ export interface Song {
   keyGuess: string
   sections: SongSection[]
   lyrics?: string
+  /** Timed lyric lines in song seconds at the original tempo. */
+  lyricsTimed?: { t: number; text: string }[]
   referenceContour?: ReferenceContour
   transposeSemis: number
   practice: Record<string, SectionPractice>

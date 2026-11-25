@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Check, Ear, Headphones, Mic, Music, Play, Repeat2, Share2, Square, Turtle, Wand2, Waves } from 'lucide-react'
+import { AlertCircle, ArrowRight, Check, Ear, Headphones, Maximize2, Mic, Music, Play, Repeat2, Share2, Square, Turtle, Wand2, Waves } from 'lucide-react'
 import { getAudioContext, midiToNote, playNote } from '@/audio'
 import { ShareSheet, takeCardData } from '@/share'
 import { getExercise } from '@/content'
 import { Badge, Button, Card, Chip, PitchTrace, ProgressRing, Select, StatTile, cn, useToast } from '@/ui'
 import type { PitchTarget } from '@/ui'
 import { useSettings } from '@/store'
+import { resolveLyrics } from '@/songs/lyrics'
 import { beatTimes, contourToNotes, notesToPhrases } from '@/songs/analysis'
 import { archiveAvailable, saveTakeToArchive } from '@/songs/archive-bridge'
 import { scoreTake, type TakeReport } from '@/songs/feedback'
@@ -14,6 +15,8 @@ import type { PlayerState, SongPlayer } from '@/songs/player'
 import type { LearnStep, Phrase, Song, SongSection } from '@/songs/types'
 import type { CoverTake } from '@/cover'
 import { CoverStudio } from './CoverStudio'
+import { KaraokeLines } from './KaraokeLines'
+import { Stage } from './Stage'
 import type { RunResult, useRun } from './useStudio'
 import { fmtTime } from './format'
 
@@ -35,6 +38,11 @@ const STEPS: StepDef[] = [
   { id: 'full', label: 'Full', icon: Waves, title: 'Sing the whole song', how: 'One pass from start to finish, no stopping. Afterwards you get a report for every phrase.' },
   { id: 'cover', label: 'Cover', icon: Wand2, title: 'Record a cover', how: 'Sing over the track at full speed. Sonaq then tunes it in your own voice, can add harmonies, and saves it as MP3. Headphones keep the backing out of your take.' },
 ]
+
+const STAGE_KEY = 'sonaq-stage-auto'
+function loadStageAuto(): boolean {
+  try { return localStorage.getItem(STAGE_KEY) !== '0' } catch { return true }
+}
 
 export interface LearnPathProps {
   song: Song
@@ -71,6 +79,9 @@ export function LearnPath({ song, update, player, state, position, run, sections
   const [report, setReport] = useState<ReportState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [coverOpen, setCoverOpen] = useState(false)
+  const [stageOpen, setStageOpen] = useState(false)
+  const [stageAuto, setStageAuto] = useState(loadStageAuto)
+  const setAuto = (v: boolean) => { setStageAuto(v); try { localStorage.setItem(STAGE_KEY, v ? '1' : '0') } catch { /* ignore */ } }
   const coverTakeRef = useRef<CoverTake | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -121,6 +132,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
   }, [notes, range.start, range.end, transpose])
 
   const nowMs = run.running ? run.nowMs : position * 1000
+  const lyr = useMemo(() => resolveLyrics(song, phrases), [song.lyrics, song.lyricsTimed, phrases]) // eslint-disable-line react-hooks/exhaustive-deps
   const bucket = Math.floor(nowMs / 400)
   const targets: PitchTarget[] = useMemo(
     () => notes.filter((n) => n.end * 1000 > nowMs - 4500 && n.start * 1000 < nowMs + 10000).map((n) => ({ midi: n.midi + transpose, start: n.start * 1000, end: n.end * 1000 })),
@@ -172,6 +184,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
         setReport({ r: r0, step: 'cover', label: whole ? 'Cover take' : `${section.name} cover take`, cover: take })
       } else setReport(null)
       coverTakeRef.current = take
+      setStageOpen(false)
       setCoverOpen(true)
       return
     }
@@ -212,6 +225,8 @@ export function LearnPath({ song, update, player, state, position, run, sections
     if (run.running) return run.stop()
     if (!contour && step !== 'cover') { setMsg('Add a reference melody first.'); return }
     const secId = whole ? 'full' : section.id
+    if (stageAuto) setStageOpen(true)
+    const kind = step === 'cover' ? 'cover' : 'sing'
     if (step === 'echo') {
       if (!phrase) { setMsg('No phrases were found in this section. Try another section or rebuild the melody.'); return }
       void run.start({
@@ -219,6 +234,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
         to: phrase.end + 0.1,
         rate: Math.min(1, player.state.rate),
         mode: 'echo',
+        kind,
         onDone: (res) => void finishRun(res, [phrase], 'echo', `${section.name}, phrase ${phraseI + 1}`, secId, 1),
       })
       return
@@ -230,6 +246,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
       to: range.end,
       rate: runRate,
       mode: 'along',
+      kind,
       preroll: Math.min(range.start, (60 / song.bpm) * 4),
       onDone: (res) => void finishRun(res, secPhrases, step, whole ? 'Full run' : section.name, secId, runRate),
     })
@@ -242,10 +259,41 @@ export function LearnPath({ song, update, player, state, position, run, sections
   const idx = STEPS.findIndex((s) => s.id === step)
   const doneSteps = new Set((practice?.takes ?? []).map((t) => t.step))
 
+  const extraChips = (
+    <>
+      {step === 'slow' && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Speed">
+          {[0.5, 0.6, 0.7, 0.8, 0.9].map((r) => (
+            <Chip key={r} selected={Math.abs(state.rate - r) < 0.01} onClick={() => player.setRate(r)} disabled={run.running}>{Math.round(r * 100)}%</Chip>
+          ))}
+        </div>
+      )}
+      {step === 'echo' && secPhrases.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Phrase">
+          {secPhrases.slice(0, 24).map((p, i) => (
+            <Chip key={i} selected={i === phraseI} onClick={() => setPhraseIdx(i)} disabled={run.running}>
+              {i + 1}
+              <span className="sr-only"> starts at {fmtTime(p.start)}</span>
+            </Chip>
+          ))}
+        </div>
+      )}
+    </>
+  )
+  const stepsMeta = STEPS.map((x) => ({ id: x.id, label: x.label, icon: x.icon }))
+  const primaryActive = step === 'listen' ? state.playing : run.running
+  const primaryLabel =
+    step === 'listen' ? (state.playing ? 'Stop' : 'Play section')
+      : run.running ? 'Stop'
+        : step === 'echo' ? 'Play, then sing back' : step === 'full' ? 'Sing the whole song' : step === 'cover' ? 'Record my cover' : 'Start singing'
+  const stageSummary = report && !coverOpen && report.step !== 'cover'
+    ? { label: report.label, score: report.r.score, inTunePct: report.r.inTunePct, hasCover: !!report.cover }
+    : null
+
   return (
     <>
     <div ref={rootRef} className="scroll-mt-20" />
-    <Card>
+    <Card className="lg:p-7">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-section font-semibold">Learn this song</h2>
         {practice && <Badge tone="accent">Best {practice.bestScore}</Badge>}
@@ -283,45 +331,48 @@ export function LearnPath({ song, update, player, state, position, run, sections
               >
                 {doneSteps.has(s.id) && !active ? <Check className="size-[18px] text-ok" aria-hidden /> : <Icon className="size-[18px]" aria-hidden />}
                 <span className="max-w-full truncate px-0.5">{s.label}</span>
-                <span className="sr-only">Step {i + 1} of 5</span>
+                <span className="sr-only">Step {i + 1} of {STEPS.length}</span>
               </button>
             </li>
           )
         })}
       </ol>
 
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-x-8">
+      <div className="min-w-0">
       <div className="mt-4">
         <h3 className="text-body font-semibold">{idx + 1}. {def.title}</h3>
         <p className="mt-1 text-meta text-fg-2">{def.how}</p>
       </div>
 
+      {lyr.lines.length > 0 && (
+        <div className="surface-2 mt-4 rounded-xl px-3 py-3">
+          <KaraokeLines lines={lyr.lines} nowSec={nowMs / 1000} variant="inline" />
+        </div>
+      )}
+
       {!contour ? (
         <p className="surface-2 mt-4 rounded-xl p-4 text-meta text-fg-2">Choose a reference melody above (vocal stem, hum it, or from the mix) to see the guide line.</p>
       ) : (
         <div className="mt-4 overflow-hidden rounded-xl">
-          <PitchTrace frames={run.live} targets={targets} curve={curve} now={nowMs} windowMs={7000} minMidi={trace.min} maxMidi={trace.max} height={240} />
+          <PitchTrace frames={run.live} targets={targets} curve={curve} now={nowMs} windowMs={8000} minMidi={trace.min} maxMidi={trace.max} height={300} />
+        </div>
+      )}
+      {contour && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="surface" size="sm" icon={<Maximize2 />} onClick={() => setStageOpen(true)}>Enter focus view</Button>
+          <label className="flex items-center gap-2 text-micro text-fg-2">
+            <input type="checkbox" checked={stageAuto} onChange={(e) => setAuto(e.target.checked)} className="size-4 accent-[var(--color-violet)]" />
+            Open focus view when singing
+          </label>
         </div>
       )}
       {contour?.approximate && <p className="mt-2 text-micro text-fg-3">The guide line is approximate. Trust your ear where it looks odd.</p>}
 
+      </div>
+      <div className="min-w-0 lg:border-l lg:border-line lg:pl-8">
       <div className="mt-4 space-y-3">
-        {step === 'slow' && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Speed">
-            {[0.5, 0.6, 0.7, 0.8, 0.9].map((r) => (
-              <Chip key={r} selected={Math.abs(state.rate - r) < 0.01} onClick={() => player.setRate(r)} disabled={run.running}>{Math.round(r * 100)}%</Chip>
-            ))}
-          </div>
-        )}
-        {step === 'echo' && secPhrases.length > 0 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Phrase">
-            {secPhrases.slice(0, 24).map((p, i) => (
-              <Chip key={i} selected={i === phraseI} onClick={() => setPhraseIdx(i)} disabled={run.running}>
-                {i + 1}
-                <span className="sr-only"> starts at {fmtTime(p.start)}</span>
-              </Chip>
-            ))}
-          </div>
-        )}
+        {extraChips}
         {canSing && (
           <p className="flex items-start gap-2 text-micro text-fg-3">
             <Headphones className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -362,7 +413,42 @@ export function LearnPath({ song, update, player, state, position, run, sections
           Next: {STEPS[idx + 1].title}
         </Button>
       )}
+      </div>
+      </div>
     </Card>
+    <Stage
+      open={stageOpen}
+      onClose={() => setStageOpen(false)}
+      title={song.title}
+      artist={song.artist}
+      step={step}
+      steps={stepsMeta}
+      onStep={(id) => { if (run.running) run.stop(); setStep(id) }}
+      sectionName={whole ? 'Whole song' : section.name}
+      lines={lyr.lines}
+      nowSec={nowMs / 1000}
+      phase={run.phase}
+      running={run.running}
+      active={primaryActive}
+      primaryLabel={primaryLabel}
+      onPrimary={() => { if (step === 'listen') void playLoop(); else startRun() }}
+      primaryDisabled={step !== 'listen' && !contour && step !== 'cover'}
+      frames={run.live}
+      targets={targets}
+      curve={curve}
+      minMidi={trace.min}
+      maxMidi={trace.max}
+      range={range}
+      sections={sections}
+      rate={state.rate}
+      extra={extraChips}
+      message={run.error ?? msg}
+      summary={stageSummary}
+      onFullReport={() => { setStageOpen(false); rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+      onAgain={startRun}
+      auto={stageAuto}
+      onAuto={setAuto}
+    />
     <CoverStudio open={coverOpen} onClose={() => setCoverOpen(false)} take={report?.cover ?? coverTakeRef.current} song={song} songBuffer={songBuffer} onSaved={onCoverSaved} />
     </>
   )
@@ -370,6 +456,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
 
 /* ---------------- report ---------------- */
 function ReportView({ report, song, onCover }: { report: ReportState; song: Song; onCover: () => void }) {
+  const [allPhrases, setAllPhrases] = useState(false)
   const { r } = report
   const [shareOpen, setShareOpen] = useState(false)
   const sectionBest = Math.max(0, ...Object.values(song.practice).map((p) => p.bestScore))
@@ -393,7 +480,7 @@ function ReportView({ report, song, onCover }: { report: ReportState; song: Song
       {report.cover && (
         <div className="bg-accent mt-4 flex flex-wrap items-center gap-3 rounded-xl p-4 shadow-glow">
           <Wand2 className="size-6 shrink-0" aria-hidden />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[180px] flex-1">
             <p className="text-body font-semibold">Make it a cover</p>
             <p className="text-meta opacity-80">Tuned in your own voice, on your device. Add harmonies and export.</p>
           </div>
@@ -419,7 +506,7 @@ function ReportView({ report, song, onCover }: { report: ReportState; song: Song
 
       {r.phrases.length > 1 && (
         <ul className="mt-4 space-y-1.5" aria-label="Per phrase results">
-          {r.phrases.slice(0, 30).map((p) => (
+          {(allPhrases ? r.phrases : r.phrases.slice(0, 8)).map((p) => (
             <li key={p.index} className="flex items-center gap-3 text-meta">
               <span className="w-12 shrink-0 font-mono text-micro text-fg-3 tabular-nums">{fmtTime(p.start)}</span>
               <span className="h-2 flex-1 overflow-hidden rounded-full bg-ink-700" aria-hidden>
@@ -430,6 +517,13 @@ function ReportView({ report, song, onCover }: { report: ReportState; song: Song
               </span>
             </li>
           ))}
+          {r.phrases.length > 8 && (
+            <li>
+              <button type="button" onClick={() => setAllPhrases((v) => !v)} className="interactive mt-1 rounded-full px-3 py-1.5 text-micro font-semibold text-fg-2">
+                {allPhrases ? 'Show fewer phrases' : `Show all ${r.phrases.length} phrases`}
+              </button>
+            </li>
+          )}
         </ul>
       )}
 

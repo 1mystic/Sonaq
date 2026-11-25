@@ -2,6 +2,7 @@
 import { contourToNotes, estimateKey, estimateTempo, extractContour, notesToPhrases, rangeFit, computePeaks } from './dsp'
 import { StretchEngine } from './stretch'
 import { scoreTake } from './feedback'
+import { autoTimeFromPhrases, lineAt, parseLrc, toLrc } from './lyrics'
 
 const SR = 44100
 const BPM = 100
@@ -97,6 +98,24 @@ check('peaks', computePeaks(mix, 100).length === 100)
   const flat = scoreTake(mk(-0.6), ph.slice(0, 1), { beats: [], transpose: 0 })
   check('score perfect > flat', good.score > 90 && flat.score < 40, `${good.score} vs ${flat.score}`)
   check('flat take flagged', flat.items.some((i) => /flat/i.test(i.title + i.detail)), flat.items.map((i) => i.title).join(' | '))
+}
+
+// lyrics
+{
+  const l = parseLrc('[ti:x]\n[00:01.50] Hello world\n[00:05.00][01:00.5]Again\n[00:03]Mid')
+  check('lrc parse', l.length === 4 && l[0].t === 1.5 && l[1].text === 'Mid' && l[3].t === 60.5, JSON.stringify(l))
+  check('lrc roundtrip', parseLrc(toLrc(l)).length === 4)
+  const at = lineAt(l, 2.2)
+  check('lineAt', at.index === 0 && at.frac > 0 && at.frac < 1, JSON.stringify(at))
+  check('lineAt before', lineAt(l, 0.5).index === -1)
+  const mk = (a: number, b: number) => ({ start: a, end: b, notes: [] })
+  const phr = [mk(1, 3), mk(5, 9), mk(12, 14)]
+  const same = autoTimeFromPhrases(['a', 'b', 'c'], phr)
+  check('auto one per phrase', same.map((x) => x.t).join() === '1,5,12')
+  const more = autoTimeFromPhrases(['a', 'b', 'c', 'd', 'e'], phr)
+  check('auto split', more.length === 5 && more.every((x, i) => i === 0 || x.t > more[i - 1].t))
+  const fewer = autoTimeFromPhrases(['a', 'b'], phr)
+  check('auto merge', fewer.length === 2 && fewer[0].t === 1)
 }
 
 console.log(`done in ${Date.now() - t0} ms, ${fails} failure(s)`)

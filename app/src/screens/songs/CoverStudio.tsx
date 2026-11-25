@@ -18,6 +18,7 @@ import type { Song } from '@/songs/types'
 import { Button, Chip, ProgressBar, SegmentedControl, Sheet, cn, useToast } from '@/ui'
 import { ShareSheet, coverCardData } from '@/share'
 import { CoverCurves } from './CoverCurves'
+import { KaraokeLines, useLyricLines } from './KaraokeLines'
 import { slugify } from './CoverList'
 
 const LS_KEY = 'sonaq-cover-settings'
@@ -84,6 +85,9 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
   const src = useRef<AudioBufferSourceNode[]>([])
   const origBuf = useRef<AudioBuffer | null>(null)
   const gens = useRef(0)
+  const lyr = useLyricLines(song)
+  const startedAt = useRef(0)
+  const [pbSec, setPbSec] = useState(0)
 
   const stopPlay = useCallback(() => {
     src.current.forEach((n) => { n.onended = null; try { n.stop() } catch { /* already stopped */ } })
@@ -100,6 +104,21 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
     gens.current = 0
     return stopPlay
   }, [open, take, stopPlay])
+
+  // follow playback for the lyric line
+  useEffect(() => {
+    if (!playing || !take || !lyr.lines.length) return
+    let raf = 0
+    let last = 0
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick)
+      if (t - last < 33) return
+      last = t
+      setPbSec(take.recStartSec + (getAudioContext().currentTime - startedAt.current))
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [playing, take, lyr.lines.length])
 
   // persist settings
   useEffect(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(settings)) } catch { /* ignore */ } }, [settings])
@@ -170,6 +189,7 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
         v.start()
       }
       src.current = nodes
+      startedAt.current = ctx.currentTime
       setPlaying(true)
     } catch {
       stopPlay()
@@ -263,6 +283,12 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
           options={[{ value: 'original', label: 'Original take' }, { value: 'tuned', label: 'Tuned' }]}
         />
       </div>
+
+      {lyr.lines.length > 0 && (
+        <div className="surface-2 mt-4 rounded-xl px-3 py-3">
+          <KaraokeLines lines={lyr.lines} nowSec={playing ? pbSec : (take?.recStartSec ?? 0)} variant="inline" />
+        </div>
+      )}
 
       <h3 className="mb-2 mt-6 text-body font-semibold">Style</h3>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Presets">

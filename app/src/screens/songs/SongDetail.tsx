@@ -3,9 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Flag, Music2, Scissors, Trash2, Wand2 } from 'lucide-react'
 import { Badge, Button, Card, Chip, EmptyState, Reveal, Screen, SegmentedControl, TopBar, TwoPane } from '@/ui'
 import { useSettings } from '@/store'
+import { contourToNotes, notesToPhrases } from '@/songs/dsp'
 import type { Song, SongSection } from '@/songs/types'
 import { CoverList } from './CoverList'
 import { LearnPath } from './LearnPath'
+import { LyricsEditor } from './LyricsEditor'
 import { ReferencePanel } from './ReferencePanel'
 import { Transport, usePlayerState } from './Transport'
 import { Waveform, type WaveMode } from './Waveform'
@@ -53,6 +55,8 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
   const [selectedId, setSelectedId] = useState(song.sections[0].id)
   const [pendingA, setPendingA] = useState<number | null>(null)
 
+  const contour = song.referenceContour
+  const phrases = useMemo(() => (contour ? notesToPhrases(contourToNotes(contour.track, contour.hz)) : []), [contour])
   const sections = song.sections
   const selected = sections.find((s) => s.id === selectedId) ?? sections[0]
   const selIdx = sections.findIndex((s) => s.id === selected.id)
@@ -175,19 +179,7 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
       </Reveal>
 
       <Reveal>
-        <Card>
-          <label className="block">
-            <span className="text-section font-semibold">Lyrics</span>
-            <span className="ml-2 text-meta text-fg-3">optional, paste your own</span>
-            <textarea
-              defaultValue={song.lyrics ?? ''}
-              onBlur={(e) => { const v = e.target.value; if (v !== (song.lyrics ?? '')) update({ lyrics: v }) }}
-              rows={6}
-              placeholder="Paste lyrics here to sing along with the words in view."
-              className="field mt-3 w-full resize-y rounded-md p-4 text-body leading-relaxed text-fg"
-            />
-          </label>
-        </Card>
+        <LyricsEditor song={song} update={update} player={player} state={pState} position={pos} phrases={phrases} />
       </Reveal>
     </div>
   )
@@ -204,9 +196,6 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
           range={{ from: selected.start, to: selected.end, label: rangeLabel }}
           onTranspose={setTranspose}
         />
-      </Reveal>
-      <Reveal>
-        <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} songBuffer={buffer} onCoverSaved={() => setCoverKey((k) => k + 1)} coverRequest={coverReq} />
       </Reveal>
       <CoverList songId={song.id} refreshKey={coverKey} />
     </>
@@ -232,6 +221,11 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
         </div>
       </Reveal>
       <TwoPane main={main} aside={aside} sticky={false} />
+      <section className="mt-5" aria-label="Learn this song">
+        <Reveal>
+          <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} songBuffer={buffer} onCoverSaved={() => setCoverKey((k) => k + 1)} coverRequest={coverReq} />
+        </Reveal>
+      </section>
     </Screen>
   )
 }
