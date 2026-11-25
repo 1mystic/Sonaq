@@ -15,3 +15,6 @@ app/android/app/google-services.json
 *.pem
 serviceAccount*.json
 *-adminsdk-*.json
+
+# Claude Code local context (session handoff notes, never pushed)
+.claude/
