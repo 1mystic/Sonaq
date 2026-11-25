@@ -20,6 +20,14 @@ An adaptive vocal coach covering singing, speaking and career voice work. It is 
 - **Latest release:** v1.3.0 (older releases deleted on purpose)
 - **Local root:** `/Users/1mystic/Downloads/music-learn`. The app is in `app/`.
 
+## 1b. Added 2026-11-25
+- **Cover Studio** (`app/src/cover/`): on-device TD-PSOLA pitch correction in the user's own voice, auto-sync to the reference melody, Choir of You harmonies, mix, MP3 (lamejs) / WAV export, `sonaq-covers` IndexedDB. Entry: Cover step in Learn this song, and the banner on the song page.
+- **Share cards** (`app/src/share/`): vertical 1080x1920 clip (MediaRecorder mp4/webm) or PNG.
+- **Karaoke + Stage** (`songs/lyrics.ts`, `screens/songs/Stage.tsx`, `KaraokeLines.tsx`, `LyricsEditor.tsx`): LRC paste, auto-time from melody, tap to sync, full-screen focus view for every Learn step. Learn this song is now a full-width two-column section.
+- **Headphones reminder** (`ui/RecordTips.tsx`): shown before every recording. The smoke test accepts it.
+- **Voice Map** (`app/src/voicemap/`, `/voice-map`, entry in Profile): phonetogram fed from `startPitch`.
+- Sheet is portaled to body (z-55); RecordTips z-58; Stage z-55.
+
 ## 2. Stack and layout
 
 Vite 8, React 19, TS, Tailwind v4 (`@theme` tokens in `app/src/index.css`), react-router 7 **HashRouter**, zustand persist (keys `sonaq-*`), pitchy, motion, Capacitor 8 (Android), Firebase (Auth + Firestore, lazy-loaded), and IndexedDB for on-device audio.
@@ -96,6 +104,7 @@ Also pending:
 
 ## 7. Known gaps / next work (priority order)
 
+0. **Cover Studio tunes the backing track too (TOP PRIORITY, user reported).** Without headphones the mic captures the song from the speakers, so the bleed is pitch-shifted with the voice. Fix: in `app/src/cover/mix.ts`, before pitch tracking, remove the known backing from the mic take: align the played song segment to the take (cross-correlation, reuse `alignMs`), then subtract it with an adaptive NLMS / frequency-domain echo canceller (we have the exact reference signal), plus a spectral gate on residual bleed. Only the cleaned voice goes through PSOLA; the original track is mixed back separately and in sync. Also record with `echoCancellation: true` when headphones are not detected, and show a warning in Cover Studio when bleed energy is high. Add a selftest: synthetic voice + delayed backing, assert backing energy drops > 15 dB after cancellation.
 1. **Real-device testing of the APK:** mic permission in the WebView, Google native sign-in (needs the secrets), and audio latency.
 2. **Real-voice validation:** Voice Archive speech heuristics (syllable rate, uptalk), Song Studio scoring, and time-stretch artefacts below 60% speed. Melody extraction from full mixes is approximate.
 3. **Onboarding:** `/onboarding?quick=1` ("Try it now") is ignored. Implement a short path that jumps to the mic/range step.
