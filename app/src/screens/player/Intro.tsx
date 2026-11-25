@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, Clock, Lightbulb, MicOff } from 'lucide-react'
 import { openMic, resumeAudio } from '@/audio'
 import type { Exercise, Mechanic } from '@/types'
-import { Badge, BackButton, Button, Card, Tag, cn } from '@/ui'
+import { Badge, BackButton, Button, Card, Tag, cn, useRecordTips } from '@/ui'
 import type { Zone } from '@/ui'
 
 export type MicNeed = 'none' | 'required' | 'optional'
@@ -32,14 +32,17 @@ export default function Intro({ exercise, positionLabel, onStart, onExit }: {
 }) {
   const need = micNeed(exercise.mechanic)
   const [checking, setChecking] = useState(false)
+  const { confirmRecording } = useRecordTips()
   const [error, setError] = useState<string | null>(null)
   const zone = ZONES.find((z) => exercise.skills.includes(z.skill as never))
   const m = exercise.mechanic
   const fallbackLabel = m.kind === 'rhythm' ? 'Tap instead' : m.kind === 'read' ? 'Continue without mic' : null
 
-  const start = () => {
+  const start = async () => {
     void resumeAudio() // inside the user gesture
     if (need === 'none') return onStart({ skipMic: true })
+    // Headphones tip before the mic opens; Cancel keeps the player on this screen.
+    if (!(await confirmRecording({ kind: 'sing' }))) return
     setChecking(true); setError(null)
     openMic()
       .then((s) => { s.getTracks().forEach((t) => t.stop()); onStart({ skipMic: false }) })

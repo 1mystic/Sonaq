@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { resumeAudio, startRecording, usePitch } from '@/audio'
 import { saveTake } from '@/archive'
 import type { Take, TakeKind } from '@/archive'
-import { Button, Chip, MicButton, PitchTrace, SegmentedControl, Sheet, cn, useToast } from '@/ui'
+import { Button, Chip, MicButton, PitchTrace, SegmentedControl, Sheet, cn, useRecordTips, useToast } from '@/ui'
 import { fmtDur } from './bits'
 
 export interface TakeRecorderProps {
@@ -37,6 +37,7 @@ const TAGS = ['warm-up', 'practice', 'song', 'speech', 'favourite']
 
 export function TakeRecorder({ defaultKind = 'singing', showKindSwitch = true, prompt, exerciseId, targetNote, tags: tagsProp, onSaved, onKindChange, className }: TakeRecorderProps) {
   const { toast } = useToast()
+  const { confirmRecording } = useRecordTips()
   const [kind, setKind] = useState<TakeKind>(defaultKind)
   const [recording, setRecording] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -68,6 +69,8 @@ export function TakeRecorder({ defaultKind = 'singing', showKindSwitch = true, p
 
   const start = async () => {
     setError(null)
+    void resumeAudio() // keep the audio unlock inside the tap
+    if (!(await confirmRecording({ kind: kind === 'speaking' ? 'speak' : 'sing' }))) return
     try {
       await resumeAudio()
       rec.current = await startRecording()

@@ -7,6 +7,7 @@ import { getSong, getSongBlob, putSong } from '@/songs/db'
 import type { SungFrame } from '@/songs/feedback'
 import { SongPlayer } from '@/songs/player'
 import type { Song } from '@/songs/types'
+import { useRecordTips } from '@/ui'
 
 /* ---------------- load song + player ---------------- */
 export function useSongPlayer(songId: string | undefined) {
@@ -103,6 +104,8 @@ export interface RunOpts {
   to: number
   rate: number
   mode: 'along' | 'echo'
+  /** Which headphones tip to show before the mic opens (default 'sing'). */
+  kind?: 'sing' | 'cover'
   /** Seconds of song to play before `from` so the singer can come in. */
   preroll?: number
   onDone: (r: RunResult) => void
@@ -110,6 +113,7 @@ export interface RunOpts {
 export type RunPhase = 'idle' | 'listen' | 'sing'
 
 export function useRun(player: SongPlayer | null, latencyMs: number) {
+  const { confirmRecording } = useRecordTips()
   const [phase, setPhase] = useState<RunPhase>('idle')
   const [error, setError] = useState<string | null>(null)
   const [nowMs, setNowMs] = useState(0)
@@ -149,6 +153,8 @@ export function useRun(player: SongPlayer | null, latencyMs: number) {
   const start = useCallback(async (o: RunOpts) => {
     const r = R.current
     if (!player || r.active) return
+    // Headphones tip: always shown before the mic opens. Cancel leaves the run idle.
+    if (!(await confirmRecording({ kind: o.kind ?? 'sing' }))) return
     setError(null)
     r.active = true
     r.opts = o
@@ -224,7 +230,7 @@ export function useRun(player: SongPlayer | null, latencyMs: number) {
       }
       setTimeout(listen, 200)
     }
-  }, [player, latencyMs, finish])
+  }, [player, latencyMs, finish, confirmRecording])
 
   const stop = useCallback(() => { void finish(false) }, [finish])
   useEffect(() => () => { R.current.active = false; cancelAnimationFrame(R.current.raf); R.current.stopPitch?.() }, [])

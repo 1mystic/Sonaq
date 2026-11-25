@@ -89,7 +89,11 @@ for (const theme of QUICK ? ['dark'] : ['dark', 'light']) {
     const start = page.getByRole('button', { name: /^start/i }).first()
     if (!(await start.count())) { failures.push(`exercise ${id}: no Start button`); continue }
     await start.click({ timeout: 8000 }).catch((e) => failures.push(`exercise ${id}: start click failed: ${e.message.split('\n')[0]}`))
-    await page.waitForTimeout(2500)
+    // the headphones reminder modal opens before mic exercises; accept it
+    await page.waitForTimeout(500)
+    const tip = page.getByRole('button', { name: 'Start recording' })
+    if (await tip.count()) await tip.first().click({ timeout: 4000 }).catch(() => {})
+    await page.waitForTimeout(2000)
     const stillIntro = await page.getByRole('button', { name: /^start/i }).count()
     if (stillIntro) failures.push(`exercise ${id}: still on intro after Start`)
     await page.screenshot({ path: `${OUT}/exercise-${id}.png` })
