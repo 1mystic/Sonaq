@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Flag, Music2, Scissors, Trash2 } from 'lucide-react'
+import { Flag, Music2, Scissors, Trash2, Wand2 } from 'lucide-react'
 import { Badge, Button, Card, Chip, EmptyState, Reveal, Screen, SegmentedControl, TopBar, TwoPane } from '@/ui'
 import { useSettings } from '@/store'
 import type { Song, SongSection } from '@/songs/types'
@@ -44,6 +44,7 @@ interface StudioProps {
 
 function Studio({ song, update, player, mono, buffer }: StudioProps) {
   const [coverKey, setCoverKey] = useState(0)
+  const [coverReq, setCoverReq] = useState(0)
   const latency = useSettings((s) => s.latencyOffsetMs)
   const pState = usePlayerState(player)
   const pos = usePosition(player)
@@ -205,7 +206,7 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
         />
       </Reveal>
       <Reveal>
-        <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} songBuffer={buffer} onCoverSaved={() => setCoverKey((k) => k + 1)} />
+        <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} songBuffer={buffer} onCoverSaved={() => setCoverKey((k) => k + 1)} coverRequest={coverReq} />
       </Reveal>
       <CoverList songId={song.id} refreshKey={coverKey} />
     </>
@@ -220,6 +221,16 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
         <Badge>{song.keyGuess}</Badge>
         <Badge>{fmtTime(song.durationSec)}</Badge>
       </div>
+      <Reveal>
+        <div className="bg-accent mb-5 flex flex-wrap items-center gap-3 rounded-2xl p-4 shadow-glow sm:p-5">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/40" aria-hidden><Wand2 className="size-5" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-body font-semibold">Cover Studio</p>
+            <p className="text-meta opacity-80">Sing it once. Sonaq auto-tunes it in your own voice, adds harmonies and saves an MP3, all on your device.</p>
+          </div>
+          <Button variant="white" size="sm" icon={<Wand2 />} onClick={() => setCoverReq((n) => n + 1)}>Record a cover</Button>
+        </div>
+      </Reveal>
       <TwoPane main={main} aside={aside} sticky={false} />
     </Screen>
   )

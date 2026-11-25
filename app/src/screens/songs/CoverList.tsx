@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Download, Pause, Play, Trash2, Wand2 } from 'lucide-react'
+import { Download, Pause, Play, Share2, Trash2, Wand2 } from 'lucide-react'
+import { getAudioContext } from '@/audio'
+import { ShareSheet, coverCardData } from '@/share'
 import { deleteCover, getCoverBlob, listCovers, shareOrDownload, type SavedCover } from '@/cover'
 import { Button, Card, IconButton, Reveal, Sheet, useToast } from '@/ui'
 import { fmtTime } from './format'
@@ -13,6 +15,7 @@ export function CoverList({ songId, refreshKey }: { songId: string; refreshKey: 
   const [covers, setCovers] = useState<SavedCover[]>([])
   const [playing, setPlaying] = useState<string | null>(null)
   const [del, setDel] = useState<SavedCover | null>(null)
+  const [sharing, setSharing] = useState<SavedCover | null>(null)
   const audio = useRef<{ el: HTMLAudioElement; url: string } | null>(null)
 
   const stop = useCallback(() => {
@@ -74,12 +77,23 @@ export function CoverList({ songId, refreshKey }: { songId: string; refreshKey: 
                 </p>
               </div>
               <IconButton icon={playing === c.id ? <Pause /> : <Play />} variant="surface" size={44} aria-label={`${playing === c.id ? 'Pause' : 'Play'} ${c.title}`} onClick={() => void play(c)} />
+              <IconButton icon={<Share2 />} variant="ghost" size={44} aria-label={`Share card for ${c.title}`} onClick={() => { stop(); setSharing(c) }} />
               <IconButton icon={<Download />} variant="ghost" size={44} aria-label={`Export ${c.title}`} onClick={() => void exportIt(c)} />
               <IconButton icon={<Trash2 />} variant="ghost" size={44} aria-label={`Delete ${c.title}`} onClick={() => setDel(c)} />
             </li>
           ))}
         </ul>
       </Card>
+      <ShareSheet
+        open={!!sharing}
+        onClose={() => setSharing(null)}
+        data={sharing ? coverCardData({ title: sharing.title.replace(/ cover$/i, ''), inTuneBefore: sharing.inTuneBefore, inTuneAfter: sharing.inTuneAfter }) : null}
+        getAudio={sharing ? async () => {
+          const blob = await getCoverBlob(sharing.id)
+          if (!blob) return null
+          return getAudioContext().decodeAudioData(await blob.arrayBuffer())
+        } : undefined}
+      />
       <Sheet open={!!del} onClose={() => setDel(null)} title="Delete this cover?">
         <p className="text-body text-fg-2">{del?.title} will be removed from this device. This cannot be undone.</p>
         <div className="mt-5 flex gap-3">

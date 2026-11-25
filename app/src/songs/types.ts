@@ -32,7 +32,7 @@ export interface SectionPractice {
   takes: TakeRef[]
 }
 
-export type LearnStep = 'listen' | 'slow' | 'echo' | 'along' | 'full'
+export type LearnStep = 'listen' | 'slow' | 'echo' | 'along' | 'full' | 'cover'
 
 export interface Song {
   id: string

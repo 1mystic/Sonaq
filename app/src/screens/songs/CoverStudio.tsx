@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, Download, Pause, Play, Save, Wand2 } from 'lucide-react'
+import { AlertCircle, Download, Pause, Play, Save, Share2, Wand2 } from 'lucide-react'
 import { getAudioContext } from '@/audio'
 import {
   COVER_PRESETS,
@@ -16,6 +16,7 @@ import {
 } from '@/cover'
 import type { Song } from '@/songs/types'
 import { Button, Chip, ProgressBar, SegmentedControl, Sheet, cn, useToast } from '@/ui'
+import { ShareSheet, coverCardData } from '@/share'
 import { CoverCurves } from './CoverCurves'
 import { slugify } from './CoverList'
 
@@ -72,6 +73,7 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
   const { toast } = useToast()
   const [settings, setSettings] = useState<CoverSettings>(loadSettings)
   const [render, setRender] = useState<CoverRender | null>(null)
+  const [shareOpen, setShareOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [prog, setProg] = useState({ f: 0, stage: 'Starting' })
   const [error, setError] = useState<string | null>(null)
@@ -297,7 +299,14 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
         <Button icon={<Save />} loading={working === 'save'} disabled={!render || !!working} onClick={() => void doSave()}>Save to My covers</Button>
         <Button variant="surface" icon={<Download />} loading={working === 'mp3'} disabled={!render || !!working} onClick={() => void doExport('mp3')}>Export MP3</Button>
         <Button variant="surface" icon={<Download />} loading={working === 'wav'} disabled={!render || !!working} onClick={() => void doExport('wav')}>Export WAV</Button>
+        <Button variant="surface" icon={<Share2 />} disabled={!render || !!working} onClick={() => { stopPlay(); setShareOpen(true) }}>Share card</Button>
       </div>
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        data={render ? coverCardData({ title: song.title, artist: song.artist, analysis: render.analysis, inTuneBefore: render.analysis.inTuneBefore, inTuneAfter: render.analysis.inTuneAfter }) : null}
+        getAudio={render ? () => Promise.resolve(render.mix) : undefined}
+      />
     </Sheet>
   )
 }

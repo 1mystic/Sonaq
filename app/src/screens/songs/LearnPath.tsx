@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Check, Ear, Headphones, Mic, Music, Play, Repeat2, Square, Turtle, Wand2, Waves } from 'lucide-react'
-import { midiToNote, playNote } from '@/audio'
+import { AlertCircle, ArrowRight, Check, Ear, Headphones, Mic, Music, Play, Repeat2, Share2, Square, Turtle, Wand2, Waves } from 'lucide-react'
+import { getAudioContext, midiToNote, playNote } from '@/audio'
+import { ShareSheet, takeCardData } from '@/share'
 import { getExercise } from '@/content'
 import { Badge, Button, Card, Chip, PitchTrace, ProgressRing, Select, StatTile, cn, useToast } from '@/ui'
 import type { PitchTarget } from '@/ui'
@@ -32,6 +33,7 @@ const STEPS: StepDef[] = [
   { id: 'echo', label: 'Echo', icon: Repeat2, title: 'Listen, then sing it back', how: 'The song plays one phrase, then it is your turn. Sing it back from memory against the guide.' },
   { id: 'along', label: 'Sing', icon: Music, title: 'Sing along with the track', how: 'The song plays with you. You get a short lead-in, then sing the whole section at full speed.' },
   { id: 'full', label: 'Full', icon: Waves, title: 'Sing the whole song', how: 'One pass from start to finish, no stopping. Afterwards you get a report for every phrase.' },
+  { id: 'cover', label: 'Cover', icon: Wand2, title: 'Record a cover', how: 'Sing over the track at full speed. Sonaq then tunes it in your own voice, can add harmonies, and saves it as MP3. Headphones keep the backing out of your take.' },
 ]
 
 export interface LearnPathProps {
@@ -46,6 +48,8 @@ export interface LearnPathProps {
   onSelect: (id: string) => void
   songBuffer?: AudioBuffer | null
   onCoverSaved?: () => void
+  /** Bump to jump straight to the Cover step (from the song page call to action). */
+  coverRequest?: number
 }
 
 interface ReportState {
@@ -57,7 +61,7 @@ interface ReportState {
   slow?: boolean
 }
 
-export function LearnPath({ song, update, player, state, position, run, sections, selectedId, onSelect, songBuffer = null, onCoverSaved }: LearnPathProps) {
+export function LearnPath({ song, update, player, state, position, run, sections, selectedId, onSelect, songBuffer = null, onCoverSaved, coverRequest = 0 }: LearnPathProps) {
   const { toast } = useToast()
   const latency = useSettings((s) => s.latencyOffsetMs)
   const timbre = useSettings((s) => s.referenceTimbre)
@@ -67,6 +71,13 @@ export function LearnPath({ song, update, player, state, position, run, sections
   const [report, setReport] = useState<ReportState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [coverOpen, setCoverOpen] = useState(false)
+  const coverTakeRef = useRef<CoverTake | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!coverRequest) return
+    setStep('cover')
+    rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [coverRequest])
   const songRef = useRef(song)
   songRef.current = song
 
@@ -152,6 +163,18 @@ export function LearnPath({ song, update, player, state, position, run, sections
 
   const finishRun = async (res: RunResult, ph: Phrase[], runStep: LearnStep, label: string, sectionId: string, rate: number) => {
     if (!res.completed && res.durationSec < 2) { setMsg('That take was too short to score. Try a full pass.'); return }
+    if (runStep === 'cover') {
+      const cur0 = songRef.current
+      if (!res.blob || !res.blob.size || res.recStartSec === undefined) { setMsg('No audio was recorded. Check the microphone permission and try again.'); return }
+      const take: CoverTake = { songId: cur0.id, blob: res.blob, recStartSec: res.recStartSec, from: res.from, to: res.to }
+      if (ph.length) {
+        const r0 = scoreTake(res.frames, ph, { beats, transpose: cur0.transposeSemis })
+        setReport({ r: r0, step: 'cover', label: whole ? 'Cover take' : `${section.name} cover take`, cover: take })
+      } else setReport(null)
+      coverTakeRef.current = take
+      setCoverOpen(true)
+      return
+    }
     if (!ph.length) { setMsg('There is no reference melody in this range to compare with.'); return }
     const cur = songRef.current
     const r = scoreTake(res.frames, ph, { beats, transpose: cur.transposeSemis })
@@ -187,7 +210,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
     setMsg(null)
     setReport(null)
     if (run.running) return run.stop()
-    if (!contour) { setMsg('Add a reference melody first.'); return }
+    if (!contour && step !== 'cover') { setMsg('Add a reference melody first.'); return }
     const secId = whole ? 'full' : section.id
     if (step === 'echo') {
       if (!phrase) { setMsg('No phrases were found in this section. Try another section or rebuild the melody.'); return }
@@ -200,7 +223,8 @@ export function LearnPath({ song, update, player, state, position, run, sections
       })
       return
     }
-    const runRate = Math.min(1, player.state.rate)
+    if (step === 'cover') player.setRate(1)
+    const runRate = step === 'cover' ? 1 : Math.min(1, player.state.rate)
     void run.start({
       from: range.start,
       to: range.end,
@@ -220,6 +244,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
 
   return (
     <>
+    <div ref={rootRef} className="scroll-mt-20" />
     <Card>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-section font-semibold">Learn this song</h2>
@@ -241,7 +266,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
         ]}
       />
 
-      <ol className="mt-4 grid grid-cols-5 gap-1.5" aria-label="Learning steps">
+      <ol className="mt-4 grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label="Learning steps">
         {STEPS.map((s, i) => {
           const Icon = s.icon
           const active = s.id === step
@@ -312,7 +337,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
           {step === 'listen' && contour && <Button variant="surface" icon={<Music />} onClick={guideTone} disabled={run.running}>Hear guide notes</Button>}
           {canSing && (
             <Button icon={run.running ? <Square className="fill-current" /> : <Mic />} onClick={startRun} disabled={!contour}>
-              {run.running ? 'Stop' : step === 'echo' ? 'Play, then sing back' : step === 'full' ? 'Sing the whole song' : 'Start singing'}
+              {run.running ? 'Stop' : step === 'echo' ? 'Play, then sing back' : step === 'full' ? 'Sing the whole song' : step === 'cover' ? 'Record my cover' : 'Start singing'}
             </Button>
           )}
         </div>
@@ -338,7 +363,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
         </Button>
       )}
     </Card>
-    <CoverStudio open={coverOpen} onClose={() => setCoverOpen(false)} take={report?.cover ?? null} song={song} songBuffer={songBuffer} onSaved={onCoverSaved} />
+    <CoverStudio open={coverOpen} onClose={() => setCoverOpen(false)} take={report?.cover ?? coverTakeRef.current} song={song} songBuffer={songBuffer} onSaved={onCoverSaved} />
     </>
   )
 }
@@ -346,6 +371,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
 /* ---------------- report ---------------- */
 function ReportView({ report, song, onCover }: { report: ReportState; song: Song; onCover: () => void }) {
   const { r } = report
+  const [shareOpen, setShareOpen] = useState(false)
   const sectionBest = Math.max(0, ...Object.values(song.practice).map((p) => p.bestScore))
   const timing = r.gridMs ?? r.timingMs
   return (
@@ -374,6 +400,15 @@ function ReportView({ report, song, onCover }: { report: ReportState; song: Song
           <Button variant="white" size="sm" icon={<Wand2 />} onClick={onCover}>Open Cover Studio</Button>
         </div>
       )}
+      <div className="mt-4">
+        <Button variant="surface" size="sm" icon={<Share2 />} onClick={() => setShareOpen(true)}>Share score card</Button>
+      </div>
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        data={takeCardData({ title: song.title, artist: song.artist, label: report.label, report: r })}
+        getAudio={report.cover ? async () => getAudioContext().decodeAudioData(await report.cover!.blob.arrayBuffer()) : undefined}
+      />
       {report.slow && <p className="mt-4 text-micro text-fg-3">Sing at full speed to make a cover.</p>}
 
       <div className="mt-4 grid grid-cols-3 gap-2">
