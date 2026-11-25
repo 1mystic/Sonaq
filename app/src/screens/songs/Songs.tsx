@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Info, Music2, Plus, Trash2 } from 'lucide-react'
 import { Button, Card, EmptyState, IconButton, ProgressBar, ResponsiveGrid, Reveal, Screen, Sheet, Stagger, TopBar } from '@/ui'
+import { listCovers } from '@/cover'
 import { deleteSong, formatBytes, listSongs, storageEstimate, type StorageInfo } from '@/songs/db'
 import type { Song } from '@/songs/types'
 import { ImportSheet } from './ImportSheet'
@@ -19,12 +20,18 @@ export default function Songs() {
   const [storage, setStorage] = useState<StorageInfo | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const [del, setDel] = useState<Song | null>(null)
+  const [coverCounts, setCoverCounts] = useState<Record<string, number>>({})
   const [err, setErr] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
     try {
       setSongs(await listSongs())
       setStorage(await storageEstimate())
+      try {
+        const counts: Record<string, number> = {}
+        for (const c of await listCovers()) counts[c.songId] = (counts[c.songId] ?? 0) + 1
+        setCoverCounts(counts)
+      } catch { /* covers are optional */ }
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Could not read your song library.')
       setSongs([])
@@ -87,7 +94,7 @@ export default function Songs() {
                       <h3 className="truncate text-body font-semibold">{s.title}</h3>
                       <p className="truncate text-meta text-fg-2">{s.artist ?? 'Unknown artist'}</p>
                       <p className="mt-2 font-mono text-micro text-fg-3 tabular-nums">
-                        {Math.round(s.bpm)} BPM · {s.keyGuess}{best !== null ? ` · best ${best}` : ''}
+                        {Math.round(s.bpm)} BPM · {s.keyGuess}{best !== null ? ` · best ${best}` : ''}{coverCounts[s.id] ? ` · ${coverCounts[s.id]} ${coverCounts[s.id] === 1 ? 'cover' : 'covers'}` : ''}
                       </p>
                     </div>
                     <IconButton

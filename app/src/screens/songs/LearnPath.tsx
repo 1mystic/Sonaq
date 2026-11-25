@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Check, Ear, Headphones, Mic, Music, Play, Repeat2, Square, Turtle, Waves } from 'lucide-react'
+import { AlertCircle, ArrowRight, Check, Ear, Headphones, Mic, Music, Play, Repeat2, Square, Turtle, Wand2, Waves } from 'lucide-react'
 import { midiToNote, playNote } from '@/audio'
 import { getExercise } from '@/content'
 import { Badge, Button, Card, Chip, PitchTrace, ProgressRing, Select, StatTile, cn, useToast } from '@/ui'
@@ -11,6 +11,8 @@ import { archiveAvailable, saveTakeToArchive } from '@/songs/archive-bridge'
 import { scoreTake, type TakeReport } from '@/songs/feedback'
 import type { PlayerState, SongPlayer } from '@/songs/player'
 import type { LearnStep, Phrase, Song, SongSection } from '@/songs/types'
+import type { CoverTake } from '@/cover'
+import { CoverStudio } from './CoverStudio'
 import type { RunResult, useRun } from './useStudio'
 import { fmtTime } from './format'
 
@@ -42,6 +44,8 @@ export interface LearnPathProps {
   sections: SongSection[]
   selectedId: string
   onSelect: (id: string) => void
+  songBuffer?: AudioBuffer | null
+  onCoverSaved?: () => void
 }
 
 interface ReportState {
@@ -49,9 +53,11 @@ interface ReportState {
   step: LearnStep
   label: string
   saved?: boolean
+  cover?: CoverTake | null
+  slow?: boolean
 }
 
-export function LearnPath({ song, update, player, state, position, run, sections, selectedId, onSelect }: LearnPathProps) {
+export function LearnPath({ song, update, player, state, position, run, sections, selectedId, onSelect, songBuffer = null, onCoverSaved }: LearnPathProps) {
   const { toast } = useToast()
   const latency = useSettings((s) => s.latencyOffsetMs)
   const timbre = useSettings((s) => s.referenceTimbre)
@@ -60,6 +66,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
   const [saveToArchive, setSaveToArchive] = useState(true)
   const [report, setReport] = useState<ReportState | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const [coverOpen, setCoverOpen] = useState(false)
   const songRef = useRef(song)
   songRef.current = song
 
@@ -143,7 +150,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
     })
   }
 
-  const finishRun = async (res: RunResult, ph: Phrase[], runStep: LearnStep, label: string, sectionId: string) => {
+  const finishRun = async (res: RunResult, ph: Phrase[], runStep: LearnStep, label: string, sectionId: string, rate: number) => {
     if (!res.completed && res.durationSec < 2) { setMsg('That take was too short to score. Try a full pass.'); return }
     if (!ph.length) { setMsg('There is no reference melody in this range to compare with.'); return }
     const cur = songRef.current
@@ -158,7 +165,9 @@ export function LearnPath({ song, update, player, state, position, run, sections
       })
     }
     const prevBest = cur.practice[sectionId]?.bestScore ?? 0
-    setReport({ r, step: runStep, label, saved: !!archiveId })
+    const coverable = (runStep === 'along' || runStep === 'full') && rate >= 0.999 && !!res.blob && res.blob.size > 0 && res.recStartSec !== undefined
+    const cover: CoverTake | null = coverable ? { songId: cur.id, blob: res.blob as Blob, recStartSec: res.recStartSec as number, from: res.from, to: res.to } : null
+    setReport({ r, step: runStep, label, saved: !!archiveId, cover, slow: (runStep === 'along' || runStep === 'full') && rate < 0.999 })
     update((s) => {
       const prev = s.practice[sectionId] ?? { bestScore: 0, takes: [] }
       return {
@@ -187,17 +196,18 @@ export function LearnPath({ song, update, player, state, position, run, sections
         to: phrase.end + 0.1,
         rate: Math.min(1, player.state.rate),
         mode: 'echo',
-        onDone: (res) => void finishRun(res, [phrase], 'echo', `${section.name}, phrase ${phraseI + 1}`, secId),
+        onDone: (res) => void finishRun(res, [phrase], 'echo', `${section.name}, phrase ${phraseI + 1}`, secId, 1),
       })
       return
     }
+    const runRate = Math.min(1, player.state.rate)
     void run.start({
       from: range.start,
       to: range.end,
-      rate: Math.min(1, player.state.rate),
+      rate: runRate,
       mode: 'along',
       preroll: Math.min(range.start, (60 / song.bpm) * 4),
-      onDone: (res) => void finishRun(res, secPhrases, step, whole ? 'Full run' : section.name, secId),
+      onDone: (res) => void finishRun(res, secPhrases, step, whole ? 'Full run' : section.name, secId, runRate),
     })
   }
 
@@ -209,6 +219,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
   const doneSteps = new Set((practice?.takes ?? []).map((t) => t.step))
 
   return (
+    <>
     <Card>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-section font-semibold">Learn this song</h2>
@@ -319,7 +330,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
         {recent.length > 0 && <p className="font-mono text-micro text-fg-3 tabular-nums">Recent scores: {recent.join(' · ')}</p>}
       </div>
 
-      {report && <ReportView report={report} song={song} />}
+      {report && <ReportView report={report} song={song} onCover={() => setCoverOpen(true)} />}
 
       {idx < STEPS.length - 1 && !run.running && (
         <Button className="mt-4" variant="ghost" size="sm" icon={<ArrowRight />} onClick={() => setStep(STEPS[idx + 1].id)}>
@@ -327,11 +338,13 @@ export function LearnPath({ song, update, player, state, position, run, sections
         </Button>
       )}
     </Card>
+    <CoverStudio open={coverOpen} onClose={() => setCoverOpen(false)} take={report?.cover ?? null} song={song} songBuffer={songBuffer} onSaved={onCoverSaved} />
+    </>
   )
 }
 
 /* ---------------- report ---------------- */
-function ReportView({ report, song }: { report: ReportState; song: Song }) {
+function ReportView({ report, song, onCover }: { report: ReportState; song: Song; onCover: () => void }) {
   const { r } = report
   const sectionBest = Math.max(0, ...Object.values(song.practice).map((p) => p.bestScore))
   const timing = r.gridMs ?? r.timingMs
@@ -350,6 +363,18 @@ function ReportView({ report, song }: { report: ReportState; song: Song }) {
           {sectionBest > 0 && <p className="text-micro text-fg-3">Best take so far {sectionBest}</p>}
         </div>
       </div>
+
+      {report.cover && (
+        <div className="bg-accent mt-4 flex flex-wrap items-center gap-3 rounded-xl p-4 shadow-glow">
+          <Wand2 className="size-6 shrink-0" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-body font-semibold">Make it a cover</p>
+            <p className="text-meta opacity-80">Tuned in your own voice, on your device. Add harmonies and export.</p>
+          </div>
+          <Button variant="white" size="sm" icon={<Wand2 />} onClick={onCover}>Open Cover Studio</Button>
+        </div>
+      )}
+      {report.slow && <p className="mt-4 text-micro text-fg-3">Sing at full speed to make a cover.</p>}
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         <StatTile value={`${r.inTunePct}%`} label="In tune" />

@@ -13,6 +13,7 @@ export function useSongPlayer(songId: string | undefined) {
   const [song, setSongState] = useState<Song | null>(null)
   const [player, setPlayer] = useState<SongPlayer | null>(null)
   const [mono, setMono] = useState<{ data: Float32Array; sr: number } | null>(null)
+  const [buffer, setBuffer] = useState<AudioBuffer | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const songRef = useRef<Song | null>(null)
@@ -37,6 +38,7 @@ export function useSongPlayer(songId: string | undefined) {
         songRef.current = s
         setSongState(s)
         setMono({ data: d.mono, sr: d.buffer.sampleRate })
+        setBuffer(d.buffer)
         setPlayer(pl)
         setLoading(false)
       } catch (e) {
@@ -62,7 +64,7 @@ export function useSongPlayer(songId: string | undefined) {
     void putSong(next)
   }, [])
 
-  return { song, update, player, mono, loading, error }
+  return { song, update, player, mono, buffer, loading, error }
 }
 
 /* ---------------- playhead position ---------------- */
@@ -89,6 +91,8 @@ export function usePosition(player: SongPlayer | null): number {
 export interface RunResult {
   frames: SungFrame[]
   blob?: Blob
+  /** Song time (s) at t=0 of the recording; only set for 'along' runs. */
+  recStartSec?: number
   from: number
   to: number
   durationSec: number
@@ -118,6 +122,7 @@ export function useRun(player: SongPlayer | null, latencyMs: number) {
     disp: [] as PitchFrame[],
     stopPitch: null as null | (() => void),
     rec: null as null | { stop(): Promise<Blob> },
+    recStart: undefined as number | undefined,
     raf: 0,
     opts: null as RunOpts | null,
     t0: 0,
@@ -138,7 +143,7 @@ export function useRun(player: SongPlayer | null, latencyMs: number) {
     r.capturing = false
     setPhase('idle')
     const o = r.opts
-    if (o) o.onDone({ frames: r.frames, blob, from: o.from, to: o.to, durationSec: Math.max(0, r.clock() - o.from), completed })
+    if (o) o.onDone({ frames: r.frames, blob, recStartSec: o.mode === 'along' ? r.recStart : undefined, from: o.from, to: o.to, durationSec: Math.max(0, r.clock() - o.from), completed })
   }, [player])
 
   const start = useCallback(async (o: RunOpts) => {
@@ -150,6 +155,7 @@ export function useRun(player: SongPlayer | null, latencyMs: number) {
     r.frames = []
     r.disp = []
     r.capturing = false
+    r.recStart = undefined
     player.setLoop(null)
     player.setRate(o.rate)
     try {
@@ -183,6 +189,7 @@ export function useRun(player: SongPlayer | null, latencyMs: number) {
       player.seek(Math.max(0, o.from - (o.preroll ?? 1.5)))
       r.clock = () => player.getPosition()
       await beginCapture()
+      r.recStart = Math.max(0, player.getPosition() - latencyMs / 1000)
       await player.play()
       setPhase('sing')
       r.raf = requestAnimationFrame(loopUi)

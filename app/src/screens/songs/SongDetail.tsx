@@ -4,6 +4,7 @@ import { Flag, Music2, Scissors, Trash2 } from 'lucide-react'
 import { Badge, Button, Card, Chip, EmptyState, Reveal, Screen, SegmentedControl, TopBar, TwoPane } from '@/ui'
 import { useSettings } from '@/store'
 import type { Song, SongSection } from '@/songs/types'
+import { CoverList } from './CoverList'
 import { LearnPath } from './LearnPath'
 import { ReferencePanel } from './ReferencePanel'
 import { Transport, usePlayerState } from './Transport'
@@ -14,7 +15,7 @@ import { usePosition, useRun, useSongPlayer } from './useStudio'
 export default function SongDetail() {
   const { id } = useParams()
   const nav = useNavigate()
-  const { song, update, player, mono, loading, error } = useSongPlayer(id)
+  const { song, update, player, mono, buffer, loading, error } = useSongPlayer(id)
 
   if (loading || !song || !player) {
     return (
@@ -30,7 +31,7 @@ export default function SongDetail() {
       </Screen>
     )
   }
-  return <Studio song={song} update={update} player={player} mono={mono} />
+  return <Studio song={song} update={update} player={player} mono={mono} buffer={buffer} />
 }
 
 interface StudioProps {
@@ -38,9 +39,11 @@ interface StudioProps {
   update: (p: Partial<Song> | ((s: Song) => Partial<Song>)) => void
   player: NonNullable<ReturnType<typeof useSongPlayer>['player']>
   mono: ReturnType<typeof useSongPlayer>['mono']
+  buffer: AudioBuffer | null
 }
 
-function Studio({ song, update, player, mono }: StudioProps) {
+function Studio({ song, update, player, mono, buffer }: StudioProps) {
+  const [coverKey, setCoverKey] = useState(0)
   const latency = useSettings((s) => s.latencyOffsetMs)
   const pState = usePlayerState(player)
   const pos = usePosition(player)
@@ -202,8 +205,9 @@ function Studio({ song, update, player, mono }: StudioProps) {
         />
       </Reveal>
       <Reveal>
-        <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} />
+        <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} songBuffer={buffer} onCoverSaved={() => setCoverKey((k) => k + 1)} />
       </Reveal>
+      <CoverList songId={song.id} refreshKey={coverKey} />
     </>
   )
 
