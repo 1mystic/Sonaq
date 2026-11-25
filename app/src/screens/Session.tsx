@@ -110,12 +110,25 @@ export default function Session() {
       {/* Summary + primary actions first, so it is obvious how to begin */}
       <Reveal className="mt-4">
         <Card variant="glow" className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
-          <ProgressRing value={playable.length ? doneCount / playable.length : 0} size={84} stroke={7} label="Session progress">
-            <span className="font-mono text-body font-semibold tabular-nums">{doneCount}/{playable.length}</span>
-          </ProgressRing>
+          {/* Desktop: ring on the left */}
+          <div className="hidden shrink-0 sm:block">
+            <ProgressRing value={playable.length ? doneCount / playable.length : 0} size={84} stroke={7} label="Session progress">
+              <span className="font-mono text-body font-semibold tabular-nums">{doneCount}/{playable.length}</span>
+            </ProgressRing>
+          </div>
           <div className="min-w-0 flex-1">
-            <p className="text-body font-semibold text-fg">{next ? (doneCount ? 'Pick up where you left off' : 'Ready when you are') : 'All done for today'}</p>
-            <p className="text-meta text-fg-2 mt-1">{session.focusMessage}</p>
+            {/* Phone: title + focus on the left, ring on the right */}
+            <div className="flex items-start gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-body font-semibold text-fg">{next ? (doneCount ? 'Pick up where you left off' : 'Ready when you are') : 'All done for today'}</p>
+                <p className="text-meta text-fg-2 mt-1">{session.focusMessage}</p>
+              </div>
+              <div className="shrink-0 sm:hidden">
+                <ProgressRing value={playable.length ? doneCount / playable.length : 0} size={64} stroke={6} label="Session progress">
+                  <span className="font-mono text-meta font-semibold tabular-nums">{doneCount}/{playable.length}</span>
+                </ProgressRing>
+              </div>
+            </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Badge><Timer className="mr-1 size-3" aria-hidden />{session.estimatedMin} min</Badge>
               <Badge>{doneCount} of {playable.length} done</Badge>
