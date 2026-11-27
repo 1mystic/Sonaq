@@ -25,15 +25,15 @@ function TakeCard({ take, onOpen }: { take: Take; onOpen: () => void }) {
           {audio.playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}
         </button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-semibold">{take.title}</p>
-          <p className="text-meta text-fg-2">{fmtDate(take.createdAt)} · <span className="font-mono tabular-nums">{fmtDur(take.durationSec)}</span></p>
+          <p className="line-clamp-2 break-words text-body font-semibold leading-snug">{take.title}</p>
+          <p className="mt-0.5 text-meta text-fg-2">{fmtDate(take.createdAt)} · <span className="font-mono tabular-nums">{fmtDur(take.durationSec)}</span></p>
         </div>
-        {take.favorite && <Heart className="size-4 shrink-0 fill-current text-flare" aria-label="Favourite" />}
+        {take.favorite && <Heart className="mt-1 size-4 shrink-0 fill-current text-flare" aria-label="Favourite" />}
       </div>
       <Sparkline take={take} className="h-7 w-full" />
       <div className="mt-auto flex items-center justify-between gap-2">
         <Tag zone={ZONE[take.kind]}>{take.kind[0].toUpperCase() + take.kind.slice(1)}</Tag>
-        {metric && <span className="truncate font-mono text-micro text-fg-2">{metric}</span>}
+        {metric && <span className="min-w-0 text-right font-mono text-micro text-fg-2">{metric}</span>}
       </div>
     </Card>
   )
@@ -101,7 +101,7 @@ export default function Archive() {
         ) : loading ? (
           <p className="text-meta text-fg-2">Loading your recordings</p>
         ) : takes.length === 0 ? (
-          <EmptyState icon={<Mic />} title={all.takes.length ? 'No takes match' : 'No recordings yet'} body={all.takes.length ? 'Try another filter or search.' : 'Record your first take above. We will analyse it and show how your voice grows over time.'} />
+          <Card className="mx-auto max-w-[560px]"><EmptyState icon={<Mic />} title={all.takes.length ? 'No takes match' : 'No recordings yet'} body={all.takes.length ? 'Try another filter or search.' : 'Record your first take above. We will analyse it and show how your voice grows over time.'} /></Card>
         ) : (
           <Stagger step={0.04} className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-4 xl:grid-cols-4" itemClassName="[&>*]:h-full">
             {takes.map((t) => <TakeCard key={t.id} take={t} onOpen={() => nav(`/archive/${t.id}`)} />)}

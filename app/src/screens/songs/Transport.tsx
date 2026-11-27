@@ -40,7 +40,7 @@ export function Transport({ player, state, position, duration, transpose, onTran
         >
           {state.playing ? <Pause className="size-6 fill-current" aria-hidden /> : <Play className="size-6 translate-x-0.5 fill-current" aria-hidden />}
         </button>
-        <div className="min-w-[88px] font-mono text-body tabular-nums" aria-live="off">
+        <div className="min-w-[88px] whitespace-nowrap font-mono text-body tabular-nums" aria-live="off">
           {fmtTime(position)} <span className="text-fg-3">/ {fmtTime(duration)}</span>
         </div>
         <div className="ml-auto flex flex-wrap gap-2">
@@ -53,7 +53,7 @@ export function Transport({ player, state, position, duration, transpose, onTran
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="surface-2 grid gap-4 rounded-xl p-4 sm:grid-cols-2">
         <label className="block">
           <span className="flex items-baseline justify-between text-meta text-fg-2">
             <span>Speed (pitch stays put)</span>
@@ -84,15 +84,16 @@ export function Transport({ player, state, position, duration, transpose, onTran
           </div>
         </div>
       </div>
-      <label className="flex items-center gap-3 text-meta text-fg-2">
+      <label className="flex items-center gap-3 px-1 text-meta text-fg-2">
         <Volume2 className="size-[18px] shrink-0" aria-hidden />
+        <span className="w-14 shrink-0">Volume</span>
         <input
           type="range"
           min={0}
           max={100}
           value={Math.round(state.volume * 100)}
           onChange={(e) => player.setVolume(Number(e.target.value) / 100)}
-          className="h-8 w-full max-w-[240px] accent-[var(--color-violet)]"
+          className="h-8 w-full max-w-[320px] accent-[var(--color-violet)]"
           aria-label="Song volume"
         />
       </label>

@@ -70,20 +70,19 @@ export default function ArchiveDetail() {
     <div className="space-y-6">
       <Reveal>
         <Card className="space-y-3">
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={() => void audio.toggle()} aria-label={audio.playing ? 'Pause' : 'Play'} className="bg-accent inline-flex size-14 shrink-0 items-center justify-center rounded-full text-on-accent shadow-glow active:scale-[0.97]">
-              {audio.playing ? <Pause className="size-6 fill-current" /> : <Play className="size-6 fill-current" />}
+          <div className="flex items-center gap-4">
+            <button type="button" onClick={() => void audio.toggle()} aria-label={audio.playing ? 'Pause' : 'Play'} className="interactive-accent bg-accent inline-flex size-14 shrink-0 items-center justify-center rounded-full text-on-accent shadow-glow active:scale-[0.97]">
+              {audio.playing ? <Pause className="size-6 fill-current" /> : <Play className="size-6 translate-x-0.5 fill-current" />}
             </button>
             <div className="min-w-0 flex-1">
               <input
                 type="range" min={0} max={Math.max(1, take.durationSec)} step={0.05} value={Math.min(audio.time, take.durationSec)}
-                onChange={(e) => void audio.seek(parseFloat(e.target.value))} aria-label="Seek" className="w-full accent-[var(--color-flare)]"
+                onChange={(e) => void audio.seek(parseFloat(e.target.value))} aria-label="Seek" className="h-6 w-full accent-[var(--color-flare)]"
               />
-              <p className="font-mono text-meta tabular-nums text-fg-2">{fmtDur(audio.time)} / {fmtDur(take.durationSec)}</p>
+              <p className="whitespace-nowrap font-mono text-meta tabular-nums text-fg-2">{fmtDur(audio.time)} <span className="text-fg-3">/ {fmtDur(take.durationSec)}</span></p>
             </div>
-            <SegmentedControl aria-label="Playback speed" className="hidden sm:flex" value={String(audio.rate) as (typeof RATES)[number]} onChange={(v) => audio.setRate(parseFloat(v))} options={RATES.map((r) => ({ value: r, label: `${r}x` }))} />
           </div>
-          <SegmentedControl aria-label="Playback speed" className="sm:hidden" value={String(audio.rate) as (typeof RATES)[number]} onChange={(v) => audio.setRate(parseFloat(v))} options={RATES.map((r) => ({ value: r, label: `${r}x` }))} />
+          <SegmentedControl aria-label="Playback speed" value={String(audio.rate) as (typeof RATES)[number]} onChange={(v) => audio.setRate(parseFloat(v))} options={RATES.map((r) => ({ value: r, label: `${r}x` }))} />
           {a && <Waveform take={take} time={audio.time} onSeek={(s) => void audio.seek(s)} />}
         </Card>
       </Reveal>

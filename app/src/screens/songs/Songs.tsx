@@ -89,22 +89,26 @@ export default function Songs() {
               return (
                 <Card key={s.id} interactive padded={false} onClick={() => nav(`/songs/${s.id}`)} aria-label={`Open ${s.title}`}>
                   <div className="p-3 pb-0"><SongArt peaks={s.peaks} /></div>
-                  <div className="flex items-start gap-2 p-4">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-body font-semibold">{s.title}</h3>
-                      <p className="truncate text-meta text-fg-2">{s.artist ?? 'Unknown artist'}</p>
-                      <p className="mt-2 font-mono text-micro text-fg-3 tabular-nums">
-                        {Math.round(s.bpm)} BPM · {s.keyGuess}{best !== null ? ` · best ${best}` : ''}{coverCounts[s.id] ? ` · ${coverCounts[s.id]} ${coverCounts[s.id] === 1 ? 'cover' : 'covers'}` : ''}
-                      </p>
+                  <div className="p-4">
+                    <h3 className="truncate text-body font-semibold">{s.title}</h3>
+                    <p className="truncate text-meta text-fg-2">{s.artist ?? 'Unknown artist'}</p>
+                    <div className="mt-3 flex items-center gap-2">
+                      <div className="flex min-w-0 flex-1 flex-wrap gap-1.5 font-mono text-micro tabular-nums text-fg-2">
+                        <span className="surface-2 rounded-full px-2 py-0.5">{Math.round(s.bpm)} BPM</span>
+                        <span className="surface-2 rounded-full px-2 py-0.5">{s.keyGuess}</span>
+                        {best !== null && <span className="surface-2 rounded-full px-2 py-0.5">Best {best}</span>}
+                        {!!coverCounts[s.id] && <span className="surface-2 rounded-full px-2 py-0.5">{coverCounts[s.id]} {coverCounts[s.id] === 1 ? 'cover' : 'covers'}</span>}
+                      </div>
+                      <IconButton
+                        icon={<Trash2 />}
+                        variant="ghost"
+                        size={44}
+                        className="-my-2 -mr-2 shrink-0"
+                        aria-label={`Delete ${s.title}`}
+                        onClick={(e) => { e.stopPropagation(); setDel(s) }}
+                        onKeyDown={(e) => e.stopPropagation()}
+                      />
                     </div>
-                    <IconButton
-                      icon={<Trash2 />}
-                      variant="ghost"
-                      size={44}
-                      aria-label={`Delete ${s.title}`}
-                      onClick={(e) => { e.stopPropagation(); setDel(s) }}
-                      onKeyDown={(e) => e.stopPropagation()}
-                    />
                   </div>
                 </Card>
               )
