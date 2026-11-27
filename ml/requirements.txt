@@ -1,0 +1,15 @@
+torch>=2.3
+torchaudio>=2.3
+transformers>=4.41
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12
+pyloudnorm>=0.1.1
+pyannote.audio>=3.1 ; python_version < "3.13"
+scikit-learn>=1.4
+onnx>=1.16
+onnxruntime>=1.18
+onnxsim>=0.4.36
+pandas>=2.1
+tqdm>=4.66
+librosa>=0.10

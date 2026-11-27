@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Mic, Play, RotateCcw, Square, X } from 'lucide-react'
+import { ArrowRight, AudioWaveform, Mic, Play, RotateCcw, Square, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { PitchFrame } from '@/types'
 import type { LearnStep, SongSection } from '@/songs/types'
@@ -11,6 +11,8 @@ import { Button, IconButton, PitchTrace, ProgressRing, cn } from '@/ui'
 import type { PitchTarget } from '@/ui'
 import { KaraokeLines } from './KaraokeLines'
 import { fmtTime } from './format'
+import { RegisterMeter } from '@/ml/RegisterMeter'
+import { useVoiceInsightsPref, useVoxSense } from '@/ml/useVoxSense'
 
 export interface StageStep { id: LearnStep; label: string; icon: LucideIcon }
 
@@ -67,6 +69,8 @@ export function Stage(p: StageProps) {
   const closeRef = useRef(p.onClose)
   closeRef.current = p.onClose
   const [traceH, setTraceH] = useState(200)
+  const [insights, setInsights] = useVoiceInsightsPref()
+  const vox = useVoxSense({ enabled: p.open && insights && p.phase === 'sing', frames: p.frames })
 
   useEffect(() => {
     if (!p.open) return
@@ -210,6 +214,22 @@ export function Stage(p: StageProps) {
           {/* trace, progress, controls */}
           <footer className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-1 sm:px-8">
             {p.message && <p role="alert" className="mb-2 text-center text-meta text-off">{p.message}</p>}
+            {p.step !== 'listen' && !showSummary && (
+              <div className="mb-2 flex min-h-8 items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  {insights && <RegisterMeter result={p.phase === 'sing' ? vox.result : null} source={vox.source} />}
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={insights}
+                  onClick={() => setInsights(!insights)}
+                  className={cn('interactive flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-micro font-semibold', insights ? 'surface-2 text-fg' : 'text-fg-3')}
+                >
+                  <AudioWaveform className="size-3.5" aria-hidden />
+                  Voice insights
+                </button>
+              </div>
+            )}
             <div className="glass overflow-hidden rounded-xl">
               <PitchTrace frames={p.frames} targets={p.targets} curve={p.curve} now={nowMs} windowMs={7000} minMidi={p.minMidi} maxMidi={p.maxMidi} height={traceH} />
             </div>
