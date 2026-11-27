@@ -8,7 +8,7 @@
  *   users/{uid}/data/keys     { done, songs, labels, updatedAt }
  */
 import { create } from 'zustand'
-import { useUser } from './user'
+import { useUser, normalizeProfile } from './user'
 import { useProgress } from './progress'
 import { useSettings, DEFAULT_SETTINGS } from './settings'
 import { useLearn } from '@/screens/explore/learnStore'
@@ -136,7 +136,7 @@ function mergeAndApply(remote: Remote) {
   const keys = { done: maxRec(kl.done, remote.keys?.done), songs: maxRec(kl.songs, remote.keys?.songs), labels: kl.labels }
 
   withApplying(() => {
-    if (JSON.stringify(profile) !== JSON.stringify(lp)) useUser.setState({ profile })
+    if (JSON.stringify(profile) !== JSON.stringify(lp)) useUser.setState({ profile: normalizeProfile(profile) })
     if (JSON.stringify(settings) !== JSON.stringify(localSettings())) useSettings.setState(settings)
     if (JSON.stringify(progress) !== JSON.stringify(localProgress())) useProgress.setState(progress as never)
     if (JSON.stringify(learn) !== JSON.stringify(localLearn())) useLearn.setState(learn)

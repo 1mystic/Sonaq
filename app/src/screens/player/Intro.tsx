@@ -119,7 +119,7 @@ export default function Intro({ exercise, positionLabel, onStart, onExit }: {
         </div>
       )}
 
-      <div className={cn('from-ink-900 via-ink-900/90 sticky bottom-0 z-10 -mx-5 mt-auto bg-linear-to-t to-transparent px-5 pt-10 pb-6 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10')}>
+      <div className={cn('nav-glass sticky bottom-4 z-10 mt-auto rounded-full p-1.5 shadow-e3')}>
         <Button variant="accent" size="lg" full loading={checking} onClick={start}>
           {need === 'required' && !error ? 'Start (mic needed)' : 'Start'}
         </Button>
