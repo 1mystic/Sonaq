@@ -100,29 +100,42 @@ Most people can learn to sing in tune. Singing is a skill: hearing a pitch, matc
 
 ## Screenshots
 
-<p align="center"><b>Phone</b></p>
-
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/screenshots/home-dark-mobile.png" width="240" alt="Home, dark theme"><br><sub>Home, dark</sub></td>
-    <td align="center"><img src="docs/screenshots/home-light-mobile.png" width="240" alt="Home, light theme"><br><sub>Home, light</sub></td>
-    <td align="center"><img src="docs/screenshots/tuner-dark-mobile.png" width="240" alt="Tuner, dark theme"><br><sub>Tuner, dark</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/lesson-dark-mobile.png" width="240" alt="Lesson, dark theme"><br><sub>Illustrated lesson</sub></td>
-    <td align="center"><img src="docs/screenshots/exercise-pattern.png" width="240" alt="Pattern exercise"><br><sub>Pattern exercise with live trace</sub></td>
-    <td align="center"><img src="docs/screenshots/exercise-breath.png" width="240" alt="Breath exercise"><br><sub>Breath exercise</sub></td>
-  </tr>
-</table>
-
 <p align="center"><b>Desktop</b></p>
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/screenshots/home-dark-desktop.png" width="480" alt="Home on desktop, dark theme"><br><sub>Home, dark</sub></td>
-    <td align="center"><img src="docs/screenshots/practice-light-desktop.png" width="480" alt="Practice library on desktop, light theme"><br><sub>Practice library, light</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/02-home-dark.jpg" width="480" alt="Home, dark"><br><sub>Home, dark</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/04-song-page.jpg" width="480" alt="Song Studio: song page"><br><sub>Song Studio: song page</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/demo/screenshots/07-stage-focus-view.jpg" width="480" alt="Stage focus view with karaoke"><br><sub>Stage focus view with karaoke</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/05-learn-this-song.jpg" width="480" alt="Learn this song"><br><sub>Learn this song</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/demo/screenshots/11-lyrics-studio.jpg" width="480" alt="Lyrics Studio"><br><sub>Lyrics Studio</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/12-voice-map-dark.jpg" width="480" alt="Voice Map"><br><sub>Voice Map</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/demo/screenshots/15-exercise-player-live.jpg" width="480" alt="Exercise with live pitch"><br><sub>Exercise with live pitch</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/24-song-page-light.jpg" width="480" alt="Song page, light"><br><sub>Song page, light</sub></td>
   </tr>
 </table>
+
+<p align="center"><b>Phone</b></p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/demo/screenshots/p01-landing.jpg" width="240" alt="Landing"><br><sub>Landing</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/p02-home.jpg" width="240" alt="Home"><br><sub>Home</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/p04-stage-focus.jpg" width="240" alt="Stage on phone"><br><sub>Stage on phone</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/demo/screenshots/p05-voice-map.jpg" width="240" alt="Voice Map"><br><sub>Voice Map</sub></td>
+    <td align="center"><img src="docs/demo/screenshots/p06-studio.jpg" width="240" alt="Studio hub"><br><sub>Studio hub</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>More in <a href="docs/demo/README.md">docs/demo</a>: feature catalogue, live demo script and user workflows.</sub></p>
 
 ---
 

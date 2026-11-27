@@ -7,7 +7,7 @@
     <linearGradient id="txt" x1="0" x2="1"><stop stop-color="#FFFFFF"/><stop offset=".6" stop-color="#EFDCCB"/><stop offset="1" stop-color="#D8AD8C"/></linearGradient>
     <clipPath id="r"><rect width="1200" height="380" rx="24"/></clipPath>
     <style>
-      .ring { transform-origin: 148px 190px; animation: ring 3.2s cubic-bezier(.22,1,.36,1) infinite; opacity: 0; }
+      .ring { transform-origin: 148px 146px; animation: ring 3.2s cubic-bezier(.22,1,.36,1) infinite; opacity: 0; }
       .r2 { animation-delay: 1.07s } .r3 { animation-delay: 2.13s }
       @keyframes ring { 0% { transform: scale(.55); opacity: .55 } 100% { transform: scale(1.9); opacity: 0 } }
       .w1 { animation: drift 7s linear infinite } .w2 { animation: drift 11s linear infinite reverse; opacity: .45 }
@@ -29,19 +29,19 @@
       <path class="w2" fill="none" stroke="url(#wave)" stroke-width="1.5" d="M0 0 C66 18 133 -18 200 0 S333 18 400 0 S533 -18 600 0 S733 18 800 0 S933 -18 1000 0 S1133 18 1200 0 S1333 -18 1400 0 S1533 18 1600 0"/>
     </g>
     <!-- resonating mark -->
-    <circle class="ring" cx="148" cy="190" r="56" fill="none" stroke="#D8AD8C" stroke-width="1.5"/>
-    <circle class="ring r2" cx="148" cy="190" r="56" fill="none" stroke="#D8AD8C" stroke-width="1.5"/>
-    <circle class="ring r3" cx="148" cy="190" r="56" fill="none" stroke="#D8AD8C" stroke-width="1.5"/>
-    <rect x="100" y="142" width="96" height="96" rx="24" fill="#1A1D22" stroke="#FFFFFF" stroke-opacity=".08"/>
-    <g transform="translate(100 142) scale(2)" fill="none" stroke="url(#mark)" stroke-width="4.5" stroke-linecap="round">
+    <circle class="ring" cx="148" cy="146" r="56" fill="none" stroke="#D8AD8C" stroke-width="1.5"/>
+    <circle class="ring r2" cx="148" cy="146" r="56" fill="none" stroke="#D8AD8C" stroke-width="1.5"/>
+    <circle class="ring r3" cx="148" cy="146" r="56" fill="none" stroke="#D8AD8C" stroke-width="1.5"/>
+    <rect x="100" y="98" width="96" height="96" rx="24" fill="#1A1D22" stroke="#FFFFFF" stroke-opacity=".08"/>
+    <g transform="translate(100 98) scale(2)" fill="none" stroke="url(#mark)" stroke-width="4.5" stroke-linecap="round">
       <path d="M16 14V34"/><path d="M21.54 16.91A9 9 0 0 1 21.54 31.09"/><path d="M26.47 10.60A17 17 0 0 1 26.47 37.40"/>
     </g>
     <!-- copy -->
-    <text class="fade" x="252" y="178" font-size="64" font-weight="800" letter-spacing="-2.2" fill="url(#txt)">Sonaq</text>
-    <text class="fade d1" x="254" y="222" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity=".72">Train the voice that moves you.</text>
-    <text class="fade d2" x="254" y="258" font-size="15" font-weight="600" letter-spacing="2" fill="#D8AD8C">ADAPTIVE VOCAL COACH · WEB APP · ANDROID</text>
+    <text class="fade" x="252" y="134" font-size="64" font-weight="800" letter-spacing="-2.2" fill="url(#txt)">Sonaq</text>
+    <text class="fade d1" x="254" y="178" font-size="24" font-weight="500" fill="#FFFFFF" fill-opacity=".72">Train the voice that moves you.</text>
+    <text class="fade d2" x="254" y="214" font-size="15" font-weight="600" letter-spacing="2" fill="#D8AD8C">ADAPTIVE VOCAL COACH · WEB APP · ANDROID</text>
     <!-- live level meter -->
-    <g transform="translate(1010 140)" fill="url(#mark)">
+    <g transform="translate(1010 96)" fill="url(#mark)">
       <rect class="bar" x="0" y="0" width="14" height="100" rx="7"/>
       <rect class="bar b2" x="26" y="0" width="14" height="100" rx="7"/>
       <rect class="bar b3" x="52" y="0" width="14" height="100" rx="7"/>
