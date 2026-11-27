@@ -81,10 +81,7 @@ export default function VoiceMap() {
 
   return (
     <Screen>
-      <TopBar title="Voice Map" />
-      <p className="text-meta mt-1 max-w-[72ch] text-fg-2">
-        A live map of how high, low, soft and loud you sing. It fills in from every note you sing anywhere in Sonaq.
-      </p>
+      <TopBar title="Voice Map" subtitle="A live map of how high, low, soft and loud you sing. It fills in from every note you sing anywhere in Sonaq." />
 
       <div className="mt-4 flex min-w-0 flex-col gap-4 lg:gap-6">
         <Reveal className="min-w-0">

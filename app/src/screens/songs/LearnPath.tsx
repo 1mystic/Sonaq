@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Check, Ear, Headphones, Maximize2, Mic, Music, Play, Repeat2, Share2, Square, Turtle, Wand2, Waves } from 'lucide-react'
+import { AlertCircle, ArrowRight, Check, ChevronRight, Ear, Headphones, Maximize2, Mic, Music, Play, Repeat2, Share2, Square, Turtle, Wand2, Waves } from 'lucide-react'
 import { getAudioContext, midiToNote, playNote } from '@/audio'
 import { ShareSheet, takeCardData } from '@/share'
 import { getExercise } from '@/content'
@@ -338,7 +338,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
         })}
       </ol>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-x-8">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-stretch lg:gap-x-6">
       <div className="min-w-0">
       <div className="mt-4">
         <h3 className="text-body font-semibold">{idx + 1}. {def.title}</h3>
@@ -370,49 +370,77 @@ export function LearnPath({ song, update, player, state, position, run, sections
       {contour?.approximate && <p className="mt-2 text-micro text-fg-3">The guide line is approximate. Trust your ear where it looks odd.</p>}
 
       </div>
-      <div className="min-w-0 lg:border-l lg:border-line lg:pl-8">
-      <div className="mt-4 space-y-3">
-        {extraChips}
-        {canSing && (
-          <p className="flex items-start gap-2 text-micro text-fg-3">
-            <Headphones className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Wear headphones so the song does not leak into the mic. Only your voice is recorded{latency ? `, shifted by ${latency} ms to match your device` : ''}.
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          {(step === 'listen' || step === 'slow') && (
-            <Button variant={canSing ? 'surface' : 'accent'} icon={state.playing ? <Square className="fill-current" /> : <Play className="fill-current" />} onClick={() => void playLoop()} disabled={run.running}>
-              {state.playing ? 'Stop' : 'Loop section'}
+      <div className="mt-4 flex min-w-0 lg:mt-4">
+      <aside className="surface-2 flex w-full flex-col rounded-xl p-4" aria-label="Practice controls">
+        <h3 className="text-micro font-semibold uppercase tracking-wider text-fg-3">Practice controls</h3>
+        <div className="mt-3 flex flex-col gap-3">
+          {canSing ? (
+            <div>
+              <Button className="w-full" size="lg" icon={run.running ? <Square className="fill-current" /> : <Mic />} onClick={startRun} disabled={!contour}>
+                {run.running ? 'Stop' : step === 'echo' ? 'Play, then sing back' : step === 'full' ? 'Sing the whole song' : step === 'cover' ? 'Record my cover' : 'Start singing'}
+              </Button>
+              <p className="mt-1.5 text-micro text-fg-3">
+                {run.phase === 'listen' ? 'Listen...' : run.phase === 'sing' && step === 'echo' ? 'Your turn. Sing it back now.' : 'You get a short lead-in, then the guide plays.'}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <Button className="w-full" size="lg" icon={state.playing ? <Square className="fill-current" /> : <Play className="fill-current" />} onClick={() => void playLoop()} disabled={run.running}>
+                {state.playing ? 'Stop' : 'Loop section'}
+              </Button>
+              <p className="mt-1.5 text-micro text-fg-3">{run.phase === 'listen' ? 'Listen...' : 'Plays this section on repeat. No singing yet.'}</p>
+            </div>
+          )}
+
+                    {step === 'slow' && (
+            <Button className="w-full" variant="surface" icon={state.playing ? <Square className="fill-current" /> : <Play className="fill-current" />} onClick={() => void playLoop()} disabled={run.running}>
+              {state.playing ? 'Stop' : 'Loop at this speed'}
             </Button>
           )}
-          {step === 'listen' && contour && <Button variant="surface" icon={<Music />} onClick={guideTone} disabled={run.running}>Hear guide notes</Button>}
+          {step === 'listen' && contour && (
+            <Button className="w-full" variant="surface" icon={<Music />} onClick={guideTone} disabled={run.running}>Hear guide notes</Button>
+          )}
+          {extraChips && (step === 'slow' || (step === 'echo' && secPhrases.length > 0)) && (
+            <div>
+              <p className="mb-1.5 text-micro font-semibold text-fg-2">{step === 'slow' ? 'Speed' : 'Phrase'}</p>
+              {extraChips}
+            </div>
+          )}
+          {canSing && archiveAvailable() && (
+            <label className="interactive flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl bg-ink-900/5 px-3 text-meta text-fg-2">
+              Save takes to my Voice Archive
+              <input type="checkbox" checked={saveToArchive} onChange={(e) => setSaveToArchive(e.target.checked)} className="size-4 shrink-0 accent-[var(--color-violet)]" />
+            </label>
+          )}
           {canSing && (
-            <Button icon={run.running ? <Square className="fill-current" /> : <Mic />} onClick={startRun} disabled={!contour}>
-              {run.running ? 'Stop' : step === 'echo' ? 'Play, then sing back' : step === 'full' ? 'Sing the whole song' : step === 'cover' ? 'Record my cover' : 'Start singing'}
-            </Button>
+            <p className="flex items-start gap-2 text-micro text-fg-3">
+              <Headphones className="mt-0.5 size-4 shrink-0" aria-hidden />
+              Wear headphones so the song does not leak into the mic. Only your voice is recorded{latency ? `, shifted by ${latency} ms to match your device` : ''}.
+            </p>
           )}
+          {(run.error || msg) && (
+            <p role="alert" className="flex items-start gap-2 text-meta text-off"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{run.error ?? msg}</p>
+          )}
+          {recent.length > 0 && <p className="font-mono text-micro text-fg-3 tabular-nums">Recent scores: {recent.join(' · ')}</p>}
         </div>
-        {run.phase === 'listen' && <p className="text-meta text-fg-2" aria-live="polite">Listen...</p>}
-        {run.phase === 'sing' && step === 'echo' && <p className="text-meta text-ok" aria-live="polite">Your turn. Sing it back now.</p>}
-        {(run.error || msg) && (
-          <p role="alert" className="flex items-start gap-2 text-meta text-off"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />{run.error ?? msg}</p>
-        )}
-        {canSing && archiveAvailable() && (
-          <label className="flex items-center gap-2 text-meta text-fg-2">
-            <input type="checkbox" checked={saveToArchive} onChange={(e) => setSaveToArchive(e.target.checked)} className="size-4 accent-[var(--color-violet)]" />
-            Save takes to my Voice Archive
-          </label>
-        )}
-        {recent.length > 0 && <p className="font-mono text-micro text-fg-3 tabular-nums">Recent scores: {recent.join(' · ')}</p>}
-      </div>
 
-      {report && <ReportView report={report} song={song} onCover={() => setCoverOpen(true)} />}
+        {report && <ReportView report={report} song={song} onCover={() => setCoverOpen(true)} />}
 
-      {idx < STEPS.length - 1 && !run.running && (
-        <Button className="mt-4" variant="ghost" size="sm" icon={<ArrowRight />} onClick={() => setStep(STEPS[idx + 1].id)}>
-          Next: {STEPS[idx + 1].title}
-        </Button>
-      )}
+        {idx < STEPS.length - 1 && !run.running && (() => {
+          const nx = STEPS[idx + 1]
+          const NIcon = nx.icon
+          return (
+            <div className="mt-auto pt-4">
+              <div className="mb-3 border-t border-line" />
+              <button type="button" onClick={() => setStep(nx.id)} className="interactive flex min-h-12 w-full items-center gap-3 rounded-xl bg-ink-900/5 px-3 text-left active:scale-[0.99]">
+                <NIcon className="size-5 shrink-0 text-flare" aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-meta font-semibold">Next: {nx.title}</span>
+                <ChevronRight className="size-4 shrink-0 text-fg-3" aria-hidden />
+              </button>
+            </div>
+          )
+        })()}
+      </aside>
       </div>
       </div>
     </Card>
@@ -462,7 +490,7 @@ function ReportView({ report, song, onCover }: { report: ReportState; song: Song
   const sectionBest = Math.max(0, ...Object.values(song.practice).map((p) => p.bestScore))
   const timing = r.gridMs ?? r.timingMs
   return (
-    <div className="mt-6 border-t border-line pt-5" aria-live="polite">
+    <div className="mt-4 border-t border-line pt-4" aria-live="polite">
       <div className="flex items-center gap-4">
         <ProgressRing value={r.score / 100} size={72} label="Take score">
           <span className="font-mono text-body font-semibold tabular-nums">{r.score}</span>

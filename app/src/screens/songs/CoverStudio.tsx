@@ -60,6 +60,10 @@ function Slide({ id, label, hint, value, min, max, step, onChange, fmt, ends }: 
   )
 }
 
+function SectionHead({ n }: { n: string }) {
+  return <h3 className="mb-2 mt-6 text-micro font-semibold uppercase tracking-wider text-fg-3">{n}</h3>
+}
+
 function Toggle({ label, on, onChange, hint }: { label: string; on: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
     <label className="surface-2 interactive flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2">
@@ -293,48 +297,50 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved, on
         </div>
       )}
 
-      {render && a && (
-        <div className={cn('surface-2 rounded-xl p-3 transition-opacity', busy && 'opacity-70')}>
-          <CoverCurves analysis={a} strength={settings.strength} />
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-fg-3" aria-hidden>
-            <span className="flex items-center gap-1.5"><i className="h-1 w-4 rounded-full bg-violet/60" />Target</span>
-            <span className="flex items-center gap-1.5"><i className="h-0.5 w-4 rounded-full bg-fg-3/60" />As sung</span>
-            <span className="flex items-center gap-1.5"><i className="h-0.5 w-4 rounded-full bg-flare" />Corrected</span>
-          </div>
-          <p className="mt-2 text-meta font-semibold">{summary}</p>
-          <p className="text-micro text-fg-3">Auto-sync found {a.alignMs >= 0 ? '+' : ''}{Math.round(a.alignMs)} ms</p>
+      <SectionHead n="Preview" />
+      <div className={cn('surface-2 rounded-xl p-3 transition-opacity', busy && 'opacity-70')}>
+        {render && a ? (
+          <>
+            <CoverCurves analysis={a} strength={settings.strength} />
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-fg-3" aria-hidden>
+              <span className="flex items-center gap-1.5"><i className="h-1 w-4 rounded-full bg-violet/60" />Target</span>
+              <span className="flex items-center gap-1.5"><i className="h-0.5 w-4 rounded-full bg-fg-3/60" />As sung</span>
+              <span className="flex items-center gap-1.5"><i className="h-0.5 w-4 rounded-full bg-flare" />Corrected</span>
+            </div>
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-line pt-3">
+              <p className="text-meta font-semibold">{summary}</p>
+              <p className="text-micro text-fg-3">Auto-sync found {a.alignMs >= 0 ? '+' : ''}{Math.round(a.alignMs)} ms</p>
+            </div>
+          </>
+        ) : (
+          <div className="grid h-[120px] place-items-center text-meta text-fg-3">{busy ? 'Rendering your cover' : 'Preview appears here'}</div>
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3">
+          <Button icon={playing ? <Pause /> : <Play className="fill-current" />} onClick={() => void play()} disabled={!render}>
+            {playing ? 'Pause' : 'Play'}
+          </Button>
+          <SegmentedControl
+            aria-label="Compare versions"
+            className="min-w-0 flex-1 sm:max-w-[320px]"
+            value={ab}
+            onChange={switchAb}
+            options={[{ value: 'original', label: 'Original take' }, { value: 'tuned', label: 'Tuned' }]}
+          />
         </div>
-      )}
-
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button icon={playing ? <Pause /> : <Play className="fill-current" />} onClick={() => void play()} disabled={!render}>
-          {playing ? 'Pause' : 'Play'}
-        </Button>
-        <SegmentedControl
-          aria-label="Compare versions"
-          className="min-w-0 flex-1 sm:max-w-[320px]"
-          value={ab}
-          onChange={switchAb}
-          options={[{ value: 'original', label: 'Original take' }, { value: 'tuned', label: 'Tuned' }]}
-        />
+        {lyr.lines.length > 0 && (
+          <div className="mt-3 rounded-lg bg-ink-900/5 px-3 py-3">
+            <KaraokeLines lines={lyr.lines} nowSec={playing ? pbSec : (take?.recStartSec ?? 0)} variant="inline" />
+          </div>
+        )}
       </div>
 
-      {lyr.lines.length > 0 && (
-        <div className="surface-2 mt-4 rounded-xl px-3 py-3">
-          <KaraokeLines lines={lyr.lines} nowSec={playing ? pbSec : (take?.recStartSec ?? 0)} variant="inline" />
-        </div>
-      )}
-
-      <h3 className="mb-2 mt-6 text-body font-semibold">Style</h3>
+      <SectionHead n="Style" />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Presets">
         {COVER_PRESETS.map((p) => (
           <Chip key={p.id} selected={presetOn(p.id)} onClick={() => patch(p.patch)}>{p.label}</Chip>
         ))}
       </div>
-
-      <div className="mt-5 grid gap-x-6 gap-y-3 md:grid-cols-2">
-        <Slide id="cv-strength" label="Correction strength" value={settings.strength} min={0} max={1} step={0.05} onChange={(v) => patch({ strength: v })} fmt={(v) => `${Math.round(v * 100)}%`} />
-        <Slide id="cv-speed" label="Retune speed" value={settings.speedMs} min={0} max={200} step={5} onChange={(v) => patch({ speedMs: v })} fmt={(v) => (v === 0 ? 'instant' : `${v} ms`)} ends={['Robotic', 'Natural']} />
+      <div className="surface-2 mt-3 grid gap-x-6 gap-y-3 rounded-xl p-3 md:grid-cols-2">
         <div className="md:col-span-2">
           <p className="mb-1.5 text-meta font-semibold">Tune to</p>
           <SegmentedControl<TuneTarget>
@@ -344,23 +350,31 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved, on
             options={[{ value: 'melody', label: 'Melody' }, { value: 'scale', label: 'Key' }, { value: 'chromatic', label: 'Semitones' }]}
           />
         </div>
+        <Slide id="cv-strength" label="Correction strength" value={settings.strength} min={0} max={1} step={0.05} onChange={(v) => patch({ strength: v })} fmt={(v) => `${Math.round(v * 100)}%`} />
+        <Slide id="cv-speed" label="Retune speed" value={settings.speedMs} min={0} max={200} step={5} onChange={(v) => patch({ speedMs: v })} fmt={(v) => (v === 0 ? 'instant' : `${v} ms`)} ends={['Robotic', 'Natural']} />
+      </div>
+
+      <SectionHead n="Mix" />
+      <div className="surface-2 grid gap-x-6 gap-y-3 rounded-xl p-3 md:grid-cols-2">
         <Slide id="cv-nudge" label="Sync nudge" hint={a ? `auto ${a.alignMs >= 0 ? '+' : ''}${Math.round(a.alignMs)} ms, plus` : undefined} value={settings.nudgeMs} min={-300} max={300} step={5} onChange={(v) => patch({ nudgeMs: v })} fmt={(v) => `${v > 0 ? '+' : ''}${v} ms`} ends={['Earlier', 'Later']} />
         <Slide id="cv-reverb" label="Reverb" value={settings.reverb} min={0} max={1} step={0.05} onChange={(v) => patch({ reverb: v })} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Slide id="cv-vocal" label="Your vocal level" value={settings.vocalGain} min={0} max={1.5} step={0.05} onChange={(v) => patch({ vocalGain: v })} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Slide id="cv-backing" label="Backing level" value={settings.backingGain} min={0} max={1.5} step={0.05} onChange={(v) => patch({ backingGain: v })} fmt={(v) => `${Math.round(v * 100)}%`} />
       </div>
-
-      <div className="mt-4 grid gap-2 md:grid-cols-3">
+      <div className="mt-3 grid gap-2 md:grid-cols-3">
         <Toggle label="Harmonies" hint="Choir of You" on={settings.harmonies.length > 0} onChange={(v) => patch({ harmonies: v ? CHOIR : [] })} />
         <Toggle label="Reduce original vocal" hint="Best on centred vocals" on={settings.vocalReduction} onChange={(v) => patch({ vocalReduction: v })} />
         <Toggle label="Polish" hint="Compressor and limiter" on={settings.polish} onChange={(v) => patch({ polish: v })} />
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Button icon={<Save />} loading={working === 'save'} disabled={!render || !!working} onClick={() => void doSave()}>Save to My covers</Button>
-        <Button variant="surface" icon={<Download />} loading={working === 'mp3'} disabled={!render || !!working} onClick={() => void doExport('mp3')}>Export MP3</Button>
-        <Button variant="surface" icon={<Download />} loading={working === 'wav'} disabled={!render || !!working} onClick={() => void doExport('wav')}>Export WAV</Button>
-        <Button variant="surface" icon={<Share2 />} disabled={!render || !!working} onClick={() => { stopPlay(); setShareOpen(true) }}>Share card</Button>
+      <SectionHead n="Export" />
+      <div className="sticky -bottom-8 z-10 -mx-5 -mb-8 border-t border-line bg-ink-850 px-5 pb-8 pt-3">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <Button className="col-span-2 sm:col-auto" icon={<Save />} loading={working === 'save'} disabled={!render || !!working} onClick={() => void doSave()}>Save to My covers</Button>
+          <Button variant="surface" icon={<Download />} loading={working === 'mp3'} disabled={!render || !!working} onClick={() => void doExport('mp3')}>Export MP3</Button>
+          <Button variant="surface" icon={<Download />} loading={working === 'wav'} disabled={!render || !!working} onClick={() => void doExport('wav')}>Export WAV</Button>
+          <Button variant="surface" className="col-span-2 sm:col-auto" icon={<Share2 />} disabled={!render || !!working} onClick={() => { stopPlay(); setShareOpen(true) }}>Share card</Button>
+        </div>
       </div>
       <ShareSheet
         open={shareOpen}

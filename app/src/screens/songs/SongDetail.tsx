@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Flag, GraduationCap, Music2, Mic2, Scissors, Trash2, Wand2 } from 'lucide-react'
+import { Flag, GraduationCap, Music2, Mic2, Pencil, Scissors, Trash2, Wand2 } from 'lucide-react'
 import { Button, Card, Chip, EmptyState, Reveal, Screen, SegmentedControl, TopBar, TwoPane } from '@/ui'
 import { useSettings } from '@/store'
 import type { Song, SongSection } from '@/songs/types'
@@ -49,6 +49,7 @@ function Studio({ song, update, player, mono }: StudioProps) {
   const pos = usePosition(player)
   const run = useRun(player, latency)
   const [mode, setMode] = useState<WaveMode>('seek')
+  const [renaming, setRenaming] = useState(false)
   const [selectedId, setSelectedId] = useState(song.sections[0].id)
   const [pendingA, setPendingA] = useState<number | null>(null)
 
@@ -139,18 +140,24 @@ function Studio({ song, update, player, mono }: StudioProps) {
               Section
               <span className="font-mono text-fg tabular-nums">{fmtTime(selected.start)} to {fmtTime(selected.end)}</span>
             </p>
-            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Name this section">
-              {SECTION_NAMES.map((n) => (
-                <Chip key={n} selected={selected.name === n} onClick={() => rename(n)}>{n}</Chip>
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Choose a section">
+              {sections.map((s) => (
+                <Chip key={s.id} title={`${fmtTime(s.start)} to ${fmtTime(s.end)}`} selected={s.id === selected.id} onClick={() => { setSelectedId(s.id); player.seek(s.start) }}>{s.name}</Chip>
               ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Chip icon={<Pencil />} selected={renaming} onClick={() => setRenaming((v) => !v)}>Rename</Chip>
               {selIdx > 0 && <Chip icon={<Scissors />} onClick={removeMarker}>Merge with previous</Chip>}
               {pState.loop && <Chip icon={<Trash2 />} onClick={() => { player.setLoop(null); setPendingA(null) }}>Clear loop</Chip>}
             </div>
-            {sections.length > 1 && (
-              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Choose a section">
-                {sections.map((s) => (
-                  <Chip key={s.id} selected={s.id === selected.id} onClick={() => { setSelectedId(s.id); player.seek(s.start) }}>{s.name}</Chip>
-                ))}
+            {renaming && (
+              <div className="surface-2 mt-3 rounded-xl p-3">
+                <p className="mb-2 text-micro text-fg-3">Name for this section</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Name this section">
+                  {SECTION_NAMES.map((n) => (
+                    <Chip key={n} selected={selected.name === n} onClick={() => rename(n)}>{n}</Chip>
+                  ))}
+                </div>
               </div>
             )}
           </div>
