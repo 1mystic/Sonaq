@@ -23,7 +23,9 @@ export interface Metronome {
 const LOOKAHEAD_MS = 25
 const SCHEDULE_AHEAD_S = 0.1
 
-function click(time: number, freq: number, vol: number): void {
+interface LiveClick { o: OscillatorNode; g: GainNode }
+
+function click(time: number, freq: number, vol: number): LiveClick {
   const ctx = getAudioContext()
   const o = ctx.createOscillator()
   const g = ctx.createGain()
@@ -39,6 +41,7 @@ function click(time: number, freq: number, vol: number): void {
     o.disconnect()
     g.disconnect()
   }
+  return { o, g }
 }
 
 export function createMetronome(): Metronome {
@@ -54,6 +57,8 @@ export function createMetronome(): Metronome {
   let subIdx = 0
   let cb: ((beat: number, time: number, perfTime: number) => void) | undefined
   const pending: ReturnType<typeof setTimeout>[] = []
+  // clicks are scheduled up to SCHEDULE_AHEAD_S early: stop() must silence the ones already queued
+  const live = new Set<LiveClick>()
 
   const schedule = () => {
     const ctx = getAudioContext()
@@ -61,7 +66,9 @@ export function createMetronome(): Metronome {
       const t = nextTime
       const isDown = beat === 0 && subIdx === 0
       const isBeat = subIdx === 0
-      click(t, isDown ? 1500 : isBeat ? 1000 : 700, isDown ? vol : isBeat ? vol * 0.7 : vol * 0.35)
+      const lc = click(t, isDown ? 1500 : isBeat ? 1000 : 700, isDown ? vol : isBeat ? vol * 0.7 : vol * 0.35)
+      live.add(lc)
+      lc.o.addEventListener('ended', () => live.delete(lc))
       if (cb && (isBeat || reportSubs)) {
         const perf = performance.now() + (t - ctx.currentTime) * 1000
         const b = beat
@@ -106,6 +113,15 @@ export function createMetronome(): Metronome {
       if (timer) clearInterval(timer)
       timer = undefined
       pending.splice(0).forEach(clearTimeout)
+      const now = getAudioContext().currentTime
+      for (const { o, g } of live) {
+        try {
+          g.gain.cancelScheduledValues(now)
+          g.gain.setValueAtTime(0, now)
+          o.stop(now)
+        } catch { /* already stopped */ }
+      }
+      live.clear()
     },
     setBpm(b) {
       bpm = Math.max(20, Math.min(300, b))

@@ -17,6 +17,8 @@ export interface VoxSenseResult {
   /** 0..1, how much to trust this window (voiced fraction, signal quality, input kind) */
   confidence: number
   source: VoxSenseSource
+  /** Vibrato rate in Hz when vibrato is present (Lite only). */
+  vibratoHz?: number
 }
 
 /** The slice of PitchFrame the analysers use. */

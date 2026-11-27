@@ -180,7 +180,9 @@ export function estimateTempo(mono: Float32Array, sr: number, onProgress?: (f: n
   let cnt = 0
   for (let lag = lagMin; lag <= lagMax; lag++) {
     const bpm = (60 * fps) / lag
-    const w = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 120) / 1.1, 2))
+    // perceptual tempo prior: centred near 110 BPM, narrow enough that an eighth-note hat pattern
+    // (2x) or a half-time kick (0.5x) does not beat the true beat period on autocorrelation strength alone
+    const w = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 110) / 0.9, 2))
     const s = (ac[lag] + 0.5 * ac[lag * 2] + 0.25 * ac[lag * 4]) * w
     sum += s
     cnt++
@@ -190,6 +192,9 @@ export function estimateTempo(mono: Float32Array, sr: number, onProgress?: (f: n
     }
   }
   const confidence = Math.min(1, Math.max(0, bestS / ((sum / cnt) * 4)))
+  // Very fast results are usually an eighth-note hat pattern on a slower song (80 BPM reads as 160).
+  // Fold to the half-tempo lag when it carries comparable evidence of its own.
+  if ((60 * fps) / best > 145 && best * 2 <= lagMax * 1.25 && ac[best * 2] >= 0.8 * ac[best]) best *= 2
   // comb refinement around best lag
   const at = (x: number) => {
     const i = Math.floor(x)

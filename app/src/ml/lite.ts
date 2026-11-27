@@ -58,9 +58,10 @@ function modulation(track: number[]): Mod {
   let total = 0
   let vib = 0
   let trill = 0
-  let best = 0
-  let bestF = 0
-  for (let f = 2; f <= 14.01; f += 0.5) {
+  const STEP = 0.25
+  const freqs: number[] = []
+  const pows: number[] = []
+  for (let f = 2; f <= 14.001; f += STEP) {
     let re = 0
     let im = 0
     for (let i = 0; i < n; i++) {
@@ -70,9 +71,25 @@ function modulation(track: number[]): Mod {
       im -= v * Math.sin(ph)
     }
     const p = re * re + im * im
+    freqs.push(f)
+    pows.push(p)
     total += p
-    if (f >= 4 && f <= 8) { vib += p; if (p > best) { best = p; bestF = f } }
+    if (f >= 4 && f <= 8) vib += p
     if (f > 8) trill += p
+  }
+  // strongest line in the 4..8 Hz band, refined with a parabola through its neighbours (the 1 s window is only ~2 Hz wide)
+  let best = 0
+  let bestF = 0
+  let bi = -1
+  for (let i = 0; i < freqs.length; i++) {
+    if (freqs[i] >= 4 && freqs[i] <= 8 && pows[i] > best) { best = pows[i]; bestF = freqs[i]; bi = i }
+  }
+  if (bi > 0 && bi < freqs.length - 1) {
+    const a = Math.sqrt(pows[bi - 1])
+    const b = Math.sqrt(pows[bi])
+    const c = Math.sqrt(pows[bi + 1])
+    const den = a - 2 * b + c
+    if (den < 0) bestF += (0.5 * (a - c)) / den * STEP
   }
   return {
     vibHz: bestF,
@@ -223,5 +240,6 @@ export function analyzeLite(inp: AnalyzeInput): VoxSenseResult {
     strain,
     confidence,
     source: 'lite',
+    vibratoHz: vibrato > 0.25 ? Math.round(mod.vibHz * 100) / 100 : undefined,
   }
 }

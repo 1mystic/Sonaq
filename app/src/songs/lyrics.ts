@@ -43,9 +43,9 @@ export function parseLrc(src: string): TimedLine[] {
 }
 
 export function fmtStamp(t: number): string {
-  const s = Math.max(0, t)
-  const m = Math.floor(s / 60)
-  const sec = s - m * 60
+  const cs = Math.round(Math.max(0, t) * 100) // round once to centiseconds so 59.996 becomes 01:00.00, never 00:60.00
+  const m = Math.floor(cs / 6000)
+  const sec = (cs - m * 6000) / 100
   return `${String(m).padStart(2, '0')}:${sec.toFixed(2).padStart(5, '0')}`
 }
 
@@ -213,6 +213,8 @@ export function detectOnsets(mono: Float32Array, sr: number): Onset[] {
   const flux = new Float32Array(n)
   for (let f = 3; f < n; f++) flux[f] = Math.max(0, e[f] - Math.min(e[f - 2], e[f - 3]))
   const out: Onset[] = []
+  const tOf = (f: number) => round3(((f + 0.5) * hop) / sr) // measured: the flux peak frame lags the true onset by ~1.5 hops, so this is unbiased
+  let lastF = -1e9
   const gap = 8 // 80 ms
   const W = 50
   for (let f = 3; f < n - 1; f++) {
@@ -223,8 +225,9 @@ export function detectOnsets(mono: Float32Array, sr: number): Onset[] {
     for (let k = Math.max(0, f - W); k < Math.min(n, f + W); k++) { mean += flux[k]; c++ }
     if (v < mean / c * 1.6 + 0.4) continue
     const last = out[out.length - 1]
-    if (last && f - last.t / (hop / sr) < gap) { if (v > last.s) { last.t = round3(((f - 1) * hop) / sr); last.s = v } continue }
-    out.push({ t: round3(((f - 1) * hop) / sr), s: v })
+    if (last && f - lastF < gap) { if (v > last.s) { last.t = tOf(f); last.s = v; lastF = f } continue }
+    out.push({ t: tOf(f), s: v })
+    lastF = f
   }
   return out
 }
