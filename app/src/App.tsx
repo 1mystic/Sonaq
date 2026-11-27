@@ -2,7 +2,7 @@
    each path below MUST default-export a React component. HashRouter = works in Capacitor (file://). */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, Piano, Play, Flame, Sun, Moon, Settings, Mic, LayoutGrid, Palette } from 'lucide-react'
+import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Globe2, Piano, Play, Flame, Sun, Moon, Settings, Mic, Music2, LayoutGrid, Palette } from 'lucide-react'
 import { BottomNav, PageTransition, RecordTipsProvider, Sheet, Sidebar, ToastProvider, Toaster } from '@/ui'
 import { Logo } from '@/brand'
 import { useUser, useProgress, useStreak, useSettings, applyTheme, applyAppearance } from '@/store'
@@ -40,13 +40,14 @@ const LyricsStudio = lazy(() => import('@/screens/songs/LyricsStudio'))
 /** Primary destinations: the sidebar's first group and the phone bottom nav (plus a More sheet). */
 const NAV = [
   { to: '/', icon: <HomeIcon size={22} strokeWidth={1.75} />, label: 'Home', end: true },
-  { to: '/practice', icon: <Dumbbell size={22} strokeWidth={1.75} />, label: 'Practice' },
-  { to: '/learn', icon: <BookOpen size={22} strokeWidth={1.75} />, label: 'Learn' },
-  { to: '/studio', icon: <Mic size={22} strokeWidth={1.75} />, label: 'Studio', match: ['/archive', '/songs'] },
+  { to: '/studio', icon: <Mic size={22} strokeWidth={1.75} />, label: 'Studio', match: ['/archive', '/voice-map'] },
+  { to: '/songs', icon: <Music2 size={22} strokeWidth={1.75} />, label: 'Songs' },
+  { to: '/practice', icon: <Dumbbell size={22} strokeWidth={1.75} />, label: 'Practice', match: ['/exercise', '/session'] },
 ]
 const I = { size: 20, strokeWidth: 1.75 }
 /** Explore group (sidebar) = the top of the phone More sheet. */
 const EXPLORE = [
+  { to: '/learn', icon: <BookOpen {...I} />, label: 'Learn', match: ['/lesson'] },
   { to: '/tracks', icon: <RouteIcon {...I} />, label: 'Career tracks' },
   { to: '/languages', icon: <Globe2 {...I} />, label: 'World Voice' },
   { to: '/instruments', icon: <Piano {...I} />, label: 'Instruments and tools' },
