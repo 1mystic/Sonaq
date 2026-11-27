@@ -5,8 +5,7 @@ import { Reveal, Screen, TopBar } from '@/ui'
 export function ToolShell({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
   return (
     <Screen>
-      <TopBar title={title} backTo={'/instruments'} />
-      {lead && <Reveal><p className="mt-1 max-w-[60ch] text-meta text-fg-2">{lead}</p></Reveal>}
+      <TopBar title={title} backTo={'/instruments'} subtitle={lead} />
       <div className="mt-4">{children}</div>
     </Screen>
   )

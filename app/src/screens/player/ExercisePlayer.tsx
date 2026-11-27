@@ -111,7 +111,9 @@ export default function ExercisePlayer({ exercise, onDone, onExit, embedded, pos
                   <p className="text-meta text-fg-2 text-right font-mono">{positionLabel ?? ''}</p>
                 </header>
                 <Meter value={progress} label="Exercise progress" className="mt-1 mb-6 h-1" />
-                <Runner key={attempt} exercise={exercise} tapOnly={tapOnly} onFinish={onFinish} onProgress={setProgress} />
+                <div className="flex flex-1 flex-col lg:justify-center lg:pb-16 lg:[&>div]:flex-none">
+                  <Runner key={attempt} exercise={exercise} tapOnly={tapOnly} onFinish={onFinish} onProgress={setProgress} />
+                </div>
               </>
             )}
             {phase === 'results' && run && (

@@ -185,7 +185,7 @@ export function LiveTrace({ getFrames, targets, curve, minMidi, maxMidi, height 
   const tall = typeof window !== 'undefined' && window.innerWidth >= 768
   return (
     <div className="border-line surface-1 shadow-e1 overflow-hidden rounded-2xl border">
-      <PitchTrace frames={getFrames()} targets={targets} curve={curve} now={now} minMidi={minMidi} maxMidi={maxMidi} height={tall ? Math.round(height * 1.3) : height} windowMs={windowMs} />
+      <PitchTrace frames={getFrames()} targets={targets} curve={curve} now={now} minMidi={minMidi} maxMidi={maxMidi} height={tall ? Math.round(Math.min(440, Math.max(height * 1.3, window.innerHeight * 0.4))) : height} windowMs={windowMs} />
     </div>
   )
 }

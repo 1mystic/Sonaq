@@ -128,7 +128,7 @@ export default function Practice() {
                 <ListRow
                   thumb={{ kind: 'icon', icon: categoryIcon(e.category) }}
                   title={e.title}
-                  subtitle={`Level ${e.level} · ${mins(e.durationSec)} min · ${SKILL_LABEL[e.skills[0]]}`}
+                  subtitle={`${SKILL_LABEL[e.skills[0]]} · L${e.level} · ${mins(e.durationSec)}m`}
                   onPress={() => nav(`/exercise/${e.id}`)}
                   onPlay={() => nav(`/exercise/${e.id}`)}
                   playLabel={`Start ${e.title}`}
