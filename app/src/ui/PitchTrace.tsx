@@ -15,13 +15,15 @@ export interface PitchTraceProps {
   className?: string
 }
 
-const RULER_W = 48
 const NOW_FRAC = 0.7
+
+const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n))
 
 export function PitchTrace({ frames, targets = [], curve, now, windowMs = 6000, minMidi, maxMidi, height = 280, className }: PitchTraceProps) {
   const wrap = useRef<HTMLDivElement>(null)
   const cvs = useRef<HTMLCanvasElement>(null)
   const [width, setWidth] = useState(0)
+  const [themeKey, setThemeKey] = useState(0)
 
   useEffect(() => {
     const el = wrap.current
@@ -31,6 +33,15 @@ export function PitchTrace({ frames, targets = [], curve, now, windowMs = 6000, 
     setWidth(el.clientWidth)
     return () => ro.disconnect()
   }, [])
+
+  // theme changes: re-read tokens
+  useEffect(() => {
+    const mo = new MutationObserver(() => setThemeKey((k) => k + 1))
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-contrast'] })
+    return () => mo.disconnect()
+  }, [])
+
+  const colors = useRef<{ key: number; c: Record<string, string>; mono: string; light: boolean } | null>(null)
 
   useEffect(() => {
     const canvas = cvs.current
@@ -43,25 +54,39 @@ export function PitchTrace({ frames, targets = [], curve, now, windowMs = 6000, 
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const cs = getComputedStyle(canvas)
-    const v = (n: string) => cs.getPropertyValue(n).trim() || '#fff'
-    const c = {
-      ok: v('--color-ok'), near: v('--color-near'), off: v('--color-off'),
-      ember: v('--color-ember'), flare: v('--color-flare'), violet: v('--color-violet'),
-      fg: v('--color-fg'), fg2: v('--color-fg-2'), fg3: v('--color-fg-3'),
-      ink850: v('--color-ink-850'), ink800: v('--color-ink-800'), ink950: v('--color-ink-950'),
-      line: v('--color-line'), lineStrong: v('--color-line-strong'),
+
+    if (!colors.current || colors.current.key !== themeKey) {
+      const cs = getComputedStyle(canvas)
+      const v = (n: string, fb = '#888') => cs.getPropertyValue(n).trim() || fb
+      const root = document.documentElement
+      colors.current = {
+        key: themeKey,
+        light: root.dataset.theme === 'light' || root.classList.contains('light'),
+        mono: v('--font-mono', 'ui-monospace, monospace'),
+        c: {
+          ok: v('--color-ok'), near: v('--color-near'), off: v('--color-off'),
+          ember: v('--color-ember'), flare: v('--color-flare'), accent: v('--color-violet'),
+          fg: v('--color-fg', '#fff'), fg2: v('--color-fg-2'), fg3: v('--color-fg-3'),
+          ink850: v('--color-ink-850', '#131519'), ink800: v('--color-ink-800', '#1a1d22'), ink950: v('--color-ink-950', '#08090c'),
+          line: v('--color-line'), lineStrong: v('--color-line-strong'),
+        },
+      }
     }
-    const mono = v('--font-mono') || 'monospace'
+    const { c, mono, light } = colors.current
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const tNow = performance.now()
+
     const W = width, H = height
     const rows = maxMidi - minMidi + 1
     const rowH = H / rows
-    const plotL = RULER_W
-    const plotW = W - RULER_W
+    const G = clamp(Math.round(H * 0.2), 44, 60)          // gutter width
+    const labelW = G >= 52 ? 22 : 18
+    const keyL = labelW, keyW = G - labelW - 4
+    const plotL = G
+    const plotW = W - G
     const yOf = (m: number) => (maxMidi + 0.5 - m) * rowH
     const xOf = (t: number) => plotL + plotW * NOW_FRAC + ((t - now) / windowMs) * plotW
-    const accentGrad = ctx.createLinearGradient(plotL, 0, W, 0)
-    accentGrad.addColorStop(0, c.ember); accentGrad.addColorStop(0.52, c.flare); accentGrad.addColorStop(1, c.violet)
+    const nx = xOf(now)
 
     ctx.clearRect(0, 0, W, H)
     ctx.fillStyle = c.ink850
@@ -69,99 +94,242 @@ export function PitchTrace({ frames, targets = [], curve, now, windowMs = 6000, 
 
     const activeTarget = targets.find((t) => now >= t.start && now <= t.end)
     const activeMidi = activeTarget?.midi
-
-    // grid + black-key shading
-    for (let m = minMidi; m <= maxMidi; m++) {
-      const y = yOf(m) - rowH / 2
-      if (isBlack(m)) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(plotL, y, plotW, rowH) }
-      ctx.strokeStyle = m % 12 === 0 ? c.lineStrong : c.line
-      ctx.lineWidth = 1
-      ctx.beginPath(); ctx.moveTo(plotL, y + rowH); ctx.lineTo(W, y + rowH); ctx.stroke()
+    const voiced = frames.filter((f) => f.midi != null && f.t <= now && f.t >= now - windowMs * NOW_FRAC - 200)
+    let last: PitchFrame | null = null
+    for (let i = frames.length - 1; i >= 0; i--) {
+      const f = frames[i]
+      if (f.midi != null && f.t <= now) { last = f; break }
     }
+    const headLive = !!last && now - last.t < 400
+    const sungMidi = headLive && last && last.midi != null ? Math.round(last.midi) : null
 
-    // targets (highway)
+    // ---- lane ----
     ctx.save()
     ctx.beginPath(); ctx.rect(plotL, 0, plotW, H); ctx.clip()
+    for (let m = minMidi; m <= maxMidi; m++) {
+      const y = yOf(m) - rowH / 2
+      if (isBlack(m)) { ctx.globalAlpha = 0.035; ctx.fillStyle = c.fg; ctx.fillRect(plotL, y, plotW, rowH); ctx.globalAlpha = 1 }
+    }
+    ctx.lineWidth = 1
+    for (let m = minMidi; m <= maxMidi; m++) {
+      const y = Math.round(yOf(m) + rowH / 2) + 0.5
+      const isC = m % 12 === 0
+      const isT = targets.some((t) => t.midi === m && t.end >= now - windowMs * NOW_FRAC && t.start <= now + windowMs * (1 - NOW_FRAC))
+      ctx.strokeStyle = isC || isT ? c.lineStrong : c.line
+      ctx.globalAlpha = isC || isT ? 1 : 0.55
+      ctx.beginPath(); ctx.moveTo(plotL, y); ctx.lineTo(W, y); ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+
+    // time ticks
+    const tickMs = windowMs > 8000 ? 2000 : 1000
+    ctx.strokeStyle = c.line; ctx.globalAlpha = 0.5
+    for (let t = Math.floor((now - windowMs * NOW_FRAC) / tickMs) * tickMs; t < now + windowMs * (1 - NOW_FRAC); t += tickMs) {
+      const x = Math.round(xOf(t)) + 0.5
+      if (x < plotL || x > W) continue
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 5); ctx.moveTo(x, H - 5); ctx.lineTo(x, H); ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+
+    // ---- targets ----
+    const barH = clamp(rowH * 0.78, 8, 26)
     for (const t of targets) {
       const x1 = xOf(t.start), x2 = xOf(t.end)
       if (x2 < plotL || x1 > W) continue
-      const bandH = rowH * 0.5
       const y = yOf(t.midi)
-      ctx.fillStyle = 'rgba(255,255,255,0.06)'
-      roundRect(ctx, x1, y - bandH / 2, x2 - x1, bandH, bandH / 2); ctx.fill()
-      const barH = Math.max(8, rowH * 0.34)
-      ctx.globalAlpha = 0.35
-      ctx.fillStyle = accentGrad
-      roundRect(ctx, x1, y - barH / 2, x2 - x1, barH, barH / 2); ctx.fill()
+      const w = Math.max(6, x2 - x1 - 2)
+      const isActive = t === activeTarget
+      const upcoming = t.start > now
+      const g = ctx.createLinearGradient(x1, 0, x1 + w, 0)
+      g.addColorStop(0, c.accent); g.addColorStop(1, c.ember)
+      ctx.save()
+      if (isActive) { ctx.shadowColor = c.accent; ctx.shadowBlur = reduced ? 10 : 12 + Math.sin(tNow / 380) * 4 }
+      else { ctx.shadowColor = c.accent; ctx.shadowBlur = 6 }
+      ctx.globalAlpha = isActive ? 0.95 : upcoming ? 0.5 : 0.65
+      ctx.fillStyle = g
+      roundRect(ctx, x1, y - barH / 2, w, barH, barH / 2); ctx.fill()
+      ctx.restore()
+      // top sheen
+      ctx.globalAlpha = 0.28; ctx.fillStyle = '#fff'
+      roundRect(ctx, x1 + barH * 0.3, y - barH / 2 + 1.5, Math.max(0, w - barH * 0.6), barH * 0.3, barH * 0.15); ctx.fill()
       ctx.globalAlpha = 1
-      if (t.label && x2 - x1 > 28) {
-        ctx.fillStyle = c.fg2; ctx.font = `600 10px ${mono}`; ctx.textBaseline = 'middle'
-        ctx.fillText(t.label, Math.max(x1 + 8, plotL + 4), y - barH / 2 - 8)
+      if (isActive) {
+        ctx.strokeStyle = c.accent; ctx.globalAlpha = 0.35; ctx.lineWidth = 2
+        roundRect(ctx, x1 - 3, y - barH / 2 - 3, w + 6, barH + 6, barH / 2 + 3); ctx.stroke()
+        ctx.globalAlpha = 1
+      }
+      const name = t.label ?? (isActive ? midiToNote(t.midi) : '')
+      if (name && w > 30 && barH >= 14) {
+        ctx.fillStyle = light ? '#3a2a1c' : '#2a1d12'
+        ctx.font = `700 ${Math.min(11, barH - 6)}px ${mono}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'
+        ctx.fillText(name, Math.max(x1 + barH * 0.5, plotL + 6), y + 0.5)
+      } else if (name && w > 30) {
+        ctx.fillStyle = c.fg2; ctx.font = `600 10px ${mono}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'
+        ctx.fillText(name, Math.max(x1 + 4, plotL + 4), y - barH / 2 - 7)
       }
     }
     // reference curve
     if (curve && curve.length > 1) {
-      ctx.strokeStyle = c.fg3; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); ctx.beginPath()
+      ctx.strokeStyle = c.fg3; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); ctx.lineCap = 'round'; ctx.beginPath()
       curve.forEach((p, i) => { const x = xOf(p.t), y = yOf(p.midi); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) })
       ctx.stroke(); ctx.setLineDash([])
     }
-    // now line
-    const nx = xOf(now)
-    ctx.strokeStyle = c.lineStrong; ctx.lineWidth = 1
-    ctx.beginPath(); ctx.moveTo(nx, 0); ctx.lineTo(nx, H); ctx.stroke()
 
-    // voice trace
+    // ---- playhead ----
+    const ph = ctx.createLinearGradient(nx - 7, 0, nx + 7, 0)
+    ph.addColorStop(0, 'rgba(0,0,0,0)'); ph.addColorStop(0.5, c.accent); ph.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.globalAlpha = 0.18; ctx.fillStyle = ph; ctx.fillRect(nx - 7, 0, 14, H)
+    ctx.globalAlpha = 0.7; ctx.fillStyle = c.accent; ctx.fillRect(nx - 0.5, 0, 1, H)
+    ctx.globalAlpha = 1
+    ctx.beginPath(); ctx.moveTo(nx - 5, 0); ctx.lineTo(nx + 5, 0); ctx.lineTo(nx, 7); ctx.closePath()
+    ctx.fillStyle = c.accent; ctx.fill()
+
+    // ---- voice line ----
     const color = (cents: number) => { const a = Math.abs(cents); return a <= 15 ? c.ok : a <= 35 ? c.near : c.off }
-    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
-    let prev: PitchFrame | null = null
-    let last: PitchFrame | null = null
-    for (const f of frames) {
-      if (f.midi == null || f.t < now - windowMs * NOW_FRAC - 200 || f.t > now) { prev = null; continue }
-      if (prev && prev.midi != null && f.t - prev.t < 200) {
-        const x0 = xOf(prev.t), y0 = yOf(prev.midi), x1 = xOf(f.t), y1 = yOf(f.midi)
-        ctx.strokeStyle = color(f.cents)
-        ctx.beginPath(); ctx.moveTo(x0, y0)
-        ctx.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2)
-        ctx.lineTo(x1, y1); ctx.stroke()
+    const maxAge = windowMs * NOW_FRAC + 200
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    let run: PitchFrame[] = []
+    const flush = () => {
+      const n = run.length
+      if (n >= 2) {
+        const pt = (f: PitchFrame) => [xOf(f.t), yOf(f.midi as number)] as const
+        for (let i = 0; i < n; i++) {
+          const f = run[i]
+          const [px, py] = pt(f)
+          const [ax, ay] = i > 0 ? pt(run[i - 1]) : [px, py]
+          const [bx, by] = i < n - 1 ? pt(run[i + 1]) : [px, py]
+          const sx = i > 0 ? (ax + px) / 2 : px, sy = i > 0 ? (ay + py) / 2 : py
+          const ex = i < n - 1 ? (px + bx) / 2 : px, ey = i < n - 1 ? (py + by) / 2 : py
+          const age = clamp((now - f.t) / maxAge, 0, 1)
+          ctx.globalAlpha = 0.3 + 0.7 * (1 - age)
+          ctx.strokeStyle = color(f.cents)
+          ctx.lineWidth = 2 + clamp(f.rms * 6, 0, 1) * 3.5
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(px, py, ex, ey); ctx.stroke()
+        }
+        ctx.globalAlpha = 1
       }
-      prev = f; last = f
+      run = []
     }
+    for (const f of voiced) {
+      const p = run[run.length - 1]
+      if (p && f.t - p.t > 200) flush()
+      run.push(f)
+    }
+    flush()
+
+    // head dot
+    if (headLive && last && last.midi != null) {
+      const col = color(last.cents)
+      const hy = yOf(last.midi)
+      const pulse = reduced ? 0 : Math.sin(tNow / 260) * 1.5
+      ctx.save()
+      ctx.shadowColor = col; ctx.shadowBlur = reduced ? 8 : 14 + pulse * 2
+      ctx.fillStyle = col
+      ctx.beginPath(); ctx.arc(nx, hy, 5.5 + pulse * 0.4, 0, Math.PI * 2); ctx.fill()
+      ctx.restore()
+      ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.85
+      ctx.beginPath(); ctx.arc(nx, hy, 2, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
+
+      const cents = Math.round(last.cents)
+      const txt = `${last.note ?? midiToNote(last.midi)} ${cents > 0 ? '+' : ''}${cents}`
+      ctx.font = `700 12px ${mono}`
+      const bw = ctx.measureText(txt).width + 22, bh = 24
+      const bx = clamp(nx - bw / 2, plotL + 4, W - bw - 4)
+      let by = hy - bh - 12
+      if (by < 4) by = hy + 12
+      by = clamp(by, 4, H - bh - 4)
+      ctx.save()
+      ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3
+      ctx.fillStyle = c.ink800
+      roundRect(ctx, bx, by, bw, bh, 12); ctx.fill()
+      ctx.restore()
+      ctx.strokeStyle = col; ctx.lineWidth = 1.25
+      roundRect(ctx, bx, by, bw, bh, 12); ctx.stroke()
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx + 11, by + bh / 2, 3, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = c.fg; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'
+      ctx.fillText(txt, bx + 18, by + bh / 2 + 0.5)
+    }
+
+    // empty state
+    if (!voiced.length && !headLive) {
+      const cx = plotL + plotW / 2, cy = H / 2 - 10
+      const br = reduced ? 1 : 1 + Math.sin(tNow / 700) * 0.06
+      ctx.save()
+      ctx.translate(cx, cy); ctx.scale(br, br)
+      ctx.strokeStyle = c.accent; ctx.fillStyle = c.accent
+      ctx.globalAlpha = reduced ? 0.8 : 0.65 + Math.sin(tNow / 700) * 0.2
+      ctx.lineWidth = 2; ctx.lineCap = 'round'
+      roundRect(ctx, -5, -13, 10, 18, 5); ctx.fill()
+      ctx.beginPath(); ctx.arc(0, -2, 10, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, 14); ctx.moveTo(-5, 14); ctx.lineTo(5, 14); ctx.stroke()
+      ctx.restore()
+      ctx.globalAlpha = 1
+      ctx.fillStyle = c.fg2; ctx.font = `500 13px ${mono}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillText('Sing to see your pitch', cx, cy + 34); ctx.textAlign = 'left'
+    }
+
+    // edge fade
+    for (const top of [true, false]) {
+      const fh = Math.min(26, H * 0.12)
+      const g = ctx.createLinearGradient(0, top ? 0 : H, 0, top ? fh : H - fh)
+      g.addColorStop(0, c.ink850); g.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.globalAlpha = 0.85; ctx.fillStyle = g
+      ctx.fillRect(plotL, top ? 0 : H - fh, plotW, fh)
+    }
+    ctx.globalAlpha = 1
     ctx.restore()
 
-    // ruler
+    // ---- keyboard gutter ----
+    ctx.fillStyle = c.ink800; ctx.fillRect(0, 0, G, H)
+    const kTop = light ? '#ffffff' : '#f3efeb', kBot = light ? '#efebe7' : '#d9d3cd'
     for (let m = minMidi; m <= maxMidi; m++) {
       const y = yOf(m) - rowH / 2
       const black = isBlack(m)
-      const isActive = m === activeMidi
-      ctx.fillStyle = isActive ? accentGrad : black ? c.ink950 : c.fg
-      if (isActive) { ctx.fillStyle = c.flare }
-      ctx.fillRect(0, y + 0.5, black ? RULER_W * 0.7 : RULER_W - 1, rowH - 1)
-      const label = !black && (rowH >= 14 || m % 12 === 0)
-      if (label || isActive) {
-        ctx.fillStyle = isActive ? c.fg : black ? c.fg2 : c.ink950
-        ctx.font = `600 ${Math.min(10, Math.max(8, rowH - 3))}px ${mono}`
-        ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
-        ctx.fillText(midiToNote(m), RULER_W - 5, y + rowH / 2)
-        ctx.textAlign = 'left'
+      if (!black) {
+        const isAct = m === sungMidi || m === activeMidi
+        const g = ctx.createLinearGradient(keyL, 0, keyL + keyW, 0)
+        if (isAct) { g.addColorStop(0, c.accent); g.addColorStop(1, c.ember) } else { g.addColorStop(0, kBot); g.addColorStop(0.35, kTop); g.addColorStop(1, kBot) }
+        ctx.save()
+        if (isAct) { ctx.shadowColor = c.accent; ctx.shadowBlur = reduced ? 6 : 10 }
+        ctx.fillStyle = g
+        roundRect(ctx, keyL, y + 0.5, keyW, rowH - 1, Math.min(3, rowH / 3)); ctx.fill()
+        ctx.restore()
       }
     }
-
-    // bubble
-    if (last && last.midi != null && now - last.t < 400) {
-      const col = color(last.cents)
-      const cents = Math.round(last.cents)
-      const txt = `${last.note ?? midiToNote(last.midi)} ${cents > 0 ? '+' : ''}${cents}¢`
-      ctx.font = `700 12px ${mono}`
-      const bw = ctx.measureText(txt).width + 20, bh = 24
-      const by = Math.max(2, Math.min(H - bh - 2, yOf(last.midi) - bh - 10))
-      const bx = Math.max(plotL + 2, Math.min(W - bw - 2, nx - bw / 2))
-      ctx.fillStyle = c.ink800; ctx.strokeStyle = col; ctx.lineWidth = 1.5
-      roundRect(ctx, bx, by, bw, bh, 12); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = c.fg; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'
-      ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 0.5); ctx.textAlign = 'left'
-      ctx.fillStyle = col
-      ctx.beginPath(); ctx.arc(nx, yOf(last.midi), 5, 0, Math.PI * 2); ctx.fill()
+    // white-key separators (between adjacent naturals)
+    ctx.strokeStyle = 'rgba(60,45,35,0.22)'; ctx.lineWidth = 1
+    for (let m = minMidi; m < maxMidi; m++) {
+      if (!isBlack(m) && !isBlack(m + 1)) {
+        const y = Math.round(yOf(m) - rowH / 2) + 0.5
+        ctx.beginPath(); ctx.moveTo(keyL + 1, y); ctx.lineTo(keyL + keyW - 1, y); ctx.stroke()
+      }
     }
+    // black keys
+    for (let m = minMidi; m <= maxMidi; m++) {
+      if (!isBlack(m)) continue
+      const y = yOf(m) - rowH / 2
+      const isAct = m === sungMidi || m === activeMidi
+      const bh = Math.max(3, rowH * 0.78), bw = keyW * 0.62
+      ctx.save()
+      ctx.shadowColor = isAct ? c.accent : 'rgba(0,0,0,0.35)'; ctx.shadowBlur = isAct ? (reduced ? 6 : 10) : 3; ctx.shadowOffsetY = isAct ? 0 : 1
+      const g = ctx.createLinearGradient(0, y, 0, y + rowH)
+      if (isAct) { g.addColorStop(0, c.accent); g.addColorStop(1, c.flare) } else { g.addColorStop(0, '#3a3d45'); g.addColorStop(1, '#14161a') }
+      ctx.fillStyle = g
+      roundRect(ctx, keyL, y + (rowH - bh) / 2, bw, bh, Math.min(3, bh / 2)); ctx.fill()
+      ctx.restore()
+    }
+    // gutter edge
+    ctx.fillStyle = c.line; ctx.fillRect(G - 1, 0, 1, H)
+    // labels at each C (and the active note)
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
+    for (let m = minMidi; m <= maxMidi; m++) {
+      const act = m === sungMidi || m === activeMidi
+      if (m % 12 !== 0 && !(act && !isBlack(m) && rowH >= 12)) continue
+      ctx.fillStyle = act ? c.fg : c.fg2
+      ctx.font = `${act ? 700 : 600} ${clamp(Math.round(rowH - 2), 9, 11)}px ${mono}`
+      ctx.fillText(midiToNote(m), labelW - 3, yOf(m) + 0.5)
+    }
+    ctx.textAlign = 'left'
   })
 
   const lastF = [...frames].reverse().find((f) => f.midi != null && now - f.t < 400)
