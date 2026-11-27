@@ -1,5 +1,5 @@
 /* Logical parent of a route, used by BackButton when there is no in-app history to pop. */
-const TOP = new Set(['/settings', '/profile', '/tracks', '/languages', '/instruments', '/studio', '/practice', '/learn', '/auth', '/brand', '/session', '/onboarding', '/songs', '/archive'])
+const TOP = new Set(['/settings', '/profile', '/tracks', '/instruments', '/studio', '/practice', '/learn', '/auth', '/brand', '/session', '/onboarding', '/songs', '/archive'])
 
 export function parentOf(pathname: string): string {
   const p = pathname.replace(/\/+$/, '') || '/'
@@ -7,6 +7,7 @@ export function parentOf(pathname: string): string {
   if (p === '/songs' || p === '/archive') return '/studio'
   if (/^\/songs\/[^/]+\/(learn|lyrics)$/.test(p)) return p.replace(/\/(learn|lyrics)$/, '')
   if (p === '/voice-map') return '/profile'
+  if (p === '/languages') return '/learn'
   if (TOP.has(p)) return '/'
   if (p.startsWith('/lesson/')) return '/learn'
   if (p.startsWith('/exercise/')) return '/practice'

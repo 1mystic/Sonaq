@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Play } from 'lucide-react'
-import { Card, ProgressBar, Reveal, PageHeader, Screen, SectionHeader, Stagger } from '@/ui'
-import { allLessons, lessonModules } from '@/content'
+import { ChevronRight, Globe2, Play } from 'lucide-react'
+import { Card, LangBadge, ProgressBar, Reveal, PageHeader, Screen, SectionHeader, Stagger } from '@/ui'
+import { allLessons, languagePacks, lessonModules } from '@/content'
 import { CARD_HOVER } from '../core/fx'
 import { cn } from '@/ui'
 import { iconByName } from './icons'
@@ -61,6 +61,21 @@ export default function Learn() {
             )
           })}
         </Stagger>
+      </Reveal>
+
+      <Reveal className="mt-8">
+        <SectionHeader title="World Voice" />
+        <button type="button" onClick={() => nav('/languages')} className={cn('surface-1 flex w-full flex-col gap-4 rounded-xl border border-transparent p-5 text-left sm:flex-row sm:items-center sm:gap-6', CARD_HOVER)}>
+          <span className="bg-accent inline-flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-glow" aria-hidden><Globe2 className="size-6" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-body font-semibold">Sing beyond your mother tongue</span>
+            <span className="mt-1 block text-meta text-fg-2">{languagePacks.length} language packs with pure vowels, rolled r's, tones and aspirated consonants. Each one widens your articulation and carries over to every song.</span>
+            <span className="mt-3 flex flex-wrap gap-1.5" aria-hidden>
+              {languagePacks.slice(0, 8).map((l) => <LangBadge key={l.code} code={l.code} size="sm" />)}
+            </span>
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-meta font-semibold text-fg-2">Explore languages<ChevronRight className="size-4" aria-hidden /></span>
+        </button>
       </Reveal>
     </Screen>
   )

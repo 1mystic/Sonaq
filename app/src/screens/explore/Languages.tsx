@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Card, LangBadge, Reveal, Screen, SectionHeader, Stagger, PageHeader, cn } from '@/ui'
+import { Card, LangBadge, Reveal, Screen, SectionHeader, Stagger, TopBar, cn } from '@/ui'
 import { CARD_HOVER } from '../core/fx'
 import { languagePacks } from '@/content'
 
@@ -9,7 +9,7 @@ export default function Languages() {
   const nav = useNavigate()
   return (
     <Screen>
-      <PageHeader title="World Voice" />
+      <TopBar title="World Voice" backTo="/learn" />
       <Reveal><Card variant="hero" className="mt-4 lg:max-w-[820px]">
         <p className="text-meta text-fg-2">Sing beyond your mother tongue</p>
         <h2 className="mt-1 text-title font-bold">Foreign sounds build a whole voice</h2>
