@@ -90,8 +90,20 @@ export function BackButton({ to, onClick, className }: { to?: string; onClick?: 
 }
 
 /* ---------------- TopBar ---------------- */
-export interface TopBarProps { title: string; /** Show the back arrow (default true). */ back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; className?: string }
-export function TopBar({ title, back = true, onBack, backTo, action, className }: TopBarProps) {
+export interface TopBarProps { title: string; /** Show the back arrow (default true). */ back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; /** Optional pills/meta rendered under the title, aligned to the title column. */ meta?: ReactNode; className?: string }
+export function TopBar({ title, back = true, onBack, backTo, action, meta, className }: TopBarProps) {
+  if (meta) {
+    return (
+      <header className={cn('flex items-start gap-3 py-2', className)}>
+        {back && <BackButton to={backTo} onClick={onBack} />}
+        <div className="min-w-0 flex-1 pt-0.5">
+          <h1 className="line-clamp-2 text-section font-semibold leading-snug lg:text-title">{title}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div>
+        </div>
+        {action && <div className="flex shrink-0 justify-end">{action}</div>}
+      </header>
+    )
+  }
   return (
     <header className={cn('flex h-14 items-center gap-3 lg:h-16', className)}>
       {back && <BackButton to={backTo} onClick={onBack} />}

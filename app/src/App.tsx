@@ -34,6 +34,8 @@ const Archive = lazy(() => import('@/screens/archive/Archive'))
 const ArchiveDetail = lazy(() => import('@/screens/archive/ArchiveDetail'))
 const Songs = lazy(() => import('@/screens/songs/Songs'))
 const SongDetail = lazy(() => import('@/screens/songs/SongDetail'))
+const SongLearn = lazy(() => import('@/screens/songs/SongLearn'))
+const LyricsStudio = lazy(() => import('@/screens/songs/LyricsStudio'))
 
 /** Primary destinations: the sidebar's first group and the phone bottom nav (plus a More sheet). */
 const NAV = [
@@ -260,6 +262,8 @@ function Shell() {
           <Route path="/archive/:id" element={<ArchiveDetail />} />
           <Route path="/songs" element={<Songs />} />
           <Route path="/songs/:id" element={<SongDetail />} />
+          <Route path="/songs/:id/learn" element={<SongLearn />} />
+          <Route path="/songs/:id/lyrics" element={<LyricsStudio />} />
           <Route path="*" element={<FallbackRoute />} />
         </Routes>
         </PageTransition>

@@ -5,6 +5,7 @@ export function parentOf(pathname: string): string {
   const p = pathname.replace(/\/+$/, '') || '/'
   if (p === '/') return '/'
   if (p === '/songs' || p === '/archive') return '/studio'
+  if (/^\/songs\/[^/]+\/(learn|lyrics)$/.test(p)) return p.replace(/\/(learn|lyrics)$/, '')
   if (p === '/voice-map') return '/profile'
   if (TOP.has(p)) return '/'
   if (p.startsWith('/lesson/')) return '/learn'

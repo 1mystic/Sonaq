@@ -1,18 +1,16 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { Flag, Music2, Scissors, Trash2, Wand2 } from 'lucide-react'
-import { Badge, Button, Card, Chip, EmptyState, Reveal, Screen, SegmentedControl, TopBar, TwoPane } from '@/ui'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Flag, GraduationCap, Music2, Mic2, Scissors, Trash2, Wand2 } from 'lucide-react'
+import { Button, Card, Chip, EmptyState, Reveal, Screen, SegmentedControl, TopBar, TwoPane } from '@/ui'
 import { useSettings } from '@/store'
-import { contourToNotes, notesToPhrases } from '@/songs/dsp'
 import type { Song, SongSection } from '@/songs/types'
 import { CoverList } from './CoverList'
-import { LearnPath } from './LearnPath'
-import { LyricsEditor } from './LyricsEditor'
 import { ReferencePanel } from './ReferencePanel'
 import { Transport, usePlayerState } from './Transport'
 import { Waveform, type WaveMode } from './Waveform'
 import { SECTION_NAMES, fmtTime } from './format'
 import { usePosition, useRun, useSongPlayer } from './useStudio'
+import { SongMeta, learnSummary } from './SongLearn'
 
 export default function SongDetail() {
   const { id } = useParams()
@@ -44,9 +42,8 @@ interface StudioProps {
   buffer: AudioBuffer | null
 }
 
-function Studio({ song, update, player, mono, buffer }: StudioProps) {
-  const [coverKey, setCoverKey] = useState(0)
-  const [coverReq, setCoverReq] = useState(0)
+function Studio({ song, update, player, mono }: StudioProps) {
+  const nav = useNavigate()
   const latency = useSettings((s) => s.latencyOffsetMs)
   const pState = usePlayerState(player)
   const pos = usePosition(player)
@@ -55,8 +52,6 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
   const [selectedId, setSelectedId] = useState(song.sections[0].id)
   const [pendingA, setPendingA] = useState<number | null>(null)
 
-  const contour = song.referenceContour
-  const phrases = useMemo(() => (contour ? notesToPhrases(contourToNotes(contour.track, contour.hz)) : []), [contour])
   const sections = song.sections
   const selected = sections.find((s) => s.id === selectedId) ?? sections[0]
   const selIdx = sections.findIndex((s) => s.id === selected.id)
@@ -177,10 +172,6 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
           />
         </Card>
       </Reveal>
-
-      <Reveal>
-        <LyricsEditor song={song} update={update} player={player} state={pState} position={pos} phrases={phrases} />
-      </Reveal>
     </div>
   )
 
@@ -197,19 +188,16 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
           onTranspose={setTranspose}
         />
       </Reveal>
-      <CoverList songId={song.id} refreshKey={coverKey} />
+      <Reveal>
+        <LearnCard song={song} />
+      </Reveal>
+      <CoverList songId={song.id} refreshKey={0} />
     </>
   )
 
   return (
     <Screen>
-      <TopBar title={song.title} backTo="/songs" />
-      <div className="mb-5 flex flex-wrap items-center gap-2 lg:-mt-2">
-        {song.artist && <span className="text-meta text-fg-2">{song.artist}</span>}
-        <Badge>{Math.round(song.bpm)} BPM</Badge>
-        <Badge>{song.keyGuess}</Badge>
-        <Badge>{fmtTime(song.durationSec)}</Badge>
-      </div>
+      <TopBar title={song.title} backTo="/songs" meta={<SongMeta song={song} />} className="mb-4" />
       <Reveal>
         <div className="bg-accent mb-5 flex flex-wrap items-center gap-3 rounded-2xl p-4 shadow-glow sm:p-5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/40" aria-hidden><Wand2 className="size-5" /></span>
@@ -217,15 +205,29 @@ function Studio({ song, update, player, mono, buffer }: StudioProps) {
             <p className="text-body font-semibold">Cover Studio</p>
             <p className="text-meta opacity-80">Sing it once. Sonaq auto-tunes it in your own voice, adds harmonies and saves an MP3, all on your device.</p>
           </div>
-          <Button variant="white" size="sm" icon={<Wand2 />} onClick={() => setCoverReq((n) => n + 1)}>Record a cover</Button>
+          <Button variant="white" size="sm" icon={<Wand2 />} onClick={() => nav(`/songs/${song.id}/learn?step=cover`)}>Record a cover</Button>
         </div>
       </Reveal>
       <TwoPane main={main} aside={aside} sticky={false} />
-      <section className="mt-5" aria-label="Learn this song">
-        <Reveal>
-          <LearnPath song={song} update={update} player={player} state={pState} position={pos} run={run} sections={sections} selectedId={selected.id} onSelect={setSelectedId} songBuffer={buffer} onCoverSaved={() => setCoverKey((k) => k + 1)} coverRequest={coverReq} />
-        </Reveal>
-      </section>
     </Screen>
+  )
+}
+
+function LearnCard({ song }: { song: Song }) {
+  const sum = learnSummary(song)
+  return (
+    <Card>
+      <h2 className="flex items-center gap-2 text-section font-semibold"><GraduationCap className="size-5 text-flare" aria-hidden />Learn this song</h2>
+      <p className="mt-1 text-meta text-fg-2">Six guided steps from listening to a full take, plus lyrics and covers.</p>
+      <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div className="surface-2 rounded-xl px-2 py-2.5"><dt className="text-micro text-fg-3">Steps</dt><dd className="font-mono text-body font-semibold tabular-nums">{sum.steps}/6</dd></div>
+        <div className="surface-2 rounded-xl px-2 py-2.5"><dt className="text-micro text-fg-3">Best</dt><dd className="font-mono text-body font-semibold tabular-nums">{sum.best ? Math.round(sum.best) : '--'}</dd></div>
+        <div className="surface-2 rounded-xl px-2 py-2.5"><dt className="text-micro text-fg-3">Lyrics</dt><dd className="text-body font-semibold capitalize">{sum.lyrics}</dd></div>
+      </dl>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link to={`/songs/${song.id}/learn`} className="min-w-0 flex-1"><Button className="w-full" icon={<GraduationCap />}>Start learning</Button></Link>
+        <Link to={`/songs/${song.id}/lyrics`} className="min-w-0 flex-1"><Button variant="surface" className="w-full" icon={<Mic2 />}>Sync lyrics</Button></Link>
+      </div>
+    </Card>
   )
 }

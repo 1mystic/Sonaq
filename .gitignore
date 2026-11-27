@@ -19,3 +19,4 @@ serviceAccount*.json
 # Claude Code local context (session handoff notes, never pushed)
 .claude/
 .firebase/
+RomanjiClip-main.zip
