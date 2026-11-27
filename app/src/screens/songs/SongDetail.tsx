@@ -208,7 +208,7 @@ function Studio({ song, update, player, mono }: StudioProps) {
       <Reveal>
         <div className="bg-accent mb-5 flex flex-wrap items-center gap-3 rounded-2xl p-4 shadow-glow sm:p-5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/40" aria-hidden><Wand2 className="size-5" /></span>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[min(100%,240px)] flex-1">
             <p className="text-body font-semibold">Cover Studio</p>
             <p className="text-meta opacity-80">Sing it once. Sonaq auto-tunes it in your own voice, adds harmonies and saves an MP3, all on your device.</p>
           </div>
