@@ -222,7 +222,7 @@ export function* psolaShiftGen(x: Float32Array, sr: number, analysisMidi: (numbe
     }
     // crossfade synth into dry out
     const span = tEnd - t0
-    const fade = Math.max(8, Math.min(Math.round(2 * T0), span >> 1))
+    const fade = Math.max(8, Math.min(Math.max(Math.round(2 * T0), Math.round(0.012 * sr)), span >> 1))
     for (let k = t0; k <= tEnd; k++) {
       const ws = wsum[k]
       if (ws < 1e-3) continue

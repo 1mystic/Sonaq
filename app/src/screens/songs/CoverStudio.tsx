@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircle, Download, Pause, Play, Save, Share2, Wand2 } from 'lucide-react'
+import { AlertCircle, Download, Headphones, Pause, Play, Save, Share2, Wand2 } from 'lucide-react'
 import { getAudioContext } from '@/audio'
 import {
   COVER_PRESETS,
@@ -40,6 +40,8 @@ export interface CoverStudioProps {
   song: Song
   songBuffer: AudioBuffer | null
   onSaved?: () => void
+  /** Close the studio and start a new recording. */
+  onRetake?: () => void
 }
 
 function Slide({ id, label, hint, value, min, max, step, onChange, fmt, ends }: {
@@ -70,7 +72,7 @@ function Toggle({ label, on, onChange, hint }: { label: string; on: boolean; onC
   )
 }
 
-export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: CoverStudioProps) {
+export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved, onRetake }: CoverStudioProps) {
   const { toast } = useToast()
   const [settings, setSettings] = useState<CoverSettings>(loadSettings)
   const [render, setRender] = useState<CoverRender | null>(null)
@@ -88,6 +90,7 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
   const lyr = useLyricLines(song)
   const startedAt = useRef(0)
   const [pbSec, setPbSec] = useState(0)
+  const [qOk, setQOk] = useState(false)
 
   const stopPlay = useCallback(() => {
     src.current.forEach((n) => { n.onended = null; try { n.stop() } catch { /* already stopped */ } })
@@ -100,6 +103,7 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
     if (!open) { stopPlay(); return }
     setRender(null)
     setError(null)
+    setQOk(false)
     origBuf.current = null
     gens.current = 0
     return stopPlay
@@ -239,6 +243,10 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
   const a = render?.analysis
   const summary = useMemo(() => (a ? `In tune ${Math.round(a.inTuneBefore)}% to ${Math.round(a.inTuneAfter)}%` : ''), [a])
   const close = () => { stopPlay(); onClose() }
+  const q = a?.quality
+  const qProblem = !!q && (q.level !== 'ok' || q.sync !== 'ok')
+  const qSevere = !!q && (q.level === 'very-low' || q.sync === 'off')
+  const retake = () => { close(); onRetake?.() }
 
   return (
     <Sheet open={open} onClose={close} title="Cover Studio" className="max-h-[94dvh] max-w-[720px] sm:mb-4 sm:rounded-2xl">
@@ -255,6 +263,33 @@ export function CoverStudio({ open, onClose, take, song, songBuffer, onSaved }: 
         <div className="mb-4" aria-live="polite">
           <div className="mb-1.5 flex justify-between text-meta text-fg-2"><span>{prog.stage}</span><span className="font-mono tabular-nums">{Math.round(prog.f * 100)}%</span></div>
           <ProgressBar value={Math.max(0.03, prog.f)} label="Rendering your cover" />
+        </div>
+      )}
+
+      {render && a && q && qProblem && !qOk && (
+        <div role="alert" className="surface-2 mb-4 rounded-xl border border-off/40 p-3">
+          <p className="flex items-start gap-2 text-meta font-semibold"><AlertCircle className="mt-0.5 size-4 shrink-0 text-off" aria-hidden />Check this take before you save it</p>
+          <ul className="mt-1.5 space-y-1 text-meta text-fg-2">
+            {q.issues.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+          {q.limited && <p className="mt-1.5 text-micro text-fg-3">To avoid odd artifacts we limited the correction to 50% for this take.</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {onRetake && <Button onClick={retake}>Record again</Button>}
+            <Button variant="ghost" onClick={() => setQOk(true)}>{qSevere ? 'Continue anyway' : 'Continue'}</Button>
+          </div>
+        </div>
+      )}
+
+      {render && a && a.bleedDetected && (
+        <div className="surface-2 mb-4 rounded-xl p-3">
+          <p className="flex items-start gap-2 text-meta text-fg-2"><Headphones className="mt-0.5 size-4 shrink-0 text-flare" aria-hidden />{a.bleedCancelled ? 'We removed the song that leaked into your mic.' : 'The song is leaking into your mic.'} Headphones give the cleanest take.</p>
+          <SegmentedControl<CoverSettings['bleedCancel']>
+            aria-label="Song removal"
+            className="mt-2 max-w-[320px]"
+            value={settings.bleedCancel ?? 'auto'}
+            onChange={(v) => patch({ bleedCancel: v })}
+            options={[{ value: 'auto', label: 'Auto' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]}
+          />
         </div>
       )}
 

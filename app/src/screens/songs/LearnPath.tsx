@@ -449,7 +449,7 @@ export function LearnPath({ song, update, player, state, position, run, sections
       auto={stageAuto}
       onAuto={setAuto}
     />
-    <CoverStudio open={coverOpen} onClose={() => setCoverOpen(false)} take={report?.cover ?? coverTakeRef.current} song={song} songBuffer={songBuffer} onSaved={onCoverSaved} />
+    <CoverStudio open={coverOpen} onClose={() => setCoverOpen(false)} take={report?.cover ?? coverTakeRef.current} song={song} songBuffer={songBuffer} onSaved={onCoverSaved} onRetake={() => { setReport(null); setMsg('Ready for another take. Press Record my cover when you are set.'); setStep('cover'); rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }} />
     </>
   )
 }

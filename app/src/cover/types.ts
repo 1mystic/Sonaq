@@ -43,6 +43,8 @@ export interface CoverSettings {
   vocalReduction: boolean
   /** 0..1 */
   reverb: number
+  /** Backing bleed removal: auto runs only when the song leaked into the mic. */
+  bleedCancel: 'auto' | 'on' | 'off'
   /** Light bus compressor + limiter on the final mix. */
   polish: boolean
 }
@@ -59,6 +61,7 @@ export const DEFAULT_COVER_SETTINGS: CoverSettings = {
   vocalReduction: false,
   reverb: 0.25,
   polish: true,
+  bleedCancel: 'auto',
 }
 
 /** Presets shown as chips in the UI. */
@@ -86,6 +89,29 @@ export interface TakeAnalysis {
   inTuneBefore: number
   /** Same after correction. */
   inTuneAfter: number
+  /** Backing level in the mic take relative to the whole take, dB (about -40 = none, 0 = all bleed). */
+  bleedDb?: number
+  /** True when the song leaked into the mic enough to matter. */
+  bleedDetected?: boolean
+  /** True when the backing canceller ran on this render. */
+  bleedCancelled?: boolean
+  quality?: TakeQuality
+}
+
+export interface TakeQuality {
+  level: 'ok' | 'low' | 'very-low'
+  /** Share (0..100) of analysis frames that were voiced. */
+  voicedPct: number
+  /** Median RMS of voiced frames, dBFS. */
+  levelDb: number
+  sync: 'ok' | 'loose' | 'off'
+  /** Median absolute distance from the target note, cents, before correction. */
+  medianCents: number
+  /** Share (0..100) of voiced frames within 3 semitones (octave folded) of the reference melody. */
+  nearRefPct: number
+  /** True when correction strength was capped at 0.5 because the take is very quiet or off the song timing. */
+  limited: boolean
+  issues: string[]
 }
 
 export interface CoverRender {
