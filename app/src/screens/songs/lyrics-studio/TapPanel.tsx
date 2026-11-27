@@ -1,5 +1,5 @@
-import { Hand, Square, Undo2 } from 'lucide-react'
-import { Button, Chip, cn } from '@/ui'
+import { Hand, Plus, Square, Undo2 } from 'lucide-react'
+import { Button, SegmentedControl, cn } from '@/ui'
 import type { Row } from './types'
 
 export interface TapPanelProps {
@@ -15,10 +15,11 @@ export interface TapPanelProps {
   onUndo: () => void
   onTapDown: () => void
   onTapUp: () => void
+  onAdd: () => void
   className?: string
 }
 
-export function TapPanel({ rows, cursor, active, countIn, rate, onRate, onStart, onStop, onUndo, onTapDown, onTapUp, className }: TapPanelProps) {
+export function TapPanel({ rows, cursor, active, countIn, rate, onRate, onStart, onStop, onUndo, onTapDown, onTapUp, onAdd, className }: TapPanelProps) {
   const next = rows[cursor]
   const done = cursor >= rows.length
   return (
@@ -31,7 +32,7 @@ export function TapPanel({ rows, cursor, active, countIn, rate, onRate, onStart,
         {countIn != null ? (
           <span className="text-title font-bold tabular-nums text-violet">{countIn}</span>
         ) : done ? (
-          <span className="text-meta text-fg-2">{rows.length ? 'All lines tapped.' : 'Add lyrics first.'}</span>
+          rows.length ? <span className="text-meta text-fg-2">All lines tapped.</span> : <Button size="sm" icon={<Plus />} onClick={onAdd}>Add lyrics</Button>
         ) : (
           <>
             <span className="block text-micro text-fg-3">{active ? 'Tap as this line starts' : 'Next line'}</span>
@@ -57,12 +58,26 @@ export function TapPanel({ rows, cursor, active, countIn, rate, onRate, onStart,
       <div className="flex flex-wrap items-center gap-2">
         {active && <Button variant="surface" size="sm" icon={<Square />} onClick={onStop}>Stop</Button>}
         <Button variant="surface" size="sm" icon={<Undo2 />} onClick={onUndo} disabled={cursor <= 0}>Undo tap</Button>
-        <span className="ml-auto text-micro text-fg-3">Speed</span>
-        {[0.5, 0.75, 1].map((r) => (
-          <Chip key={r} selected={Math.abs(rate - r) < 0.01} onClick={() => onRate(r)} aria-label={`Playback speed ${r}x`}>{r}x</Chip>
-        ))}
       </div>
-      <p className="text-micro text-fg-3">Space taps (hold for the line length), Backspace undoes. Tapping starts after a 3 count-in from the playhead. Slower speed keeps pitch.</p>
+      <div className="flex items-center gap-3">
+        <span className="text-micro text-fg-3">Speed</span>
+        <SegmentedControl
+          aria-label="Tapping speed"
+          className="flex-1"
+          value={String(rate)}
+          onChange={(v) => onRate(Number(v))}
+          options={[{ value: '0.5', label: '0.5x' }, { value: '0.75', label: '0.75x' }, { value: '1', label: '1x' }]}
+        />
+      </div>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-micro text-fg-3">
+        <span><Kbd>Space</Kbd> tap (hold for length)</span>
+        <span><Kbd>Backspace</Kbd> undo</span>
+        <span><Kbd>J</Kbd> <Kbd>K</Kbd> <Kbd>L</Kbd> seek</span>
+      </p>
     </div>
   )
+}
+
+export function Kbd({ children }: { children: React.ReactNode }) {
+  return <kbd className="surface-2 inline-block rounded-xs px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none text-fg-2">{children}</kbd>
 }

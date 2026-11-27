@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Play, Square, Trash2 } from 'lucide-react'
+import { Plus, Play, Square, Trash2 } from 'lucide-react'
 import { effEnd, fmtStamp, parseStamp } from '@/songs/lyrics'
-import { IconButton, cn } from '@/ui'
+import { Button, IconButton, cn } from '@/ui'
 import { toLines, type Row } from './types'
 
 function TimeField({ value, onCommit, label }: { value: number; onCommit: (t: number) => void; label: string }) {
@@ -37,13 +37,19 @@ export interface TimingsTableProps {
   onRowClick: (r: Row) => void
   onPreview: (r: Row, end: number) => void
   onStopPreview: () => void
+  onAdd: () => void
 }
 
-export function TimingsTable({ rows, selectedId, position, previewId, onRowClick, onEdit, onDelete, onPreview, onStopPreview }: TimingsTableProps) {
+export function TimingsTable({ rows, selectedId, position, previewId, onRowClick, onEdit, onDelete, onPreview, onStopPreview, onAdd }: TimingsTableProps) {
   const lines = toLines(rows)
   const selRef = useRef<HTMLDivElement>(null)
   useEffect(() => { selRef.current?.scrollIntoView({ block: 'nearest' }) }, [selectedId])
-  if (!rows.length) return <p className="py-8 text-center text-meta text-fg-2">No lines yet. Paste lyrics or import a file.</p>
+  if (!rows.length) return (
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-8 text-center">
+      <p className="text-meta text-fg-2">No lines yet. Paste lyrics or import a file to start timing.</p>
+      <Button size="sm" icon={<Plus />} onClick={onAdd}>Add lyrics</Button>
+    </div>
+  )
   return (
     <div className="max-h-[28rem] overflow-y-auto rounded-xl border border-line" role="table" aria-label="Line timings">
       <div className="sticky top-0 z-10 hidden grid-cols-[2rem_5.4rem_5.4rem_minmax(0,1fr)_5.5rem] items-center gap-2 border-b border-line bg-ink-850 px-3 py-2 text-micro text-fg-3 sm:grid" role="row">

@@ -270,6 +270,7 @@ export function Timeline({ duration, peaks, peaksPerSec, onsets, rows, selectedI
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
+        <span className="text-micro font-medium text-fg-3">Zoom</span>
         <IconButton icon={<ZoomOut />} aria-label="Zoom out" size={44} onClick={() => zoomTo(p / 1.5)} />
         <input
           type="range" min={0} max={100} value={Math.max(0, Math.min(100, sliderVal))}
@@ -301,7 +302,13 @@ export function Timeline({ duration, peaks, peaksPerSec, onsets, rows, selectedI
         </div>
 
         {/* lyric lane */}
-        <div className="absolute inset-x-0 border-t border-line bg-black/10" style={{ top: RULER + WAVE, height: LANE }}>
+        <div className="absolute inset-x-0 border-t border-line bg-black/[0.06]" style={{ top: RULER + WAVE, height: LANE }}>
+          <span className="pointer-events-none absolute left-2 top-1 z-10 rounded-xs bg-ink-850/80 px-1.5 text-micro font-medium text-fg-3">Lyrics</span>
+          {!rows.length && (
+            <div className="pointer-events-none absolute inset-2 flex items-center justify-center rounded-md border border-dashed border-line-strong text-micro text-fg-3">
+              Lyric blocks appear here. Add lyrics to start.
+            </div>
+          )}
           {W > 0 && rows.map((r, i) => {
             const e = effEnd(lines, i)
             const x1 = xOf(r.t)
@@ -342,12 +349,79 @@ export function Timeline({ duration, peaks, peaksPerSec, onsets, rows, selectedI
         </div>
       </div>
 
-      <input
-        type="range" min={0} max={Math.max(0.01, maxVs)} step={0.01} value={vsC} disabled={maxVs <= 0.01}
-        onChange={(e) => setVs(Number(e.target.value))}
-        className="h-6 w-full accent-[var(--color-violet)] disabled:opacity-30" aria-label="Scroll timeline"
-      />
+      <Minimap peaks={peaks} duration={duration} vs={vsC} span={span} rows={rows} onPan={(v) => setVs(Math.max(0, Math.min(maxVs, v)))} />
     </div>
   )
 }
 
+
+const MINI = 40
+
+/** Overview scrollbar: whole-song waveform with a draggable window for the visible range. */
+function Minimap({ peaks, duration, vs, span, rows, onPan }: { peaks: number[]; duration: number; vs: number; span: number; rows: Row[]; onPan: (t: number) => void }) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const cvs = useRef<HTMLCanvasElement>(null)
+  const [w, setW] = useState(0)
+  const grab = useRef<number | null>(null)
+  useEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setW(el.clientWidth))
+    ro.observe(el)
+    setW(el.clientWidth)
+    return () => ro.disconnect()
+  }, [])
+  const bins = useMemo(() => {
+    if (!w) return []
+    const out = new Array<number>(w).fill(0)
+    peaks.forEach((v, i) => { const b = Math.min(w - 1, Math.floor((i / peaks.length) * w)); if (v > out[b]) out[b] = v })
+    return out
+  }, [peaks, w])
+  useEffect(() => {
+    const c = cvs.current
+    if (!c || !w) return
+    const dpr = window.devicePixelRatio || 1
+    c.width = Math.round(w * dpr)
+    c.height = Math.round(MINI * dpr)
+    const ctx = c.getContext('2d')
+    if (!ctx) return
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const cs = getComputedStyle(c)
+    const fg3 = cs.getPropertyValue('--color-fg-3').trim() || '#999'
+    const accent = cs.getPropertyValue('--color-violet').trim() || '#d8ad8c'
+    ctx.clearRect(0, 0, w, MINI)
+    ctx.fillStyle = fg3
+    ctx.globalAlpha = 0.6
+    bins.forEach((v, x) => { const h = Math.max(1, v * (MINI - 8)); ctx.fillRect(x, (MINI - h) / 2, 1, h) })
+    ctx.fillStyle = accent
+    ctx.globalAlpha = 0.9
+    rows.forEach((r) => ctx.fillRect(Math.round((r.t / duration) * w), MINI - 4, 2, 3))
+    ctx.globalAlpha = 1
+  }, [bins, w, rows, duration])
+  const winL = (vs / duration) * w
+  const winW = Math.max(14, (span / duration) * w)
+  const tAt = (cx: number) => ((cx - wrap.current!.getBoundingClientRect().left) / w) * duration
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-micro font-medium text-fg-3">Overview</span>
+      <div
+        ref={wrap}
+        className="relative h-10 min-w-0 flex-1 cursor-pointer touch-none select-none overflow-hidden rounded-md border border-line bg-ink-850"
+        role="slider" aria-label="Timeline overview. Drag the window to scroll." aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(vs)} tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'ArrowLeft') onPan(vs - span / 5); if (e.key === 'ArrowRight') onPan(vs + span / 5) }}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          const t = tAt(e.clientX)
+          if (t >= vs && t <= vs + span) grab.current = t - vs
+          else { grab.current = span / 2; onPan(t - span / 2) }
+        }}
+        onPointerMove={(e) => { if (grab.current != null) onPan(tAt(e.clientX) - grab.current) }}
+        onPointerUp={() => { grab.current = null }}
+        onPointerCancel={() => { grab.current = null }}
+      >
+        <canvas ref={cvs} className="block" style={{ width: '100%', height: MINI }} />
+        <div className="pointer-events-none absolute inset-y-0 rounded-sm border border-violet bg-violet/20" style={{ left: winL, width: winW }} />
+      </div>
+    </div>
+  )
+}

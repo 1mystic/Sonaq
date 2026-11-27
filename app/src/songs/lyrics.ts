@@ -159,11 +159,11 @@ const SECTION_COLON = /^\s*(?:intro|verse|pre-?chorus|chorus|hook|bridge|refrain
 const JUNK = /^\s*(?:\d+\s+contributors?.*|.*\blyrics\s*$|you might also like.*|\d*\s*embed|see .* live.*|get tickets.*|translations?.*|read more.*|\[?(?:x\d+|repeat.*)\]?)\s*$/i
 
 /** Strip section tags and common copy-paste junk, then split `line | translation`. */
-export function cleanPaste(text: string): { text: string; sub?: string }[] {
+export function cleanPaste(text: string, strip = true): { text: string; sub?: string }[] {
   const out: { text: string; sub?: string }[] = []
   for (const raw of text.split(/\r?\n/)) {
     const l = raw.replace(/\u200b/g, '').trim()
-    if (!l || SECTION_TAG.test(l) || SECTION_COLON.test(l) || JUNK.test(l)) continue
+    if (!l || (strip && (SECTION_TAG.test(l) || SECTION_COLON.test(l) || JUNK.test(l)))) continue
     const bar = l.indexOf('|')
     if (bar < 0) { out.push({ text: l }); continue }
     const a = l.slice(0, bar).trim()

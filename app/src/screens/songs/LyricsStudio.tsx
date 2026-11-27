@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  AudioWaveform, Download, FileText, FileUp, Minus, Music2, Pause, Play, Plus, Redo2, RotateCcw, Save, SkipBack, SkipForward, Sparkles, Undo2, Wand2, X,
+  AudioWaveform, Download, FileUp, Minus, Music2, Pause, Play, Plus, Redo2, RotateCcw, Save, SkipBack, SkipForward, Sparkles, Undo2, Wand2, X,
 } from 'lucide-react'
 import { Badge, Button, Card, Chip, EmptyState, IconButton, Reveal, Screen, TopBar, cn, useToast } from '@/ui'
 import { computePeaks, contourToNotes, notesToPhrases } from '@/songs/dsp'
@@ -15,6 +15,7 @@ import { usePosition, useSongPlayer } from './useStudio'
 import { TapPanel } from './lyrics-studio/TapPanel'
 import { Timeline } from './lyrics-studio/Timeline'
 import { TimingsTable } from './lyrics-studio/TimingsTable'
+import { AddLyricsSheet } from './lyrics-studio/AddLyricsSheet'
 import { newId, toLines, toRows, type Row } from './lyrics-studio/types'
 
 const PEAKS_PER_SEC = 100
@@ -88,10 +89,8 @@ function Studio({ song, update, player, mono }: StudioProps) {
   const [snap, setSnap] = useState(true)
   const [savedJson, setSavedJson] = useState(() => toJson(init.lines))
   const [draft, setDraft] = useState<{ lines: TimedLine[]; savedAt: number } | null>(null)
-  const [textOpen, setTextOpen] = useState(false)
-  const [text, setText] = useState('')
+  const [addOpen, setAddOpen] = useState(false)
   const [previewId, setPreviewId] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
 
   /* ---------- derived audio data ---------- */
   const peaks = useMemo(() => computePeaks(mono.data, Math.max(100, Math.ceil(duration * PEAKS_PER_SEC))), [mono, duration])
@@ -213,10 +212,11 @@ function Studio({ song, update, player, mono }: StudioProps) {
   }
 
   const autoMelody = () => {
-    if (!rows.length) { toast('Add lyrics first.', 'warn'); return }
+    const cur = rowsRef.current
+    if (!cur.length) { toast('Add lyrics first.', 'warn'); return }
     if (!phrases.length) { toast('No melody found for this song yet. Open Song Studio and extract the melody.', 'warn'); return }
-    const t = autoTimeFromPhrases(rows.map((r) => r.text), phrases)
-    commit(rows.map((r, i) => ({ id: r.id, t: t[i].t, text: r.text, ...(r.sub ? { sub: r.sub } : {}) })))
+    const t = autoTimeFromPhrases(cur.map((r) => r.text), phrases)
+    commit(cur.map((r, i) => ({ id: r.id, t: t[i].t, text: r.text, ...(r.sub ? { sub: r.sub } : {}) })))
     toast('Lines spread over the melody.', 'ok')
   }
   const autoAlign = () => {
@@ -227,40 +227,41 @@ function Studio({ song, update, player, mono }: StudioProps) {
   }
 
   /* ---------- lyrics text, import, export ---------- */
-  const openText = () => { setText(rows.map((r) => (r.sub ? `${r.text} | ${r.sub}` : r.text)).join('\n')); setTextOpen(true) }
-  const applyText = () => {
-    if (hasStamps(text)) { importLrc(text); setTextOpen(false); return }
-    const items = cleanPaste(text)
-    if (!items.length) { toast('Nothing to apply.', 'warn'); return }
+  const initialText = rows.map((r) => (r.sub ? `${r.text} | ${r.sub}` : r.text)).join('\n')
+  const submitText = (src: string, strip: boolean): boolean => {
+    if (hasStamps(src)) return importLrc(src)
+    const items = cleanPaste(src, strip)
+    if (!items.length) { toast('Nothing to apply.', 'warn'); return false }
     const old = rowsRef.current
     if (old.length === items.length) {
       commit(old.map((r, i) => ({ ...r, text: items[i].text, sub: items[i].sub })))
       toast('Text updated, timings kept.', 'ok')
     } else {
       commit(spread(items))
-      toast('Line count changed, so timings were reset. Try Auto-time or Tap.', 'info')
+      if (old.length) toast('Line count changed, so timings were reset.', 'info')
     }
-    setTextOpen(false)
+    return true
   }
-  const importLrc = (src: string) => {
+  const importLrc = (src: string): boolean => {
     const l = parseLrc(src)
-    if (!l.length) { toast('No timed lines found.', 'warn'); return }
+    if (!l.length) { toast('No timed lines found.', 'warn'); return false }
     commit(toRows(l))
     toast(`Imported ${l.length} lines.`, 'ok')
+    return true
   }
-  const onFile = async (f: File | undefined) => {
-    if (!f) return
+  const onFile = async (f: File): Promise<boolean> => {
     const src = await f.text()
     const trimmed = src.trim()
     if (trimmed.startsWith('{') || trimmed.startsWith('[{') || trimmed.startsWith('[\n')) {
       const l = parseLyricsJson(src)
-      if (l.length) { commit(toRows(l)); toast(`Imported ${l.length} lines.`, 'ok'); return }
+      if (l.length) { commit(toRows(l)); toast(`Imported ${l.length} lines.`, 'ok'); return true }
     }
-    if (hasStamps(src)) { importLrc(src); return }
+    if (hasStamps(src)) return importLrc(src)
     const items = cleanPaste(src)
-    if (!items.length) { toast('Could not read any lyrics from that file.', 'warn'); return }
+    if (!items.length) { toast('Could not read any lyrics from that file.', 'warn'); return false }
     commit(spread(items))
-    toast(`Imported ${items.length} lines. Use Auto-time or Tap to set timing.`, 'info')
+    toast(`Imported ${items.length} lines.`, 'info')
+    return true
   }
   const exportAs = (kind: 'lrc' | 'json') => {
     if (!lines.length) { toast('Nothing to export.', 'warn'); return }
@@ -419,13 +420,16 @@ function Studio({ song, update, player, mono }: StudioProps) {
   const unsynced = !song.lyricsTimed?.length && rows.length > 0 && !dirty
   const fmtPrecise = (t: number) => fmtStamp(t)
 
+  const openAdd = () => setAddOpen(true)
   const tapPanel = (
-    <Card className="order-1 lg:order-none lg:col-start-2 lg:row-start-1">
+    <Reveal className="order-1 min-w-0 lg:order-none lg:col-start-2 lg:row-start-1">
+    <Card className="h-full">
       <TapPanel
         rows={rows} cursor={cursor_} active={tapActive} countIn={countIn} rate={pState.rate}
-        onRate={(r) => player.setRate(r)} onStart={startTap} onStop={() => stopTap()} onUndo={tapUndo} onTapDown={tapDown} onTapUp={tapUp}
+        onRate={(r) => player.setRate(r)} onStart={startTap} onStop={() => stopTap()} onUndo={tapUndo} onTapDown={tapDown} onTapUp={tapUp} onAdd={openAdd}
       />
     </Card>
+    </Reveal>
   )
 
   return (
@@ -433,7 +437,14 @@ function Studio({ song, update, player, mono }: StudioProps) {
       <TopBar
         title="Lyrics Studio"
         backTo={`/songs/${song.id}`}
-        action={<Button size="sm" icon={<Save />} onClick={save} disabled={!dirty}>Save</Button>}
+        action={
+          <div className="flex items-center gap-2">
+            <Button size="sm" icon={<Plus />} onClick={openAdd}>{rows.length ? 'Edit lyrics' : 'Add lyrics'}</Button>
+            <Button size="sm" variant="surface" icon={<Save />} onClick={save} disabled={!dirty} aria-label="Save lyrics" className={cn(dirty && 'bg-accent text-on-accent', !dirty && 'text-fg-3')}>
+              <span className="max-sm:sr-only">Save</span>
+            </Button>
+          </div>
+        }
       />
 
       {draft && (
@@ -448,23 +459,29 @@ function Studio({ song, update, player, mono }: StudioProps) {
       )}
 
       <Reveal>
-        <Card className="mb-4 space-y-3">
-          <div className="flex min-h-[7.5rem] flex-col items-center justify-center">
-            {lines.length ? (
-              <>
-                <KaraokeLines lines={lines} nowSec={pos} variant="inline" />
-                {curSub && <p className="mt-1 text-meta text-fg-2">{curSub}</p>}
-              </>
-            ) : <p className="text-meta text-fg-2">Add lyrics to see the live preview.</p>}
-          </div>
+        <Card className="mb-4 space-y-3 lg:mb-5">
+          {lines.length ? (
+            <div className="flex min-h-[7.5rem] flex-col items-center justify-center">
+              <KaraokeLines lines={lines} nowSec={pos} variant="inline" />
+              {curSub && <p className="mt-1 text-meta text-fg-2">{curSub}</p>}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-3 py-2 text-center">
+              <p className="text-meta text-fg-2">Add lyrics to see the live karaoke preview.</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button icon={<Plus />} onClick={openAdd}>Add lyrics</Button>
+                <Button variant="surface" icon={<FileUp />} onClick={openAdd}>Import file</Button>
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <IconButton icon={<SkipBack />} aria-label="Back 5 seconds (J)" size={44} onClick={() => seek(pos - 5)} />
             <IconButton icon={pState.playing ? <Pause /> : <Play />} aria-label={pState.playing ? 'Pause (K)' : 'Play (K)'} variant="accent" size={48} onClick={() => void player.toggle()} />
             <IconButton icon={<SkipForward />} aria-label="Forward 5 seconds (L)" size={44} onClick={() => seek(pos + 5)} />
             <span className="font-mono text-meta tabular-nums text-fg-2" aria-live="off">{fmtPrecise(pos)} / {fmtPrecise(duration)}</span>
             <div className="ml-auto flex items-center gap-2">
-              <IconButton icon={<Undo2 />} aria-label="Undo" size={44} onClick={undo} />
-              <IconButton icon={<Redo2 />} aria-label="Redo" size={44} onClick={redo} />
+              <IconButton icon={<Undo2 />} aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)" size={44} onClick={undo} />
+              <IconButton icon={<Redo2 />} aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)" size={44} onClick={redo} />
               {dirty && <Badge tone="neutral">Unsaved</Badge>}
               {unsynced && <Badge tone="neutral">Not synced</Badge>}
             </div>
@@ -472,11 +489,11 @@ function Studio({ song, update, player, mono }: StudioProps) {
         </Card>
       </Reveal>
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-stretch lg:gap-5">
         {tapPanel}
 
         <Reveal className="order-2 min-w-0 lg:order-none lg:col-start-1 lg:row-start-1">
-          <Card className="min-w-0">
+          <Card className="h-full min-w-0">
             <Timeline
               duration={duration} peaks={peaks} peaksPerSec={peaks.length / duration} onsets={onsets}
               rows={rows} selectedId={selectedId} position={pos} playing={pState.playing}
@@ -487,21 +504,21 @@ function Studio({ song, update, player, mono }: StudioProps) {
         </Reveal>
 
         <Reveal className="order-3 min-w-0 lg:order-none lg:col-start-1 lg:row-start-2">
-          <Card className="min-w-0 space-y-3">
+          <Card className="h-full min-w-0 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-body font-semibold">Line timings</h2>
               <span className="text-micro text-fg-3">Click a row to jump there</span>
             </div>
             <TimingsTable
               rows={rows} selectedId={selectedId} position={pos} previewId={previewId}
-              onEdit={edit} onDelete={remove} onRowClick={rowClick} onPreview={preview} onStopPreview={stopPreview}
+              onEdit={edit} onDelete={remove} onRowClick={rowClick} onPreview={preview} onStopPreview={stopPreview} onAdd={openAdd}
             />
             <p className="text-micro text-fg-3">Keys: Space tap or play, J K L seek, arrows nudge 50 ms (Shift for all lines), Up and Down pick a line, Ctrl+Z undo, Ctrl+S save.</p>
           </Card>
         </Reveal>
 
         <Reveal className="order-4 min-w-0 lg:order-none lg:col-start-2 lg:row-start-2">
-          <Card className="space-y-4">
+          <Card className="h-full space-y-4">
             <div className="space-y-2">
               <h3 className="text-body font-semibold">Auto timing</h3>
               <div className="flex flex-wrap gap-2">
@@ -524,32 +541,12 @@ function Studio({ song, update, player, mono }: StudioProps) {
               </div>
             </div>
             <div className="space-y-2">
-              <h3 className="text-body font-semibold">Lyrics</h3>
-              {textOpen ? (
-                <div className="space-y-2">
-                  <textarea
-                    value={text} onChange={(e) => setText(e.target.value)} rows={9}
-                    placeholder={'One line per row. Add a translation with  line | translation.\nSection tags like [Chorus] are removed.'}
-                    aria-label="Lyrics text"
-                    className="field w-full resize-y rounded-md p-3 text-meta"
-                  />
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={applyText}>Apply</Button>
-                    <Button size="sm" variant="surface" onClick={() => setTextOpen(false)}>Cancel</Button>
-                  </div>
-                </div>
-              ) : (
-                <Button variant="surface" size="sm" icon={<FileText />} onClick={openText}>{rows.length ? 'Edit lyrics text' : 'Paste lyrics'}</Button>
-              )}
-            </div>
-            <div className="space-y-2">
               <h3 className="text-body font-semibold">Import and export</h3>
               <div className="flex flex-wrap gap-2">
-                <Button variant="surface" size="sm" icon={<FileUp />} onClick={() => fileRef.current?.click()}>Import</Button>
+                <Button variant="surface" size="sm" icon={<FileUp />} onClick={openAdd}>Import</Button>
                 <Button variant="surface" size="sm" icon={<Download />} onClick={() => exportAs('lrc')}>LRC</Button>
                 <Button variant="surface" size="sm" icon={<Download />} onClick={() => exportAs('json')}>JSON</Button>
               </div>
-              <input ref={fileRef} type="file" accept=".lrc,.json,.txt,text/plain,application/json" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = '' }} aria-label="Import lyrics file" />
             </div>
             <p className={cn('flex items-center gap-2 text-micro text-fg-3')}>
               <AudioWaveform className="size-4" aria-hidden /> {onsets.length} vocal onsets found, {rows.length} lines, {rows.length ? `ends ${fmtStamp(effEnd(lines, rows.length - 1))}` : 'no lines'}.
@@ -557,6 +554,10 @@ function Studio({ song, update, player, mono }: StudioProps) {
           </Card>
         </Reveal>
       </div>
+      <AddLyricsSheet
+        open={addOpen} onClose={() => setAddOpen(false)} initialText={initialText} editing={rows.length > 0}
+        onSubmit={submitText} onFile={onFile} onAutoTime={autoMelody} onStartTap={startTap}
+      />
     </Screen>
   )
 }
