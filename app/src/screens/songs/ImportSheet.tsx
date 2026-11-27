@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, Check, Music2 } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Music2 } from 'lucide-react'
 import { Button, ProgressBar, Sheet, StatTile } from '@/ui'
 import { useUser } from '@/store'
 import { analyzeSong, checkRange, decodeSongFile, type AnalysisResult, type DecodedSong } from '@/songs/analysis'
@@ -91,6 +91,20 @@ export function ImportSheet({ file, onClose, onAdded }: ImportSheetProps) {
   return (
     <Sheet open={!!file} onClose={onClose} title="Import song">
       <div className="space-y-5">
+        <details className="surface-2 group rounded-xl p-4 text-meta">
+          <summary className="interactive flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-fg">
+            Where to get tracks
+            <ChevronDown className="size-4 shrink-0 text-fg-2 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-fg-2">
+            <li>Songs you bought: iTunes, Amazon or Bandcamp downloads.</li>
+            <li>Free and Creative Commons music: Free Music Archive, ccMixter, Internet Archive audio.</li>
+            <li>Karaoke and backing track stores that sell files.</li>
+            <li>Your own recordings.</li>
+          </ul>
+          <p className="mt-3 text-fg-3">Only import audio you own or have rights to use. You can also share a file to Sonaq from Files, WhatsApp or Drive.</p>
+        </details>
+
         <div className="grid gap-3">
           <label className="block text-meta text-fg-2">
             Title

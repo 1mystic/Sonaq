@@ -11,6 +11,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { importScripts: ['share-sw.js'] },
       manifest: {
         name: 'Sonaq · Vocal Coach',
         short_name: 'Sonaq',
@@ -20,6 +21,12 @@ export default defineConfig({
         categories: ['education', 'music'],
         display: 'standalone',
         orientation: 'portrait',
+        share_target: {
+          action: './share-target',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'audio', accept: ['audio/*', '.mp3', '.m4a', '.wav', '.ogg', '.flac'] }] },
+        },
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

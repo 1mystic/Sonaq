@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Info, Music2, Plus, Trash2 } from 'lucide-react'
 import { Button, Card, EmptyState, IconButton, ProgressBar, ResponsiveGrid, Reveal, Screen, Sheet, Stagger, TopBar } from '@/ui'
 import { listCovers } from '@/cover'
 import { deleteSong, formatBytes, listSongs, storageEstimate, type StorageInfo } from '@/songs/db'
 import type { Song } from '@/songs/types'
+import { SHARED_EVENT, takeSharedFile } from '@/share-target'
 import { ImportSheet } from './ImportSheet'
 import { SongArt } from './SongArt'
 
@@ -15,6 +16,7 @@ function bestScore(s: Song): number | null {
 
 export default function Songs() {
   const nav = useNavigate()
+  const [params, setParams] = useSearchParams()
   const input = useRef<HTMLInputElement>(null)
   const [songs, setSongs] = useState<Song[] | null>(null)
   const [storage, setStorage] = useState<StorageInfo | null>(null)
@@ -38,6 +40,20 @@ export default function Songs() {
     }
   }, [])
   useEffect(() => { void refresh() }, [refresh])
+
+  // A file shared to Sonaq (PWA share target or Android share sheet) opens straight in the import flow.
+  useEffect(() => {
+    const take = () => {
+      const f = takeSharedFile()
+      if (f) setFile(f)
+    }
+    if (params.get('shared') === '1') {
+      take()
+      setParams({}, { replace: true })
+    }
+    window.addEventListener(SHARED_EVENT, take)
+    return () => window.removeEventListener(SHARED_EVENT, take)
+  }, [params, setParams])
 
   const pick = () => input.current?.click()
   const used = storage && storage.quotaBytes ? (storage.songsBytes / storage.quotaBytes) * 100 : 0

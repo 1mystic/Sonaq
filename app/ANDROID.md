@@ -124,3 +124,8 @@ Status bar and navigation bar are `#0C0D11` (`res/values/colors.xml` `sonaqBackg
   2. `firebase apps:android:sha:create <ANDROID_APP_ID> <SHA1> --project sonaq-e3c8d`
   3. Re-download `google-services.json` (`firebase apps:sdkconfig android <ANDROID_APP_ID>`) into `android/app/`, then `npx cap sync android`.
 - Without a registered SHA-1 the native picker fails with error code 10 / "DEVELOPER_ERROR".
+
+## Share to Sonaq
+
+- Android: `MainActivity` has intent filters for `SEND`, `SEND_MULTIPLE` (first file) and `VIEW` with `audio/*`. The custom plugin `ShareTargetPlugin.java` (registered in `MainActivity`) copies the shared Uri to the cache dir (60 MB cap) and hands it to the WebView in base64 chunks; `src/share-target/index.ts` reassembles a `File` and navigates to `/songs?shared=1`, which opens the import sheet.
+- PWA: manifest `share_target` posts to `./share-target`; `public/share-sw.js` (loaded via workbox `importScripts`) stores the file in Cache Storage and redirects to `./#/songs?shared=1`. Works once the PWA is installed (Chrome on Android).
