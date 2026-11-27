@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Accessibility, Database, Info, Palette, Target, UserRound, Volume2 } from 'lucide-react'
+import { Accessibility, Database, Info, Palette, Plug, Target, UserRound, Volume2 } from 'lucide-react'
 import { Screen, TopBar, cn } from '@/ui'
 import { useAccount } from './account'
 import { AccountSection } from './AccountSection'
 import { AppearanceSection, PracticeSection } from './AppearancePractice'
 import { AccessibilitySection, AudioSection } from './AudioSection'
 import { AboutSection, DataSection } from './DataAbout'
+import { ConnectorsSection } from './ConnectorsSection'
 
 const NAV = [
   { id: 'account', label: 'Account', icon: <UserRound /> },
   { id: 'appearance', label: 'Appearance', icon: <Palette /> },
   { id: 'practice', label: 'Practice and coaching', icon: <Target /> },
   { id: 'audio', label: 'Audio and microphone', icon: <Volume2 /> },
+  { id: 'connectors', label: 'Connected services', icon: <Plug /> },
   { id: 'accessibility', label: 'Accessibility', icon: <Accessibility /> },
   { id: 'data', label: 'Data and privacy', icon: <Database /> },
   { id: 'about', label: 'About', icon: <Info /> },
@@ -57,6 +59,7 @@ export default function Settings() {
           <AppearanceSection />
           <PracticeSection />
           <AudioSection />
+          <ConnectorsSection />
           <AccessibilitySection />
           <DataSection />
           <AboutSection />

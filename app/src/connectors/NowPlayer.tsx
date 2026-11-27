@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ExternalLink, ListMusic, Mic, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
+import { ChevronRight, ExternalLink, ListMusic, Mic, Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { Badge, Button, Card, IconButton, cn } from '@/ui'
 import { thumbUrl, watchUrl } from './link'
 import { LinkPaste } from './LinkPaste'
@@ -55,6 +55,11 @@ export function NowPlayer({ variant = 'home' }: { variant?: 'home' | 'page' }) {
   if (!current) {
     return (
       <Card variant="glow" className="rounded-2xl p-5">
+        {variant === 'home' && (
+          <div className="-mt-1 mb-2 flex justify-end">
+            <Link to="/connectors" className="interactive inline-flex items-center gap-1 rounded-full px-2 py-1 text-micro font-semibold text-fg-2">Manage connectors<ChevronRight className="size-3.5" aria-hidden /></Link>
+          </div>
+        )}
         <div className="flex items-center gap-3">
           <span className="bg-accent text-on-accent inline-flex size-11 shrink-0 items-center justify-center rounded-full shadow-glow"><Music2 className="size-5" strokeWidth={1.75} /></span>
           <div className="min-w-0">
@@ -70,6 +75,11 @@ export function NowPlayer({ variant = 'home' }: { variant?: 'home' | 'page' }) {
 
   return (
     <Card variant="glow" className="rounded-2xl p-4 md:p-5">
+      {variant === 'home' && (
+          <div className="-mt-1 mb-2 flex justify-end">
+            <Link to="/connectors" className="interactive inline-flex items-center gap-1 rounded-full px-2 py-1 text-micro font-semibold text-fg-2">Manage connectors<ChevronRight className="size-3.5" aria-hidden /></Link>
+          </div>
+        )}
       <div className="flex items-center gap-3">
         <Thumb id={vid} className="size-14 shrink-0 rounded-md" />
         <div className="min-w-0 flex-1">

@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Activity, ChevronRight, Flame, History, Mic, Music2, Settings, Timer } from 'lucide-react'
+import { Activity, ChevronRight, Flame, History, Mic, Music2, Plug, Settings, Timer } from 'lucide-react'
 import { Avatar, Badge, Card, ListRow, Reveal, Screen, StatTile, TopBar, cn } from '@/ui'
 import { useProgress, useUser } from '@/store'
 import { AccountCard } from '@/screens/auth/AccountCard'
@@ -138,6 +138,8 @@ export default function Profile() {
           <div className={CARD}>
             <h2 className="text-section mb-4 font-semibold">Voice Map</h2>
             <Row icon={<Activity />} title="Voice Map" value="Your range and dynamics" onClick={() => nav('/voice-map')} />
+            <h2 className="text-section mb-4 mt-6 font-semibold">Connected services</h2>
+            <Row icon={<Plug />} title="Connectors" value="YouTube Music streaming" onClick={() => nav('/connectors')} />
             <h2 className="text-section mb-4 mt-6 font-semibold">Settings</h2>
             <Row icon={<Settings />} title="Settings" value="Preferences and data" onClick={() => nav('/settings')} />
             <div className="mt-3 flex flex-wrap gap-2">
