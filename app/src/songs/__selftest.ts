@@ -2,7 +2,7 @@
 import { contourToNotes, estimateKey, estimateTempo, extractContour, notesToPhrases, rangeFit, computePeaks } from './dsp'
 import { StretchEngine } from './stretch'
 import { scoreTake } from './feedback'
-import { autoTimeFromPhrases, lineAt, parseLrc, toLrc } from './lyrics'
+import { alignToOnsets, autoTimeFromPhrases, cleanPaste, detectOnsets, effEnd, lineAt, nudgeLines, parseLrc, parseLyricsJson, parseStamp, snapTime, toJson, toLrc } from './lyrics'
 
 const SR = 44100
 const BPM = 100
@@ -116,6 +116,25 @@ check('peaks', computePeaks(mix, 100).length === 100)
   check('auto split', more.length === 5 && more.every((x, i) => i === 0 || x.t > more[i - 1].t))
   const fewer = autoTimeFromPhrases(['a', 'b'], phr)
   check('auto merge', fewer.length === 2 && fewer[0].t === 1)
+}
+
+// lyrics studio
+{
+  const c = cleanPaste('[Chorus]\nHello there | Bonjour\nVerse 2:\n12 Contributors\nSong Lyrics\nsecond line\n')
+  check('clean paste', c.length === 2 && c[0].sub === 'Bonjour' && c[1].text === 'second line', JSON.stringify(c))
+  const L = [{ t: 1, e: 2.5, text: 'a', sub: 'b' }, { t: 3, text: 'c' }]
+  const back = parseLyricsJson(toJson(L))
+  check('json roundtrip keeps e/sub', back.length === 2 && back[0].e === 2.5 && back[0].sub === 'b' && back[1].e === undefined)
+  check('legacy json array', parseLyricsJson('[{"t":1,"text":"x"}]').length === 1)
+  check('effEnd', effEnd(L, 0) === 2.5 && effEnd(L, 1) > 3)
+  check('nudge moves e', nudgeLines(L, 500)[0].e === 3)
+  check('lineAt uses e', Math.abs(lineAt(L, 1.75).frac - 0.5) < 0.01)
+  check('parseStamp', parseStamp('1:02.5') === 62.5 && parseStamp('3.25') === 3.25 && parseStamp('x') === null)
+  check('snapTime', snapTime(1.02, [0.5, 1, 2], 0.05) === 1 && snapTime(1.5, [0.5, 2], 0.1) === null)
+  const on = detectOnsets(mix, SR)
+  check('onsets near first click', on.some((o) => Math.abs(o.t - 0.3) < 0.06), `${on.length} onsets`)
+  const al = alignToOnsets([{ t: 0.45, text: 'x' }], on, 0.4)
+  check('align snaps', al.moved === 1 && Math.abs(al.lines[0].t - 0.3) < 0.06, String(al.lines[0].t))
 }
 
 console.log(`done in ${Date.now() - t0} ms, ${fails} failure(s)`)

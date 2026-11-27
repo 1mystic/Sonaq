@@ -1,7 +1,8 @@
 /* Timed lyrics: parsing, serialising, auto-timing and lookup. Pure, no DOM. */
 import type { Phrase, Song } from './types'
 
-export interface TimedLine { t: number; text: string }
+/** t = start, e = optional end (seconds), sub = optional second line (translation or romanization). */
+export interface TimedLine { t: number; e?: number; text: string; sub?: string }
 
 const STAMP = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
 const META = /^\s*\[(?:ar|ti|al|au|by|length|offset|re|ve|id):[^\]]*\]\s*$/i
@@ -115,6 +116,7 @@ export interface LinePos {
 
 /** Estimated sung duration of a line, capped by the gap to the next one. */
 export function lineDuration(lines: TimedLine[], i: number): number {
+  if (lines[i].e != null && lines[i].e! > lines[i].t) return Math.max(0.2, lines[i].e! - lines[i].t)
   const est = Math.max(1.4, lines[i].text.length * 0.08)
   const next = i + 1 < lines.length ? lines[i + 1].t - lines[i].t : Infinity
   return Math.max(0.2, Math.min(est, next - 0.05))
@@ -140,5 +142,129 @@ export function lineAt(lines: TimedLine[], t: number): LinePos {
 
 /** Shift every line by `ms` (clamped at 0). */
 export function nudgeLines(lines: TimedLine[], ms: number): TimedLine[] {
-  return lines.map((l) => ({ ...l, t: round3(Math.max(0, l.t + ms / 1000)) }))
+  return lines.map((l) => ({ ...l, t: round3(Math.max(0, l.t + ms / 1000)), ...(l.e != null ? { e: round3(Math.max(0, l.e + ms / 1000)) } : {}) }))
+}
+
+/* ---------------- Lyrics Studio helpers ---------------- */
+
+/** End of line i: explicit `e`, else the estimated sung length capped by the next start. */
+export function effEnd(lines: TimedLine[], i: number): number {
+  const l = lines[i]
+  if (l.e != null && l.e > l.t) return l.e
+  return round3(l.t + lineDuration(lines, i))
+}
+
+const SECTION_TAG = /^\s*[\[(]\s*(?:intro|verse|pre-?chorus|chorus|hook|bridge|refrain|outro|interlude|instrumental|solo|break|post-?chorus|drop|part|rap|spoken)[^\])]*[\])]\s*:?\s*$/i
+const SECTION_COLON = /^\s*(?:intro|verse|pre-?chorus|chorus|hook|bridge|refrain|outro|interlude|instrumental|solo)(?:\s*\d+)?\s*:\s*$/i
+const JUNK = /^\s*(?:\d+\s+contributors?.*|.*\blyrics\s*$|you might also like.*|\d*\s*embed|see .* live.*|get tickets.*|translations?.*|read more.*|\[?(?:x\d+|repeat.*)\]?)\s*$/i
+
+/** Strip section tags and common copy-paste junk, then split `line | translation`. */
+export function cleanPaste(text: string): { text: string; sub?: string }[] {
+  const out: { text: string; sub?: string }[] = []
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.replace(/\u200b/g, '').trim()
+    if (!l || SECTION_TAG.test(l) || SECTION_COLON.test(l) || JUNK.test(l)) continue
+    const bar = l.indexOf('|')
+    if (bar < 0) { out.push({ text: l }); continue }
+    const a = l.slice(0, bar).trim()
+    const b = l.slice(bar + 1).trim()
+    if (a) out.push(b ? { text: a, sub: b } : { text: a })
+  }
+  return out
+}
+
+export function toJson(lines: TimedLine[]): string {
+  return JSON.stringify({ app: 'sonaq', version: 1, lines: lines.map((l) => ({ t: l.t, ...(l.e != null ? { e: l.e } : {}), text: l.text, ...(l.sub ? { sub: l.sub } : {}) })) }, null, 2)
+}
+
+/** Parse JSON exported by toJson, or a bare array of {t,text}. Returns [] when it does not fit. */
+export function parseLyricsJson(src: string): TimedLine[] {
+  try {
+    const j = JSON.parse(src)
+    const arr: unknown = Array.isArray(j) ? j : j?.lines
+    if (!Array.isArray(arr)) return []
+    const out: TimedLine[] = []
+    for (const r of arr) {
+      if (!r || typeof r.text !== 'string' || typeof r.t !== 'number' || !isFinite(r.t)) continue
+      const l: TimedLine = { t: round3(Math.max(0, r.t)), text: r.text }
+      if (typeof r.e === 'number' && r.e > r.t) l.e = round3(r.e)
+      if (typeof r.sub === 'string' && r.sub) l.sub = r.sub
+      out.push(l)
+    }
+    return out.sort((a, b) => a.t - b.t)
+  } catch { return [] }
+}
+
+export interface Onset { t: number; s: number }
+
+/** Vocal/energy onsets: positive rises in log energy, picked as local peaks. */
+export function detectOnsets(mono: Float32Array, sr: number): Onset[] {
+  const hop = Math.max(64, Math.round(sr * 0.01))
+  const win = hop * 2
+  const n = Math.floor((mono.length - win) / hop)
+  if (n < 8) return []
+  const e = new Float32Array(n)
+  for (let f = 0; f < n; f++) {
+    let sum = 0
+    const o = f * hop
+    for (let i = 0; i < win; i += 2) sum += mono[o + i] * mono[o + i]
+    e[f] = Math.log(1e-5 + sum / (win / 2))
+  }
+  const flux = new Float32Array(n)
+  for (let f = 3; f < n; f++) flux[f] = Math.max(0, e[f] - Math.min(e[f - 2], e[f - 3]))
+  const out: Onset[] = []
+  const gap = 8 // 80 ms
+  const W = 50
+  for (let f = 3; f < n - 1; f++) {
+    const v = flux[f]
+    if (v < 0.9 || v < flux[f - 1] || v < flux[f + 1]) continue
+    let mean = 0
+    let c = 0
+    for (let k = Math.max(0, f - W); k < Math.min(n, f + W); k++) { mean += flux[k]; c++ }
+    if (v < mean / c * 1.6 + 0.4) continue
+    const last = out[out.length - 1]
+    if (last && f - last.t / (hop / sr) < gap) { if (v > last.s) { last.t = round3(((f - 1) * hop) / sr); last.s = v } continue }
+    out.push({ t: round3(((f - 1) * hop) / sr), s: v })
+  }
+  return out
+}
+
+/** Snap each line start to the strongest nearby onset (within `win` s), keeping order. Moves `e` with it. */
+export function alignToOnsets(lines: TimedLine[], onsets: Onset[], win = 0.4): { lines: TimedLine[]; moved: number } {
+  let moved = 0
+  let prev = -Infinity
+  const out = lines.map((l) => {
+    let best: Onset | null = null
+    let bestScore = -Infinity
+    for (const o of onsets) {
+      const d = Math.abs(o.t - l.t)
+      if (d > win) { if (o.t > l.t + win) break; continue }
+      const score = o.s - d * 4
+      if (score > bestScore) { best = o; bestScore = score }
+    }
+    let t = l.t
+    if (best && best.t > prev + 0.05 && Math.abs(best.t - l.t) > 0.005) { t = best.t; moved++ }
+    prev = t
+    const dt = t - l.t
+    return { ...l, t: round3(t), ...(l.e != null ? { e: round3(l.e + dt) } : {}) }
+  })
+  return { lines: out, moved }
+}
+
+/** Nearest snap candidate to `t` within `maxDist` seconds, or null. */
+export function snapTime(t: number, cands: number[], maxDist: number): number | null {
+  let best: number | null = null
+  let bd = maxDist
+  for (const c of cands) {
+    const d = Math.abs(c - t)
+    if (d <= bd) { best = c; bd = d }
+  }
+  return best
+}
+
+/** Parse "m:ss.xx", "ss.xx" or "1.5" into seconds; null when invalid. */
+export function parseStamp(s: string): number | null {
+  const m = /^\s*(?:(\d+):)?(\d+(?:[.,]\d+)?)\s*$/.exec(s)
+  if (!m) return null
+  return round3((m[1] ? parseInt(m[1], 10) * 60 : 0) + parseFloat(m[2].replace(',', '.')))
 }
