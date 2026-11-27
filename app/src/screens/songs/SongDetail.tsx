@@ -98,7 +98,7 @@ function Studio({ song, update, player, mono }: StudioProps) {
   const loopLabel = useMemo(() => (pState.loop ? `${fmtTime(pState.loop.a)} to ${fmtTime(pState.loop.b)}` : undefined), [pState.loop])
 
   const main = (
-    <div className="space-y-4">
+    <div className="flex h-full flex-col gap-4">
       <Reveal>
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -157,8 +157,8 @@ function Studio({ song, update, player, mono }: StudioProps) {
         </Card>
       </Reveal>
 
-      <Reveal>
-        <Card>
+      <Reveal className="flex-1">
+        <Card className="flex h-full flex-col justify-center">
           <Transport
             player={player}
             state={pState}
@@ -188,10 +188,10 @@ function Studio({ song, update, player, mono }: StudioProps) {
           onTranspose={setTranspose}
         />
       </Reveal>
-      <Reveal>
+      <CoverList songId={song.id} refreshKey={0} />
+      <Reveal className="flex-1">
         <LearnCard song={song} />
       </Reveal>
-      <CoverList songId={song.id} refreshKey={0} />
     </>
   )
 
@@ -208,7 +208,7 @@ function Studio({ song, update, player, mono }: StudioProps) {
           <Button variant="white" size="sm" icon={<Wand2 />} onClick={() => nav(`/songs/${song.id}/learn?step=cover`)}>Record a cover</Button>
         </div>
       </Reveal>
-      <TwoPane main={main} aside={aside} sticky={false} />
+      <TwoPane main={main} aside={aside} sticky={false} stretch />
     </Screen>
   )
 }
@@ -216,7 +216,7 @@ function Studio({ song, update, player, mono }: StudioProps) {
 function LearnCard({ song }: { song: Song }) {
   const sum = learnSummary(song)
   return (
-    <Card>
+    <Card className="flex h-full flex-col">
       <h2 className="flex items-center gap-2 text-section font-semibold"><GraduationCap className="size-5 text-flare" aria-hidden />Learn this song</h2>
       <p className="mt-1 text-meta text-fg-2">Six guided steps from listening to a full take, plus lyrics and covers.</p>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -224,9 +224,9 @@ function LearnCard({ song }: { song: Song }) {
         <div className="surface-2 rounded-xl px-2 py-2.5"><dt className="text-micro text-fg-3">Best</dt><dd className="font-mono text-body font-semibold tabular-nums">{sum.best ? Math.round(sum.best) : '--'}</dd></div>
         <div className="surface-2 rounded-xl px-2 py-2.5"><dt className="text-micro text-fg-3">Lyrics</dt><dd className="text-body font-semibold capitalize">{sum.lyrics}</dd></div>
       </dl>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link to={`/songs/${song.id}/learn`} className="min-w-0 flex-1"><Button className="w-full" icon={<GraduationCap />}>Start learning</Button></Link>
-        <Link to={`/songs/${song.id}/lyrics`} className="min-w-0 flex-1"><Button variant="surface" className="w-full" icon={<Mic2 />}>Sync lyrics</Button></Link>
+      <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        <Link to={`/songs/${song.id}/learn`} className="min-w-0 flex-1"><Button className="w-full whitespace-nowrap" icon={<GraduationCap />}>Start learning</Button></Link>
+        <Link to={`/songs/${song.id}/lyrics`} className="min-w-0 flex-1"><Button variant="surface" className="w-full whitespace-nowrap" icon={<Mic2 />}>Sync lyrics</Button></Link>
       </div>
     </Card>
   )

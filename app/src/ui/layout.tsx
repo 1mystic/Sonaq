@@ -414,12 +414,12 @@ export function ResponsiveGrid({ base = 1, md, lg, xl, gap = 3, className, ...re
 }
 
 /** Main column plus a 360px right rail on lg+; stacks (main first, aside after) below lg. */
-export interface TwoPaneProps { main: ReactNode; aside: ReactNode; className?: string; asideClassName?: string; mainClassName?: string; /** Make the rail sticky (default true). */ sticky?: boolean }
-export function TwoPane({ main, aside, className, asideClassName, mainClassName, sticky = true }: TwoPaneProps) {
+export interface TwoPaneProps { main: ReactNode; aside: ReactNode; className?: string; asideClassName?: string; mainClassName?: string; /** Make the rail sticky (default true). */ sticky?: boolean; /** Equal-height columns on lg: both stretch so their last cards can fill and align. */ stretch?: boolean }
+export function TwoPane({ main, aside, className, asideClassName, mainClassName, sticky = true, stretch = false }: TwoPaneProps) {
   return (
-    <div className={cn('grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 lg:items-start', className)}>
+    <div className={cn('grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8', stretch ? 'lg:items-stretch' : 'lg:items-start', className)}>
       <div className={cn('min-w-0', mainClassName)}>{main}</div>
-      <aside className={cn('min-w-0 space-y-4', sticky && 'lg:sticky lg:top-8', asideClassName)}>{aside}</aside>
+      <aside className={cn('min-w-0', stretch ? 'flex flex-col gap-4' : 'space-y-4', sticky && !stretch && 'lg:sticky lg:top-8', asideClassName)}>{aside}</aside>
     </div>
   )
 }
