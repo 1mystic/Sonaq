@@ -28,6 +28,18 @@ An adaptive vocal coach covering singing, speaking and career voice work. It is 
 - **Voice Map** (`app/src/voicemap/`, `/voice-map`, entry in Profile): phonetogram fed from `startPitch`.
 - Sheet is portaled to body (z-55); RecordTips z-58; Stage z-55.
 
+## 1c. Added 2026-11-27
+- **Song page** split: `/songs/:id` (waveform, transport, reference, Learn card, covers; equal-height columns via `TwoPane stretch`), `/songs/:id/learn` (LearnPath with Practice controls panel), `/songs/:id/lyrics` (Lyrics Studio ported from RomanjiClip: timeline, tap sync, timings table, onset align, LRC/JSON).
+- **TopBar** has `meta` and `subtitle` props rendered in the title column. Use them, never a loose `<p>` under a TopBar.
+- **Cover Studio** removes song bleed (`cover/aec.ts`, GCC-PHAT + block NLMS + residual suppressor) and gates take quality (`cover/quality.ts`).
+- **VoxSense**: `ml/` Kaggle pipeline (untrained), `app/src/ml/` Lite analyzer + RegisterMeter in Stage. Drop `voxsense-tiny.int8.onnx` into `app/public/models/` after training (see `ml/README.md`).
+- **YouTube Music connector** is STREAM-ONLY by design (user decision): paste a link, official IFrame player, no Google API, no OAuth. OAuth playlist sync is a documented later upgrade (`docs/CONNECTORS.md`). No YouTube downloading, ever.
+- **Share to Sonaq**: PWA `share_target` (`public/share-sw.js`) + Android `ShareTargetPlugin.java` (UNCOMPILED here: no JDK; the next manual APK workflow run will compile it).
+- **Nav**: Home, Studio, Songs, Practice; Explore = Instruments and tools, Career tracks, Learn (World Voice inside Learn), Connectors.
+- **Audit**: `npm run test:audit` (dev server on 5194) runs 263 functional checks in headless Chromium. Run it after touching audio, songs dsp, cover or ml.
+- **Demo kit**: `docs/demo/`.
+- Open items: piano and drone ignore the A4 reference setting (tuner and pitch pipe honour it); real-device tests of share target, YouTube playlists and APK mic; train VoxSense on Kaggle.
+
 ## 2. Stack and layout
 
 Vite 8, React 19, TS, Tailwind v4 (`@theme` tokens in `app/src/index.css`), react-router 7 **HashRouter**, zustand persist (keys `sonaq-*`), pitchy, motion, Capacitor 8 (Android), Firebase (Auth + Firestore, lazy-loaded), and IndexedDB for on-device audio.
