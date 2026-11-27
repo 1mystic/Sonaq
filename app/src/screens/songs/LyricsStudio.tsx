@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  AudioWaveform, Download, FileUp, Minus, Music2, Pause, Play, Plus, Redo2, RotateCcw, Save, SkipBack, SkipForward, Sparkles, Undo2, Wand2, X,
+  AudioWaveform, ChevronRight, Download, FileUp, Minus, Music2, Pause, Play, Plus, Redo2, RotateCcw, Save, SkipBack, SkipForward, Sparkles, Undo2, Wand2, X,
 } from 'lucide-react'
-import { Badge, Button, Card, Chip, EmptyState, IconButton, Reveal, Screen, TopBar, cn, useToast } from '@/ui'
+import { Badge, Button, Card, EmptyState, IconButton, Reveal, Screen, TopBar, cn, useToast } from '@/ui'
 import { computePeaks, contourToNotes, notesToPhrases } from '@/songs/dsp'
 import {
   alignToOnsets, autoTimeFromPhrases, cleanPaste, detectOnsets, effEnd, fmtStamp, hasStamps, lineAt, parseLrc, parseLyricsJson, toJson, toLrc, type TimedLine,
@@ -518,38 +518,51 @@ function Studio({ song, update, player, mono }: StudioProps) {
         </Reveal>
 
         <Reveal className="order-4 min-w-0 lg:order-none lg:col-start-2 lg:row-start-2">
-          <Card className="h-full space-y-4">
-            <div className="space-y-2">
-              <h3 className="text-body font-semibold">Auto timing</h3>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="surface" size="sm" icon={<Wand2 />} onClick={autoMelody}>Auto-time from melody</Button>
-                <Button variant="surface" size="sm" icon={<Sparkles />} onClick={autoAlign}>Auto-align to onsets</Button>
+          <Card className="flex h-full flex-col gap-4">
+            <h2 className="text-section font-semibold">Timing tools</h2>
+
+            <section aria-labelledby="lt-auto" className="space-y-2">
+              <h3 id="lt-auto" className="text-micro font-semibold uppercase tracking-wide text-fg-3">Auto timing</h3>
+              {([
+                { icon: <Wand2 className="size-5" />, title: 'Auto-time from melody', body: 'Spreads your lines across the sung phrases.', run: autoMelody },
+                { icon: <Sparkles className="size-5" />, title: 'Auto-align to onsets', body: 'Moves each start to the nearest vocal rise within 0.4 s.', run: autoAlign },
+              ]).map((a) => (
+                <button key={a.title} type="button" onClick={a.run} disabled={!rows.length} className="interactive surface-2 flex w-full items-center gap-3 rounded-xl p-3 text-left disabled:opacity-50">
+                  <span className="bg-accent inline-flex size-10 shrink-0 items-center justify-center rounded-full shadow-glow" aria-hidden>{a.icon}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold">{a.title}</span>
+                    <span className="block text-micro text-fg-2">{a.body}</span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-fg-3" aria-hidden />
+                </button>
+              ))}
+            </section>
+
+            <section aria-labelledby="lt-nudge" className="surface-2 space-y-2 rounded-xl p-3">
+              <h3 id="lt-nudge" className="text-micro font-semibold uppercase tracking-wide text-fg-3">Nudge by 50 ms</h3>
+              {([['Selected line', false], ['All lines', true]] as [string, boolean][]).map(([label, all]) => (
+                <div key={label} className="flex items-center justify-between gap-3">
+                  <span className="text-meta text-fg-2">{label}</span>
+                  <span className="inline-flex overflow-hidden rounded-full border border-line" role="group" aria-label={`Nudge ${label.toLowerCase()}`}>
+                    <button type="button" onClick={() => nudge(-50, all)} aria-label={`${label} 50 ms earlier`} className="interactive inline-flex h-9 w-11 items-center justify-center"><Minus className="size-4" aria-hidden /></button>
+                    <span className="inline-flex h-9 items-center border-x border-line px-3 font-mono text-micro tabular-nums text-fg-2">50 ms</span>
+                    <button type="button" onClick={() => nudge(50, all)} aria-label={`${label} 50 ms later`} className="interactive inline-flex h-9 w-11 items-center justify-center"><Plus className="size-4" aria-hidden /></button>
+                  </span>
+                </div>
+              ))}
+            </section>
+
+            <section aria-labelledby="lt-io" className="space-y-2">
+              <h3 id="lt-io" className="text-micro font-semibold uppercase tracking-wide text-fg-3">Import and export</h3>
+              <div className="grid grid-cols-3 gap-2">
+                <Button variant="surface" size="sm" className="w-full" icon={<FileUp />} onClick={openAdd}>Import</Button>
+                <Button variant="surface" size="sm" className="w-full" icon={<Download />} onClick={() => exportAs('lrc')} disabled={!rows.length}>LRC</Button>
+                <Button variant="surface" size="sm" className="w-full" icon={<Download />} onClick={() => exportAs('json')} disabled={!rows.length}>JSON</Button>
               </div>
-              <p className="text-micro text-fg-3">Auto-align moves each start to the nearest rise in the mix within 0.4 s.</p>
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-body font-semibold">Nudge</h3>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="w-14 text-micro text-fg-3">Selected</span>
-                <Chip onClick={() => nudge(-50, false)} icon={<Minus />}>50 ms</Chip>
-                <Chip onClick={() => nudge(50, false)} icon={<Plus />}>50 ms</Chip>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="w-14 text-micro text-fg-3">All</span>
-                <Chip onClick={() => nudge(-50, true)} icon={<Minus />}>50 ms</Chip>
-                <Chip onClick={() => nudge(50, true)} icon={<Plus />}>50 ms</Chip>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-body font-semibold">Import and export</h3>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="surface" size="sm" icon={<FileUp />} onClick={openAdd}>Import</Button>
-                <Button variant="surface" size="sm" icon={<Download />} onClick={() => exportAs('lrc')}>LRC</Button>
-                <Button variant="surface" size="sm" icon={<Download />} onClick={() => exportAs('json')}>JSON</Button>
-              </div>
-            </div>
-            <p className={cn('flex items-center gap-2 text-micro text-fg-3')}>
-              <AudioWaveform className="size-4" aria-hidden /> {onsets.length} vocal onsets found, {rows.length} lines, {rows.length ? `ends ${fmtStamp(effEnd(lines, rows.length - 1))}` : 'no lines'}.
+            </section>
+
+            <p className="mt-auto flex items-center gap-2 border-t border-line pt-3 text-micro text-fg-3">
+              <AudioWaveform className="size-4 shrink-0" aria-hidden /> {onsets.length} vocal onsets found, {rows.length} lines, {rows.length ? `ends ${fmtStamp(effEnd(lines, rows.length - 1))}` : 'no lines'}.
             </p>
           </Card>
         </Reveal>

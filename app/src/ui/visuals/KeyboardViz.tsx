@@ -58,9 +58,9 @@ export function KeyboardViz({ from, to, highlight = [], labels = 'note', root = 
       <defs><AccentDefs id={id} vertical /></defs>
       {whites.map((m) => (
         <g key={m} {...keyProps(m)}>
-          <rect x={xOf(m) + 0.5} y={0.5} width={W - 1} height={height - 1} rx={4} fill={hl.has(m) ? `url(#${id})` : 'var(--color-fg)'} />
+          <rect x={xOf(m) + 0.5} y={0.5} width={W - 1} height={height - 1} rx={4} fill={hl.has(m) ? `url(#${id})` : '#F7F5F2'} stroke="rgba(27,28,34,0.18)" strokeWidth={1} />
           {showLabels && (labels !== 'note' || pitchClass(m) === 'C' || whites.length <= 15 || hl.has(m)) && (
-            <text x={xOf(m) + W / 2} y={height - 8} textAnchor="middle" fontSize={fs} fontWeight={600} fill={hl.has(m) ? 'var(--color-fg)' : 'var(--color-on-light)'}>
+            <text x={xOf(m) + W / 2} y={height - 8} textAnchor="middle" fontSize={fs} fontWeight={600} fill={hl.has(m) ? '#2A1D14' : '#6B6560'}>
               {label(m)}
             </text>
           )}
@@ -68,7 +68,7 @@ export function KeyboardViz({ from, to, highlight = [], labels = 'note', root = 
       ))}
       {Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(isBlack).map((m) => (
         <g key={m} {...keyProps(m)}>
-          <rect x={xOf(m)} y={0} width={W * 0.6} height={height * 0.6} rx={3} fill={hl.has(m) ? `url(#${id})` : 'var(--color-ink-900)'} stroke="var(--color-ink-700)" strokeWidth={1} />
+          <rect x={xOf(m)} y={0} width={W * 0.6} height={height * 0.6} rx={3} fill={hl.has(m) ? `url(#${id})` : '#1B1C22'} stroke="#0E0F13" strokeWidth={1} />
         </g>
       ))}
     </svg>
