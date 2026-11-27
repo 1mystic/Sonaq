@@ -46,7 +46,7 @@ export function PracticeSection() {
   const [timbreBusy, setTimbreBusy] = useState(false)
 
   const toggleLang = (c: LangCode) => {
-    patch({ languages: profile.languages.includes(c) ? profile.languages.filter((x) => x !== c) : [...profile.languages, c] })
+    { const cur = profile.languages ?? []; patch({ languages: cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c] }) }
     void useProgress.getState().regenerateToday()
   }
   const preview = () => {
@@ -60,7 +60,8 @@ export function PracticeSection() {
     s.set({ reminder: { ...s.reminder, enabled } })
   }
   const toggleDay = (d: number) => {
-    const days = s.reminder.days.includes(d) ? s.reminder.days.filter((x) => x !== d) : [...s.reminder.days, d].sort()
+    const cur = s.reminder?.days ?? []
+    const days = cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort()
     s.set({ reminder: { ...s.reminder, days } })
   }
 
@@ -75,7 +76,7 @@ export function PracticeSection() {
       <Row label="Languages to explore" stack>
         <div className="flex flex-wrap gap-2">
           {languagePacks.map((l) => (
-            <Chip key={l.code} selected={profile.languages.includes(l.code)} onClick={() => toggleLang(l.code)}>
+            <Chip key={l.code} selected={(profile.languages ?? []).includes(l.code)} onClick={() => toggleLang(l.code)}>
               <LangBadge code={l.code} size="sm" /> {l.name}
             </Chip>
           ))}
@@ -108,7 +109,7 @@ export function PracticeSection() {
             </label>
             <div className="flex gap-1.5" role="group" aria-label="Reminder days">
               {DAYS.map((d, i) => (
-                <Chip key={i} selected={s.reminder.days.includes(i)} aria-label={DAY_NAMES[i]} onClick={() => toggleDay(i)} className="w-8 justify-center px-0">{d}</Chip>
+                <Chip key={i} selected={(s.reminder?.days ?? []).includes(i)} aria-label={DAY_NAMES[i]} onClick={() => toggleDay(i)} className="w-8 justify-center px-0">{d}</Chip>
               ))}
             </div>
           </div>
