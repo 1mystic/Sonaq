@@ -90,15 +90,16 @@ export function BackButton({ to, onClick, className }: { to?: string; onClick?: 
 }
 
 /* ---------------- TopBar ---------------- */
-export interface TopBarProps { title: string; /** Show the back arrow (default true). */ back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; /** Optional pills/meta rendered under the title, aligned to the title column. */ meta?: ReactNode; className?: string }
-export function TopBar({ title, back = true, onBack, backTo, action, meta, className }: TopBarProps) {
-  if (meta) {
+export interface TopBarProps { title: string; /** Show the back arrow (default true). */ back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; /** Optional pills/meta rendered under the title, aligned to the title column. */ meta?: ReactNode; /** Optional description under the title, aligned to the title column (not under the back button). */ subtitle?: ReactNode; className?: string }
+export function TopBar({ title, back = true, onBack, backTo, action, meta, subtitle, className }: TopBarProps) {
+  if (meta || subtitle) {
     return (
       <header className={cn('flex items-start gap-3 py-2', className)}>
         {back && <BackButton to={backTo} onClick={onBack} />}
         <div className="min-w-0 flex-1 pt-0.5">
           <h1 className="line-clamp-2 text-section font-semibold leading-snug lg:text-title">{title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div>
+          {subtitle && <div className="mt-1 max-w-[72ch] text-meta text-fg-2 lg:text-body">{subtitle}</div>}
+          {meta && <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div>}
         </div>
         {action && <div className="flex shrink-0 justify-end">{action}</div>}
       </header>
@@ -117,8 +118,7 @@ export function TopBar({ title, back = true, onBack, backTo, action, meta, class
 export function PageHeader({ title, subtitle, back, onBack, backTo, action, className }: { title: string; subtitle?: string; back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; className?: string }) {
   return (
     <>
-      <TopBar title={title} back={back} onBack={onBack} backTo={backTo} action={action} className={className} />
-      {subtitle && <p className="text-meta text-fg-2 mb-2 -mt-1 lg:mt-0">{subtitle}</p>}
+      <TopBar title={title} subtitle={subtitle} back={back} onBack={onBack} backTo={backTo} action={action} className={cn(subtitle && 'mb-2', className)} />
     </>
   )
 }

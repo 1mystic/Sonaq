@@ -26,9 +26,8 @@ export function SongList() {
   const list = KEYS_SONGS.filter((s) => !lvl || s.level === lvl)
   return (
     <Screen>
-      <TopBar title="Songs" backTo={KEYS_BASE} />
+      <TopBar title="Songs" backTo={KEYS_BASE} subtitle={<>Every piece shows its score. <b className="font-semibold text-fg">Listen</b> first, then switch to <b className="font-semibold text-fg">Wait mode</b>: the music waits until you press the right key.</>} />
       <Reveal>
-        <p className="mt-2 max-w-[72ch] text-body text-fg-2">Every piece shows its score. <b className="font-semibold text-fg">Listen</b> first, then switch to <b className="font-semibold text-fg">Wait mode</b>: the music waits until you press the right key.</p>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by level">
           {([[0, 'All'], [1, 'Level 1 · first tunes'], [2, 'Level 2 · both hands ready'], [3, 'Level 3 · classics']] as [number, string][]).map(([v, l]) => (
             <Chip key={v} selected={lvl === v} onClick={() => setLvl(v)}>{l}</Chip>

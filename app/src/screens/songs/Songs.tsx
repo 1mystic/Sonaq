@@ -44,7 +44,13 @@ export default function Songs() {
 
   return (
     <Screen>
-      <TopBar title="Song Studio" action={songs && songs.length > 0 ? <Button size="sm" icon={<Plus />} onClick={pick}>Import song</Button> : undefined} />
+      <TopBar
+        title="Song Studio"
+        subtitle={<>
+          <p>Bring a song you love. Slow it down, loop the hard parts, then sing it back and see where your pitch and timing land.</p>
+          <p className="mt-2 flex items-start gap-2 text-meta text-fg-3"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />Your songs stay on this device. Only import audio you own or have rights to use.</p>
+        </>}
+        action={songs && songs.length > 0 ? <Button size="sm" icon={<Plus />} onClick={pick}>Import song</Button> : undefined} />
       <input
         ref={input}
         type="file"
@@ -58,13 +64,6 @@ export default function Songs() {
         }}
       />
 
-      <Reveal>
-        <p className="mt-1 max-w-[60ch] text-body text-fg-2">Bring a song you love. Slow it down, loop the hard parts, then sing it back and see where your pitch and timing land.</p>
-        <p className="mt-3 flex max-w-[60ch] items-start gap-2 text-meta text-fg-3">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Your songs stay on this device. Only import audio you own or have rights to use.
-        </p>
-      </Reveal>
 
       {err && <p role="alert" className="mt-4 text-meta text-off">{err}</p>}
 
