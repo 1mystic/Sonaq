@@ -2,7 +2,7 @@
    each path below MUST default-export a React component. HashRouter = works in Capacitor (file://). */
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Piano, Play, Flame, Sun, Moon, Settings, Mic, Music2, LayoutGrid, Palette } from 'lucide-react'
+import { Home as HomeIcon, Dumbbell, BookOpen, User, Route as RouteIcon, Piano, Play, Flame, Sun, Moon, Settings, Mic, Music2, LayoutGrid, Palette, Plug } from 'lucide-react'
 import { BottomNav, PageTransition, RecordTipsProvider, Sheet, Sidebar, ToastProvider, Toaster } from '@/ui'
 import { Logo } from '@/brand'
 import { useUser, useProgress, useStreak, useSettings, applyTheme, applyAppearance } from '@/store'
@@ -35,6 +35,9 @@ const ArchiveDetail = lazy(() => import('@/screens/archive/ArchiveDetail'))
 const Songs = lazy(() => import('@/screens/songs/Songs'))
 const SongDetail = lazy(() => import('@/screens/songs/SongDetail'))
 const SongLearn = lazy(() => import('@/screens/songs/SongLearn'))
+const Connectors = lazy(() => import('@/screens/connectors/Connectors'))
+const YouTube = lazy(() => import('@/screens/connectors/YouTube'))
+const YtSing = lazy(() => import('@/screens/connectors/Sing'))
 const LyricsStudio = lazy(() => import('@/screens/songs/LyricsStudio'))
 
 /** Primary destinations: the sidebar's first group and the phone bottom nav (plus a More sheet). */
@@ -50,6 +53,7 @@ const EXPLORE = [
   { to: '/instruments', icon: <Piano {...I} />, label: 'Instruments and tools' },
   { to: '/tracks', icon: <RouteIcon {...I} />, label: 'Career tracks' },
   { to: '/learn', icon: <BookOpen {...I} />, label: 'Learn', match: ['/lesson', '/languages'] },
+  { to: '/connectors', icon: <Plug {...I} />, label: 'Connectors' },
 ]
 const MORE_ITEMS = [
   ...EXPLORE,
@@ -264,6 +268,9 @@ function Shell() {
           <Route path="/songs/:id" element={<SongDetail />} />
           <Route path="/songs/:id/learn" element={<SongLearn />} />
           <Route path="/songs/:id/lyrics" element={<LyricsStudio />} />
+          <Route path="/connectors" element={<Connectors />} />
+          <Route path="/connectors/youtube" element={<YouTube />} />
+          <Route path="/connectors/youtube/sing/:videoId" element={<YtSing />} />
           <Route path="*" element={<FallbackRoute />} />
         </Routes>
         </PageTransition>

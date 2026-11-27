@@ -7,6 +7,7 @@ import {
 import { useProgress, useUser } from '@/store'
 import { allLessons, getTrack } from '@/content'
 import { currentMilestone, recommendLessons, weeklyMinutes } from '@/engine'
+import { NowPlayer } from '@/connectors/NowPlayer'
 import { cap, dayOfYear, greetingFor } from './core/format'
 import { trackIcon } from './core/icons'
 import { CARD_HOVER } from './core/fx'
@@ -165,6 +166,8 @@ export default function Home() {
           </Reveal>
 
           <Reveal className="mt-8">{sessionCard}</Reveal>
+
+          <Reveal className="mt-8"><NowPlayer /></Reveal>
 
           <Reveal className="mt-8 lg:hidden">{stats}</Reveal>
 
