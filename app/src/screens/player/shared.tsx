@@ -182,9 +182,10 @@ export function LiveTrace({ getFrames, targets, curve, minMidi, maxMidi, height 
   windowMs?: number
 }) {
   const now = useNow()
+  const tall = typeof window !== 'undefined' && window.innerWidth >= 768
   return (
-    <div className="border-line overflow-hidden rounded-xl border">
-      <PitchTrace frames={getFrames()} targets={targets} curve={curve} now={now} minMidi={minMidi} maxMidi={maxMidi} height={height} windowMs={windowMs} />
+    <div className="border-line surface-1 shadow-e1 overflow-hidden rounded-2xl border">
+      <PitchTrace frames={getFrames()} targets={targets} curve={curve} now={now} minMidi={minMidi} maxMidi={maxMidi} height={tall ? Math.round(height * 1.3) : height} windowMs={windowMs} />
     </div>
   )
 }
@@ -199,7 +200,7 @@ export function NoteBubble({ frame, targetMidi, className }: { frame: PitchFrame
   return (
     <div className={cn('min-w-0', className)} aria-live="polite">
       <div className="flex items-baseline gap-3">
-        <span className="text-title font-mono tabular-nums">{live?.note ?? '--'}</span>
+        <span className="text-display font-mono font-bold tabular-nums">{live?.note ?? '--'}</span>
         <span className={cn('font-mono text-body tabular-nums', tone)}>{live ? `${cents > 0 ? '+' : ''}${Math.round(cents)}¢` : ''}</span>
       </div>
       <p className={cn('text-meta mt-1 flex items-center gap-1.5', tone)}>
@@ -223,11 +224,21 @@ export function MicProblem({ error, onRetry }: { error: string; onRetry: () => v
   )
 }
 
+/** Thin calm meter (no inset shadow), for progress and steadiness. */
+export function Meter({ value, label, className }: { value: number; label: string; className?: string }) {
+  const pct = Math.max(0, Math.min(1, value)) * 100
+  return (
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className={cn('bg-ink-700 h-1.5 w-full overflow-hidden rounded-full', className)}>
+      <div className="bg-accent h-full rounded-full transition-[width] duration-300 ease-out" style={{ width: `${pct}%` }} />
+    </div>
+  )
+}
+
 export function RepDots({ total, current }: { total: number; current: number }) {
   return (
     <div className="flex items-center justify-center gap-1.5" aria-label={`Rep ${Math.min(current + 1, total)} of ${total}`}>
       {Array.from({ length: Math.min(total, 24) }, (_, i) => (
-        <span key={i} className={cn('h-1.5 rounded-full transition-all duration-200', i < current ? 'bg-fg-2 w-1.5' : i === current ? 'bg-fg w-4' : 'bg-ink-700 w-1.5')} />
+        <span key={i} className={cn('h-1.5 rounded-full transition-all duration-200', i < current ? 'bg-fg-3 w-1.5' : i === current ? 'bg-violet w-5' : 'bg-line-strong w-1.5')} />
       ))}
     </div>
   )
@@ -236,8 +247,8 @@ export function RepDots({ total, current }: { total: number; current: number }) 
 export function Prompt({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="text-center" aria-live="polite">
-      <p className="text-section font-semibold">{children}</p>
-      {sub && <p className="text-meta text-fg-2 mt-1">{sub}</p>}
+      <p className="text-title font-bold">{children}</p>
+      {sub && <p className="text-body text-fg-2 mt-1">{sub}</p>}
     </div>
   )
 }

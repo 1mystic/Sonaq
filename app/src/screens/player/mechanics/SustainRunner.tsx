@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { noteToMidi, playNote, scoreSustain, usePitch } from '@/audio'
 import { comfortableOf, sustainTarget } from '@/engine'
 import { useSettings, useUser } from '@/store'
-import { ProgressBar, ProgressRing } from '@/ui'
+import { ProgressRing } from '@/ui'
 import type { Scored } from '@/audio'
 import {
-  LiveTrace, MicProblem, NoteBubble, Prompt, RepDots, aggregate, buzz, foreverBand, friendlyCents, liveStability,
+  LiveTrace, Meter, MicProblem, NoteBubble, Prompt, RepDots, aggregate, buzz, foreverBand, friendlyCents, liveStability,
   signedCents, traceRange, useCollector, useFlow, type RunnerProps,
 } from '../shared'
 
@@ -90,7 +90,7 @@ export default function SustainRunner({ exercise, mech, onFinish, onProgress }: 
 
       <div>
         <div className="text-meta text-fg-2 mb-2 flex justify-between"><span>Steadiness</span><span className="font-mono">{Math.round(stab * 100)}%</span></div>
-        <ProgressBar value={stab} label="Steadiness" />
+        <Meter value={stab} label="Steadiness" />
       </div>
       <RepDots total={mech.reps} current={rep} />
     </div>

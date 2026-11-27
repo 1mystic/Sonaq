@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { HeartPulse, Library, Mic } from 'lucide-react'
+import { motion } from 'motion/react'
+import { HeartPulse, Library, Mic, RotateCcw } from 'lucide-react'
 import type { Exercise, ExerciseResult } from '@/types'
-import { Button, ProgressRing, SegmentedControl, Sheet, StatTile, Stars, ToggleSwitch, cn } from '@/ui'
+import { Button, Card, ProgressRing, Reveal, Stagger, SegmentedControl, Sheet, StatTile, Stars, ToggleSwitch, cn } from '@/ui'
 import { clamp, type RunResult } from './shared'
 
 const TakeRecorder = lazy(() => import('@/screens/archive/TakeRecorder'))
@@ -55,39 +56,47 @@ export default function Results({ exercise, run, attempt, firstCents, onRetry, o
 
   return (
     <div className="flex flex-1 flex-col items-center pt-8 text-center">
-      <Stars value={stars} size={32} />
-      <h1 className="text-title mt-4" aria-live="polite">{headline}</h1>
-      <p className="text-body text-fg-2 mt-2 max-w-[34ch]">{body}</p>
+      <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }}>
+        <Stars value={stars} size={36} />
+      </motion.div>
+      <h1 className="text-title mt-4 font-bold lg:text-[28px]" aria-live="polite">{headline}</h1>
+      <p className="text-body text-fg-2 mt-2 max-w-[38ch]">{body}</p>
 
-      <ProgressRing value={score / 100} size={160} stroke={10} className="mt-8" label="Score">
-        <span className="font-mono text-display tabular-nums">{score}</span>
-      </ProgressRing>
+      <div className="relative mt-8">
+        <span className="bg-accent absolute inset-4 rounded-full opacity-25 blur-2xl" aria-hidden />
+        <ProgressRing value={score / 100} size={176} stroke={10} className="relative" label="Score">
+          <span className="flex flex-col items-center leading-none">
+            <span className="font-mono text-display font-bold tabular-nums">{score}</span>
+            <span className="text-micro text-fg-2 mt-1 uppercase tracking-wide">Score</span>
+          </span>
+        </ProgressRing>
+      </div>
 
       {tiles.length > 0 && (
-        <div className="mt-8 grid w-full grid-cols-2 gap-3">
-          {tiles.map((t) => <StatTile key={t.label} value={<span className="font-mono">{t.value}</span>} label={t.label} />)}
-        </div>
+        <Stagger className="mt-8 grid w-full grid-cols-2 gap-3 md:grid-cols-3">
+          {tiles.map((t) => <StatTile key={t.label} className="h-full justify-center" value={<span className="font-mono">{t.value}</span>} label={t.label} />)}
+        </Stagger>
       )}
 
-      <div className="mt-8 w-full text-left">
-        <h2 className="text-section mb-3 font-semibold">How did that feel?</h2>
+      <Reveal className="mt-8 w-full text-left">
+        <h2 className="text-section mb-3 font-bold">How did that feel?</h2>
         <SegmentedControl
           aria-label="How did that feel"
           value={feel}
           onChange={setFeel}
           options={[{ value: 'easy', label: 'Easy' }, { value: 'right', label: 'Just right' }, { value: 'hard', label: 'Hard' }]}
         />
-        <div className="surface-1 border-line mt-4 flex items-center justify-between gap-3 rounded-xl border p-4">
+        <Card className="mt-4 flex items-center justify-between gap-3">
           <span className="text-body">Any strain or discomfort?</span>
           <ToggleSwitch checked={strain} onChange={setStrain} label="Strain or discomfort" />
-        </div>
+        </Card>
         {strain && (
           <div role="note" className={cn('border-near/40 bg-near/10 mt-3 flex gap-3 rounded-xl border p-4')}>
             <HeartPulse className="text-near mt-0.5 size-5 shrink-0" aria-hidden />
             <p className="text-meta">Thanks for telling us. Rest your voice, sip some water and keep the next session lighter. If the discomfort lasts more than a few days, check in with an ENT doctor or a speech-language pathologist.</p>
           </div>
         )}
-      </div>
+      </Reveal>
 
       <div className="mt-6 flex w-full flex-wrap items-center justify-center gap-2">
         <Button variant="ghost" size="sm" icon={<Mic />} onClick={() => setRecOpen(true)}>Save a take to your archive</Button>
@@ -100,7 +109,7 @@ export default function Results({ exercise, run, attempt, firstCents, onRetry, o
       </Sheet>
 
       <div className="mt-8 grid w-full grid-cols-2 gap-3 pb-6">
-        <Button variant="surface" size="lg" onClick={onRetry}>Try again</Button>
+        <Button variant="surface" size="lg" icon={<RotateCcw />} onClick={onRetry}>Try again</Button>
         <Button variant="accent" size="lg" onClick={() => onContinue({ score, feel, strain })}>Continue</Button>
       </div>
     </div>

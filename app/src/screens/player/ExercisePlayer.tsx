@@ -3,10 +3,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { stopAll, stopSpeaking } from '@/audio'
 import type { Exercise, ExerciseResult } from '@/types'
-import { IconButton, ProgressBar } from '@/ui'
+import { IconButton } from '@/ui'
 import Intro from './Intro'
 import Results from './Results'
-import type { RunResult, RunnerProps } from './shared'
+import { Meter, type RunResult, type RunnerProps } from './shared'
 import SustainRunner from './mechanics/SustainRunner'
 import PatternRunner from './mechanics/PatternRunner'
 import GlideRunner from './mechanics/GlideRunner'
@@ -102,12 +102,15 @@ export default function ExercisePlayer({ exercise, onDone, onExit, embedded, pos
             {phase === 'intro' && <Intro exercise={exercise} positionLabel={positionLabel} onExit={onExit} onStart={({ skipMic }) => start(skipMic)} />}
             {phase === 'active' && (
               <>
-                <header className="grid h-14 grid-cols-[48px_1fr_48px] items-center gap-2">
+                <header className="grid h-14 grid-cols-[48px_1fr_48px] items-center gap-2 lg:h-16">
                   <IconButton icon={<X />} aria-label="Exit exercise" onClick={onExit} />
-                  <h1 className="text-section truncate text-center font-semibold">{exercise.title}</h1>
+                  <div className="min-w-0 text-center">
+                    <p className="text-micro text-fg-2 uppercase tracking-wide">{exercise.category}</p>
+                    <h1 className="text-body truncate font-semibold">{exercise.title}</h1>
+                  </div>
                   <p className="text-meta text-fg-2 text-right font-mono">{positionLabel ?? ''}</p>
                 </header>
-                <ProgressBar value={progress} label="Exercise progress" className="mb-4 h-1" />
+                <Meter value={progress} label="Exercise progress" className="mt-1 mb-6 h-1" />
                 <Runner key={attempt} exercise={exercise} tapOnly={tapOnly} onFinish={onFinish} onProgress={setProgress} />
               </>
             )}

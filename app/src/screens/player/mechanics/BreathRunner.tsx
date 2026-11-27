@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { playNote } from '@/audio'
 import { useSettings } from '@/store'
-import { Button, ProgressBar } from '@/ui'
+import { Button } from '@/ui'
 import type { RunnerProps } from '../shared'
-import { buzz, clamp } from '../shared'
+import { Meter, buzz, clamp } from '../shared'
 
 const COPY: Record<string, string> = {
   inhale: 'Breathe in', hold: 'Hold gently', exhale: 'Breathe out', hiss: 'Hiss out slowly', sss: 'Steady "sss"', rest: 'Rest',
@@ -69,7 +69,7 @@ export default function BreathRunner({ mech, onFinish, onProgress }: RunnerProps
     <div className="flex flex-1 flex-col items-center justify-between gap-6 py-4">
       <div className="w-full">
         <div className="text-meta text-fg-2 mb-2 flex justify-between"><span>Round {round} of {mech.rounds}</span><span className="font-mono">{Math.round(clamp(elapsed / total, 0, 1) * 100)}%</span></div>
-        <ProgressBar value={clamp(elapsed / total, 0, 1)} label="Breath progress" />
+        <Meter value={clamp(elapsed / total, 0, 1)} label="Breath progress" />
       </div>
       <div className="relative flex size-72 items-center justify-center">
         <motion.div

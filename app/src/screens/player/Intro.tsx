@@ -67,19 +67,19 @@ export default function Intro({ exercise, positionLabel, onStart, onExit }: {
         </span>
       </div>
 
-      <h1 className="text-title mt-4">{exercise.title}</h1>
+      <h1 className="text-title mt-4 font-bold lg:text-[28px]">{exercise.title}</h1>
       <p className="text-body text-fg-2 mt-2">{exercise.summary}</p>
 
-      <Card className="mt-6">
+      <Card variant="glow" className="mt-6">
         <p className="text-meta text-fg-2 mb-1 flex items-center gap-1.5 font-semibold"><Lightbulb className="size-4" aria-hidden /> Why this works</p>
         <p className="text-body">{exercise.why}</p>
       </Card>
 
-      <h2 className="text-section mt-8 mb-4 font-semibold">How to do it</h2>
-      <ol className="flex flex-col gap-3">
+      <h2 className="text-section mt-8 mb-4 font-bold">How to do it</h2>
+      <ol className="flex flex-col gap-4">
         {exercise.instructions.map((s, i) => (
           <li key={i} className="flex gap-3">
-            <span className="surface-2 text-meta flex size-7 shrink-0 items-center justify-center rounded-full font-mono font-semibold">{i + 1}</span>
+            <span className="bg-accent text-micro flex size-7 shrink-0 items-center justify-center rounded-full font-mono font-bold">{i + 1}</span>
             <span className="text-body pt-0.5">{s}</span>
           </li>
         ))}
@@ -87,8 +87,8 @@ export default function Intro({ exercise, positionLabel, onStart, onExit }: {
 
       {exercise.tips && exercise.tips.length > 0 && (
         <>
-          <h2 className="text-section mt-8 mb-4 font-semibold">Tips</h2>
-          <ul className="text-meta text-fg-2 flex list-disc flex-col gap-2 pl-5">
+          <h2 className="text-section mt-8 mb-4 font-bold">Tips</h2>
+          <ul className="text-body text-fg-2 flex list-disc flex-col gap-2 pl-5">
             {exercise.tips.map((t, i) => <li key={i}>{t}</li>)}
           </ul>
         </>
@@ -119,7 +119,7 @@ export default function Intro({ exercise, positionLabel, onStart, onExit }: {
         </div>
       )}
 
-      <div className={cn('from-ink-950 via-ink-950/95 sticky bottom-0 z-10 -mx-5 mt-8 bg-linear-to-t to-transparent px-5 pt-8 pb-6 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10')}>
+      <div className={cn('from-ink-900 via-ink-900/90 sticky bottom-0 z-10 -mx-5 mt-auto bg-linear-to-t to-transparent px-5 pt-10 pb-6 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10')}>
         <Button variant="accent" size="lg" full loading={checking} onClick={start}>
           {need === 'required' && !error ? 'Start (mic needed)' : 'Start'}
         </Button>

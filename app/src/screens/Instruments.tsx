@@ -10,10 +10,10 @@ const TOOLS: { to: string; icon: ReactNode; title: string; desc: string }[] = [
   { to: 'pitch-pipe', icon: <Wind />, title: 'Pitch pipe', desc: 'Hold any of 12 notes, or an instrument string, as a reference.' },
   { to: 'drone', icon: <Waves />, title: 'Drone and tanpura', desc: 'A steady Sa for riyaz, with plucked tanpura patterns.' },
   { to: 'transpose', icon: <ArrowUpDown />, title: 'Transpose and capo', desc: 'Shift a chord progression and find an easy capo position.' },
-  { to: 'tempo', icon: <Hand />, title: 'Tap tempo', desc: 'Tap a beat, send it to the metronome, or train your speed.' },
 ]
 
 const VOICE_TOOLS: typeof TOOLS = [
+  { to: 'tempo', icon: <Hand />, title: 'Tap tempo', desc: 'Tap a beat, send it to the metronome, or train your speed.' },
   { to: 'metronome', icon: <Timer />, title: 'Metronome', desc: 'Steady click with time signatures, subdivisions and tap tempo.' },
   { to: 'range', icon: <Ruler />, title: 'Range finder', desc: 'Find your lowest and highest notes and estimate your voice type.' },
 ]
@@ -23,9 +23,9 @@ export default function Instruments() {
   return (
     <Screen>
       <TopBar title="Instruments and tools" />
-      <Reveal>
-        <p className="mt-2 text-meta text-fg-2">Your Sonaq toolkit</p>
-        <h2 className="max-w-[18ch] text-display font-bold">Play along with <span className="italic text-accent">every</span> instrument</h2>
+      <Reveal className="mt-6">
+        <p className="text-meta text-fg-2">Your Sonaq toolkit</p>
+        <h2 className="mt-1 max-w-[18ch] text-display font-bold md:max-w-none">Play along with <span className="italic text-accent">every</span> instrument</h2>
         <p className="mt-2 max-w-[56ch] text-body text-fg-2">Learn keys, tune up, find a chord or set a drone. Everything works offline once loaded.</p>
       </Reveal>
 
