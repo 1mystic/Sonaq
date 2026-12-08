@@ -1,6 +1,6 @@
 import type { NoteName } from '@/types'
 
-export type InstrumentId = 'guitar' | 'bass' | 'ukulele' | 'violin' | 'cello' | 'mandolin' | 'chromatic'
+export type InstrumentId = 'guitar' | 'bass' | 'ukulele' | 'violin' | 'cello' | 'mandolin' | 'sitar' | 'veena' | 'sarod' | 'tanpura' | 'chromatic'
 
 export interface Tuning {
   id: string
@@ -16,6 +16,10 @@ export const INSTRUMENTS: { id: InstrumentId; label: string }[] = [
   { id: 'violin', label: 'Violin' },
   { id: 'cello', label: 'Cello' },
   { id: 'mandolin', label: 'Mandolin' },
+  { id: 'sitar', label: 'Sitar' },
+  { id: 'veena', label: 'Veena' },
+  { id: 'sarod', label: 'Sarod' },
+  { id: 'tanpura', label: 'Tanpura' },
   { id: 'chromatic', label: 'Chromatic' },
 ]
 
@@ -43,7 +47,22 @@ export const TUNINGS: Record<Exclude<InstrumentId, 'chromatic'>, Tuning[]> = {
   violin: [{ id: 'std', name: 'Standard', notes: ['G3', 'D4', 'A4', 'E5'] }],
   cello: [{ id: 'std', name: 'Standard', notes: ['C2', 'G2', 'D3', 'A3'] }],
   mandolin: [{ id: 'std', name: 'Standard', notes: ['G3', 'D4', 'A4', 'E5'] }],
+  // Indian instruments are written with Sa = C3 (the madhya Sa) and transposed to your Sa in the tuner.
+  sitar: [
+    { id: 'ma', name: 'Main strings, Ma on the baj', notes: ['C2', 'G2', 'C3', 'F3', 'C4'] },
+    { id: 'pa', name: 'Main strings, Pa on the baj', notes: ['C2', 'G2', 'C3', 'G3', 'C4'] },
+  ],
+  veena: [{ id: 'std', name: 'Main strings (Sa Pa Sa Pa)', notes: ['C2', 'G2', 'C3', 'G3'] }],
+  sarod: [{ id: 'std', name: 'Main strings (Ma Sa Pa Sa)', notes: ['F2', 'C3', 'G3', 'C4'] }],
+  tanpura: [
+    { id: 'pa', name: 'Pa Sa Sa Sa', notes: ['G2', 'C3', 'C3', 'C2'] },
+    { id: 'ma', name: 'Ma Sa Sa Sa', notes: ['F2', 'C3', 'C3', 'C2'] },
+    { id: 'ni', name: 'Ni Sa Sa Sa', notes: ['B2', 'C3', 'C3', 'C2'] },
+  ],
 }
+
+/** Instruments whose presets are written relative to Sa (C3) and shift with the chosen Sa. */
+export const INDIAN_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>(['sitar', 'veena', 'sarod', 'tanpura'])
 
 /** Equal-temperament conversions with a custom A4 (Hz). */
 export const hzToMidiA4 = (hz: number, a4: number) => 69 + 12 * Math.log2(hz / a4)

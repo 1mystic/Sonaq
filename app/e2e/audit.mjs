@@ -2,13 +2,13 @@
    Usage:
      cd app && npx vite --port 5194 --strictPort &
      BASE=http://localhost:5194 PW_CHROMIUM_PATH=~/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell node e2e/audit.mjs [section ...]
-   Sections: pitch tuner synth metro songs stretch scoring cover archive voicemap ml lyrics engine
+   Sections: pitch tuner synth metro songs stretch scoring cover archive voicemap ml lyrics engine indian
    The measurement code lives in e2e/audit.browser.mjs (served by vite, runs in the page). Exit 1 on any FAIL. */
 import { chromium } from 'playwright'
 
 const BASE = process.env.BASE ?? 'http://localhost:5194'
 const only = process.argv.slice(2)
-const SECTIONS = ['pitch', 'tuner', 'synth', 'metro', 'songs', 'stretch', 'scoring', 'cover', 'archive', 'voicemap', 'ml', 'lyrics', 'engine']
+const SECTIONS = ['pitch', 'tuner', 'synth', 'metro', 'songs', 'stretch', 'scoring', 'cover', 'archive', 'voicemap', 'ml', 'lyrics', 'engine', 'indian']
 const todo = only.length ? only : SECTIONS
 
 // Fake microphone: getUserMedia returns a MediaStream fed by a controllable synthetic signal.
@@ -94,7 +94,7 @@ for (const sec of todo) {
   console.log(`--- ${sec}`)
   try {
     const exec = () => page.evaluate(async (s) => {
-      const m = await import('/e2e/audit.browser.mjs?' + Date.now())
+      const m = await import((s === 'indian' ? '/e2e/audit.indian.mjs?' : '/e2e/audit.browser.mjs?') + Date.now())
       return await m.run(s)
     }, sec)
     // vite's first dependency optimisation can reload the page once: wait and retry

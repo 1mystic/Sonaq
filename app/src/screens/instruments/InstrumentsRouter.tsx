@@ -12,6 +12,11 @@ const TransposeTool = lazy(() => import('./tools/TransposeTool'))
 const MetronomeTool = lazy(() => import('./tools/MetronomeTool'))
 const RangeTool = lazy(() => import('./tools/RangeTool'))
 const TempoTool = lazy(() => import('./tools/TempoTool'))
+const TablaTool = lazy(() => import('./tools/TablaTool'))
+const HarmoniumTool = lazy(() => import('./tools/HarmoniumTool'))
+const ShrutiBoxTool = lazy(() => import('./tools/ShrutiBoxTool'))
+const SwarmandalTool = lazy(() => import('./tools/SwarmandalTool'))
+const RagaTool = lazy(() => import('./tools/RagaTool'))
 
 export default function InstrumentsRouter() {
   return (
@@ -28,6 +33,11 @@ export default function InstrumentsRouter() {
         <Route path="metronome" element={<MetronomeTool />} />
         <Route path="range" element={<RangeTool />} />
         <Route path="tempo" element={<TempoTool />} />
+        <Route path="tabla" element={<TablaTool />} />
+        <Route path="harmonium" element={<HarmoniumTool />} />
+        <Route path="shruti-box" element={<ShrutiBoxTool />} />
+        <Route path="swarmandal" element={<SwarmandalTool />} />
+        <Route path="raga" element={<RagaTool />} />
         <Route path="*" element={<Navigate to="/instruments" replace />} />
       </Routes>
     </Suspense>

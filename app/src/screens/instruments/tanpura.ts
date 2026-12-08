@@ -1,18 +1,28 @@
 /* Web Audio tanpura: plucked strings with a "jawari" bloom (upper partials swell after the attack),
    plus a plain sustained drone and a single-note reed tone for the pitch pipe. */
 import { getAudioContext, getMasterGain } from '@/audio'
+import { swaraRatio, type Intonation } from '@/audio/indian/theory'
 
 export type TanpuraPattern = 'pa' | 'ma' | 'ni'
-export const PATTERNS: { id: TanpuraPattern; label: string; first: number; name: string }[] = [
-  { id: 'pa', label: 'Pa Sa Sa Sa', first: 3 / 4, name: 'Pa' },
-  { id: 'ma', label: 'Ma Sa Sa Sa', first: 2 / 3, name: 'Ma' },
-  { id: 'ni', label: 'Ni Sa Sa Sa', first: 15 / 16, name: 'Ni' },
+/** `first` is the just ratio of the first string to the madhya Sa. Pa (lower octave) is 3/4, which is exactly 3:2 against the
+    lowest Sa string (1/2): the perfect fifth the tanpura is built on. Ma (lower) is 2/3 and Ni (lower) is 15/16. */
+export const PATTERNS: { id: TanpuraPattern; label: string; first: number; name: string; semi: number }[] = [
+  { id: 'pa', label: 'Pa Sa Sa Sa', first: 3 / 4, name: 'Pa', semi: 7 },
+  { id: 'ma', label: 'Ma Sa Sa Sa', first: 2 / 3, name: 'Ma', semi: 5 },
+  { id: 'ni', label: 'Ni Sa Sa Sa', first: 15 / 16, name: 'Ni', semi: 11 },
 ]
 
-export const saHz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12)
+export const saHz = (midi: number, a4 = 440) => a4 * Math.pow(2, (midi - 69) / 12)
 
-function pluck(freq: number, when: number, gain: number, out: AudioNode) {
-  const ctx = getAudioContext()
+/** Ratios of the four strings to the madhya Sa: [first, Sa, Sa, low Sa]. Just by default; equal uses the 12-tone ratio. */
+export function tanpuraRatios(pattern: TanpuraPattern, intonation: Intonation = 'just'): number[] {
+  const p = PATTERNS.find((x) => x.id === pattern)!
+  const first = intonation === 'just' ? p.first : swaraRatio(p.semi, 'equal') / 2
+  return [first, 1, 1, 0.5]
+}
+
+/** Pluck one tanpura string. `ctx` defaults to the live context, so the audit can render it offline. */
+export function pluck(freq: number, when: number, gain: number, out: AudioNode, ctx: BaseAudioContext = getAudioContext()) {
   const lp = ctx.createBiquadFilter()
   lp.type = 'lowpass'
   lp.frequency.value = Math.min(6000, freq * 14)
@@ -37,7 +47,7 @@ function pluck(freq: number, when: number, gain: number, out: AudioNode) {
     o.stop(when + dur)
     nodes.push(o, g)
   }
-  setTimeout(() => nodes.forEach((n) => n.disconnect()), (when - ctx.currentTime + dur + 0.3) * 1000)
+  if (ctx instanceof AudioContext) setTimeout(() => nodes.forEach((n) => n.disconnect()), (when - ctx.currentTime + dur + 0.3) * 1000)
 }
 
 export interface TanpuraState {
@@ -45,6 +55,8 @@ export interface TanpuraState {
   pattern: TanpuraPattern
   tempo: number // plucks per minute
   volume: number // 0..1
+  a4?: number // reference pitch, default 440
+  intonation?: Intonation // default just
   mode: 'tanpura' | 'sustain'
 }
 
@@ -64,12 +76,13 @@ export function createTanpura(initial: TanpuraState): Tanpura {
   let idx = 0
   let sustain: { stop: () => void; setVolume: (v: number) => void } | null = null
 
-  const ratios = () => [PATTERNS.find((p) => p.id === s.pattern)!.first, 1, 1, 0.5]
+  const ratios = () => tanpuraRatios(s.pattern, s.intonation ?? 'just')
+  const hz = () => saHz(s.sa, s.a4 ?? 440)
   const tick = () => {
     const ctx = getAudioContext()
     while (next < ctx.currentTime + 0.25) {
       const r = ratios()[idx % 4]
-      pluck(saHz(s.sa) * r, next, 0.22, bus!)
+      pluck(hz() * r, next, 0.22, bus!)
       // classic tanpura rhythm: three evenly spaced plucks, then a longer rest before the cycle repeats
       next += (60 / s.tempo) * (idx % 4 === 3 ? 1.6 : 1)
       idx++
@@ -82,13 +95,13 @@ export function createTanpura(initial: TanpuraState): Tanpura {
     out.gain.linearRampToValueAtTime(s.volume * 0.5, ctx.currentTime + 0.8)
     out.connect(getMasterGain())
     const oscs: OscillatorNode[] = []
-    const first = PATTERNS.find((p) => p.id === s.pattern)!.first
+    const first = ratios()[0]
     const parts: [number, number][] = [[first, 0.5], [1, 0.8], [0.5, 0.9], [2, 0.12]]
     for (const [r, g] of parts) {
       for (const type of ['sine', 'triangle'] as OscillatorType[]) {
         const o = ctx.createOscillator()
         o.type = type
-        o.frequency.value = saHz(s.sa) * r
+        o.frequency.value = hz() * r
         const og = ctx.createGain()
         og.gain.value = g * (type === 'sine' ? 0.7 : 0.25)
         o.connect(og).connect(out)
@@ -141,7 +154,7 @@ export function createTanpura(initial: TanpuraState): Tanpura {
       s = { ...s, ...p }
       if (!running) return
       if (p.mode && p.mode !== prev.mode) { end(); begin(); return }
-      if (s.mode === 'sustain' && (p.sa != null || p.pattern)) { end(); begin(); return }
+      if (s.mode === 'sustain' && (p.sa != null || p.pattern || p.a4 != null || p.intonation)) { end(); begin(); return }
       if (p.volume != null) {
         if (bus) bus.gain.setTargetAtTime(s.volume, getAudioContext().currentTime, 0.05)
         sustain?.setVolume(s.volume)

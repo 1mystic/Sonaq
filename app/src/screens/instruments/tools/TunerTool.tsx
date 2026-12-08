@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Lock, LockOpen, Mic, Square } from 'lucide-react'
 import { Chip, ConsoleButton, ConsolePanel, Knob, LCD, Led, SegmentedControl } from '@/ui'
-import { labelFor, midiToNote, noteToMidi, playNote, resumeAudio, usePitch } from '@/audio'
+import { getAudioContext, getMasterGain, labelFor, midiToNote, noteToMidi, playNote, resumeAudio, usePitch } from '@/audio'
+import { harmoniumNote } from '@/audio/indian/synth'
+import { SA_CHOICES, SWARASTHANAS, nameFromFreq, swaraHz, swaraName } from '@/audio/indian/theory'
 import { useSettings } from '@/store'
-import { INSTRUMENTS, TUNINGS, a4Offset, buzz, hzToMidiA4, type InstrumentId } from '../tunings'
+import { INDIAN_INSTRUMENTS, INSTRUMENTS, TUNINGS, a4Offset, buzz, hzToMidiA4, type InstrumentId } from '../tunings'
+import { useIndianStore, useSa } from '../indianStore'
+import { SaControls, SaPicker, SwaraLabel, SwaraLegend } from '../indianUi'
 import { useTunerStore } from '../tunerStore'
 import { Label, Split, ToolShell } from '../shared'
 import { cn } from '@/ui'
@@ -29,6 +33,10 @@ export default function TunerTool() {
   const haptics = useSettings((s) => s.haptics)
   const a4 = useTunerStore((s) => s.a4)
   const setA4 = useTunerStore((s) => s.setA4)
+  const sa = useSa()
+  const setSaPc = useIndianStore((s) => s.setSaPc)
+  const [view, setView] = useState<'western' | 'sargam'>('western')
+  const sargam = view === 'sargam'
   const [inst, setInst] = useState<InstrumentId>('guitar')
   const [tuningId, setTuningId] = useState('std')
   const [lock, setLock] = useState(false)
@@ -42,26 +50,32 @@ export default function TunerTool() {
 
   const tunings = inst === 'chromatic' ? [] : TUNINGS[inst]
   const tuning = tunings.find((t) => t.id === tuningId) ?? tunings[0]
-  const strings = useMemo(() => (tuning ? tuning.notes.map((n) => ({ note: n, midi: noteToMidi(n) })) : []), [tuning])
+  const indian = INDIAN_INSTRUMENTS.has(inst)
+  // Indian presets are written with Sa = C3; shift them to the chosen Sa
+  const saShift = indian ? (sa.saPc > 6 ? sa.saPc - 12 : sa.saPc) : 0
+  const strings = useMemo(() => (tuning ? tuning.notes.map((n) => ({ note: n, midi: noteToMidi(n) + saShift, rel: noteToMidi(n) - 48 })) : []), [tuning, saShift])
 
   const chooseInst = (i: InstrumentId) => { setInst(i); setTuningId('std'); setLocked(0) }
 
   // Analysis of the current frame against A4 calibration.
   const voiced = !!frame && frame.hz != null && frame.clarity > 0
   const fm = voiced ? hzToMidiA4(frame!.hz!, a4) : null
+  // Sargam view: name the pitch from Sa, in just or equal intonation, instead of the nearest piano note
+  const sInfo = sargam && voiced ? nameFromFreq(frame!.hz!, sa.saHz, sa.intonation) : null
+  const has = sargam ? !!sInfo : fm != null
   const nearestIdx = useMemo(() => {
     if (fm == null || !strings.length) return -1
     let b = 0
     strings.forEach((s, i) => { if (Math.abs(s.midi - fm) < Math.abs(strings[b].midi - fm)) b = i })
     return b
   }, [fm, strings])
-  const targetIdx = strings.length ? (lock ? Math.min(locked, strings.length - 1) : nearestIdx) : -1
+  const targetIdx = !sargam && strings.length ? (lock ? Math.min(locked, strings.length - 1) : nearestIdx) : -1
   const targetMidi = fm == null ? null : targetIdx >= 0 ? strings[targetIdx].midi : Math.round(fm)
-  const rawCents = fm != null && targetMidi != null ? (fm - targetMidi) * 100 : 0
+  const rawCents = sargam ? (sInfo?.cents ?? 0) : fm != null && targetMidi != null ? (fm - targetMidi) * 100 : 0
   const cents = Math.max(-50, Math.min(50, rawCents))
   const far = Math.abs(rawCents) > 50
-  const status = fm == null ? 'Listening' : Math.abs(rawCents) <= 5 ? 'In tune' : Math.abs(rawCents) <= 15 ? 'Close' : rawCents < 0 ? 'Flat' : 'Sharp'
-  targetDeg.current = fm == null ? 0 : c2d(cents)
+  const status = !has ? 'Listening' : Math.abs(rawCents) <= 5 ? 'In tune' : Math.abs(rawCents) <= 15 ? 'Close' : rawCents < 0 ? 'Flat' : 'Sharp'
+  targetDeg.current = !has ? 0 : c2d(cents)
 
   useEffect(() => {
     let raf = 0
@@ -76,7 +90,7 @@ export default function TunerTool() {
   }, [])
 
   // "In tune" LED: within ±5 cents, held for 0.5 s.
-  const near = fm != null && Math.abs(rawCents) <= 5
+  const near = has && Math.abs(rawCents) <= 5
   useEffect(() => {
     if (!near) { inSince.current = null; if (held) setHeld(false); return }
     const t = frame?.t ?? performance.now()
@@ -97,8 +111,14 @@ export default function TunerTool() {
 
   const shownMidi = fm == null ? null : targetMidi
   const noteName = shownMidi != null ? midiToNote(shownMidi) : null
-  const display = noteName ? labelFor(noteName, 'C4', labels) : '--'
+  const display = sargam ? (sInfo ? swaraName(sInfo.semi) : '--') : noteName ? labelFor(noteName, 'C4', labels) : '--'
   const octave = noteName?.match(/-?\d+$/)?.[0] ?? '-'
+  const hearSwara = async (semi: number) => {
+    await resumeAudio()
+    const ctx = getAudioContext()
+    const h = harmoniumNote(ctx, getMasterGain(), swaraHz(sa.saHz, semi, sa.intonation), ctx.currentTime, { gain: 0.22 })
+    h.stop(ctx.currentTime + 1.4)
+  }
 
   return (
     <ToolShell title="Tuner" lead="Chromatic and instrument tuning. Tap a string to hear its reference note.">
@@ -106,12 +126,12 @@ export default function TunerTool() {
         left={
           <ConsolePanel>
             <LCD
-              caption={inst === 'chromatic' ? 'Chromatic' : `${INSTRUMENTS.find((i) => i.id === inst)!.label}${lock ? ' · locked' : ''}`}
+              caption={sargam ? `Sargam · Sa ${SA_CHOICES[sa.saPc]} · ${sa.intonation}` : inst === 'chromatic' ? 'Chromatic' : `${INSTRUMENTS.find((i) => i.id === inst)!.label}${lock ? ' · locked' : ''}`}
               value={display}
-              subs={[`Oct ${octave}`, <span key="hz" className="tabular-nums">{voiced ? `${frame!.hz!.toFixed(1)} Hz` : '--- Hz'}</span>, `A4 ${a4}`]}
+              subs={[sargam ? (sInfo ? (sInfo.octave < 0 ? 'Mandra' : sInfo.octave > 0 ? 'Tar' : 'Madhya') : '-') : `Oct ${octave}`, <span key="hz" className="tabular-nums">{voiced ? `${frame!.hz!.toFixed(1)} Hz` : '--- Hz'}</span>, `A4 ${a4}`]}
             />
             <div className="mt-5 rounded-lg bg-black/30 p-3 shadow-inset">
-              <svg viewBox="0 0 240 140" className="w-full" role="img" aria-label={fm != null ? `${Math.round(rawCents)} cents, ${status}` : 'No pitch detected'}>
+              <svg viewBox="0 0 240 140" className="w-full" role="img" aria-label={has ? `${Math.round(rawCents)} cents, ${status}` : 'No pitch detected'}>
                 {ZONES.map(([a, b, col], i) => <path key={i} d={arc(c2d(a), c2d(b))} stroke={col} strokeWidth={10} fill="none" opacity={0.85} />)}
                 {[-50, -25, 0, 25, 50].map((c) => {
                   const [x1, y1] = pt(c2d(c), R - 14)
@@ -126,7 +146,7 @@ export default function TunerTool() {
                 <circle cx={CX} cy={CY} r={7} fill="var(--color-ink-700)" stroke="var(--color-led-amber)" strokeWidth={2} />
               </svg>
               <div className="mt-1 flex items-center justify-between px-2">
-                <span className="font-mono text-meta tabular-nums text-fg-2">{fm != null ? `${rawCents > 0 ? '+' : ''}${Math.round(rawCents)} ct${far ? ' (off string)' : ''}` : '-- ct'}</span>
+                <span className="font-mono text-meta tabular-nums text-fg-2">{has ? `${rawCents > 0 ? '+' : ''}${Math.round(rawCents)} ct${far && !sargam ? ' (off string)' : ''}` : '-- ct'}</span>
                 <span className="flex items-center gap-2 text-micro uppercase text-fg-2">
                   <Led on={held} label="In tune" />
                   {held ? 'In tune' : status}
@@ -146,6 +166,40 @@ export default function TunerTool() {
         right={
           <div className="space-y-6">
             <div>
+              <Label>Note names</Label>
+              <SegmentedControl<'western' | 'sargam'>
+                aria-label="Note names"
+                value={view}
+                onChange={setView}
+                options={[{ value: 'western', label: 'Western notes' }, { value: 'sargam', label: 'Sargam' }]}
+              />
+            </div>
+            {sargam && (
+              <>
+                <SaControls />
+                <div>
+                  <Label>Hear each swara from Sa</Label>
+                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-6" role="group" aria-label="Swaras">
+                    {SWARASTHANAS.map((w) => (
+                      <button
+                        key={w.semi}
+                        type="button"
+                        onClick={() => void hearSwara(w.semi)}
+                        aria-label={`Play ${w.name}`}
+                        className={cn('interactive flex h-14 flex-col items-center justify-center rounded-lg border text-center', sInfo?.semi === w.semi ? 'border-line-strong bg-accent text-on-accent shadow-glow' : 'surface-2 border-line text-fg')}
+                      >
+                        <SwaraLabel semi={w.semi} plain className="text-body" />
+                        <span className={cn('mt-1 font-mono text-micro', sInfo?.semi === w.semi ? 'opacity-70' : 'text-fg-2')}>{(sa.saHz * (sa.intonation === 'just' ? w.just : Math.pow(2, w.semi / 12))).toFixed(0)} Hz</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 max-w-[56ch] text-meta text-fg-2">The needle shows how far you are from the nearest swara in {sa.intonation === 'just' ? 'just intonation (pure ratios to Sa)' : 'equal temperament'}. Sing Sa first, set it here, then check each note.</p>
+                </div>
+                <SwaraLegend />
+              </>
+            )}
+            {!sargam && (<>
+            <div>
               <Label>Instrument</Label>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Instrument">
                 {INSTRUMENTS.map((i) => <Chip key={i.id} selected={inst === i.id} onClick={() => chooseInst(i.id)}>{i.label}</Chip>)}
@@ -159,6 +213,7 @@ export default function TunerTool() {
                 </div>
               </div>
             )}
+            {indian && <SaPicker saPc={sa.saPc} onChange={setSaPc} label="Your Sa (strings shift to match)" />}
             {tuning && (
               <div>
                 <div className="mb-2 flex items-center justify-between">
@@ -174,14 +229,15 @@ export default function TunerTool() {
                 <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${strings.length}, minmax(0, 1fr))` }}>
                   {strings.map((s, i) => {
                     const active = i === targetIdx
-                    const label = labelFor(s.note, 'C4', labels)
+                    const nn = midiToNote(s.midi)
+                    const label = indian ? <SwaraLabel semi={s.rel} plain /> : labelFor(nn, 'C4', labels)
                     return (
                       <button
                         key={`${s.note}-${i}`}
                         type="button"
                         onClick={() => void tapString(i)}
                         aria-pressed={active}
-                        aria-label={`String ${i + 1}, ${s.note}. Tap to play`}
+                        aria-label={`String ${i + 1}, ${nn}. Tap to play`}
                         className={cn(
                           'interactive flex h-16 flex-col items-center justify-center rounded-lg border text-center',
                           active ? 'border-line-strong bg-accent text-on-accent shadow-glow' : 'surface-2 border-line text-fg',
@@ -189,7 +245,7 @@ export default function TunerTool() {
                         )}
                       >
                         <span className="font-mono text-body font-bold">{label}</span>
-                        <span className={cn('font-mono text-micro', active ? 'opacity-70' : 'text-fg-2')}>{s.note.replace(/^[A-G][#b]?/, '')}</span>
+                        <span className={cn('font-mono text-micro', active ? 'opacity-70' : 'text-fg-2')}>{indian ? nn : nn.replace(/^[A-G][#b]?/, '')}</span>
                       </button>
                     )
                   })}
@@ -200,6 +256,7 @@ export default function TunerTool() {
               </div>
             )}
             {inst === 'chromatic' && <p className="text-meta text-fg-2">Chromatic mode shows the nearest semitone for any note you play or sing.</p>}
+            </>)}
           </div>
         }
       />

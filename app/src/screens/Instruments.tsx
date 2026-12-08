@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, AudioLines, Guitar, Hand, Piano, Waves, Wind, ArrowUpDown, Gauge, Ruler, Timer } from 'lucide-react'
+import { ArrowRight, AudioLines, Guitar, Hand, Piano, Waves, Wind, ArrowUpDown, Gauge, Ruler, Timer, Drum, KeyboardMusic, Compass, Music2, Flower2 } from 'lucide-react'
 import { Card, ConsolePanel, Led, ResponsiveGrid, Reveal, Screen, Stagger, TopBar } from '@/ui'
 import type { ReactNode } from 'react'
 
@@ -16,6 +16,14 @@ const VOICE_TOOLS: typeof TOOLS = [
   { to: 'tempo', icon: <Hand />, title: 'Tap tempo', desc: 'Tap a beat, send it to the metronome, or train your speed.' },
   { to: 'metronome', icon: <Timer />, title: 'Metronome', desc: 'Steady click with time signatures, subdivisions and tap tempo.' },
   { to: 'range', icon: <Ruler />, title: 'Range finder', desc: 'Find your lowest and highest notes and estimate your voice type.' },
+]
+
+const INDIAN_TOOLS: typeof TOOLS = [
+  { to: 'raga', icon: <Compass />, title: 'Raga explorer', desc: 'Twenty ragas by time of day and thaat. Hear them, then sing along.' },
+  { to: 'tabla', icon: <Drum />, title: 'Tabla', desc: 'Teentaal, Ektaal, Jhaptaal and more, tuned to your Sa, with a live tala wheel.' },
+  { to: 'harmonium', icon: <KeyboardMusic />, title: 'Harmonium', desc: 'A reed keyboard labelled in sargam from your Sa, with drone stops.' },
+  { to: 'shruti-box', icon: <Flower2 />, title: 'Shruti box', desc: 'A steady reed drone: Sa Pa, Sa Ma, Sa Ni or Sa alone.' },
+  { to: 'swarmandal', icon: <Music2 />, title: 'Swarmandal', desc: 'Strings tuned to a raga. Tap or swipe across them to ring.' },
 ]
 
 export default function Instruments() {
@@ -46,7 +54,7 @@ export default function Instruments() {
         </ConsolePanel>
       </Reveal>
 
-      {[{ id: 'instrument', title: 'Instrument tools', icon: <AudioLines className="size-5 text-fg-2" aria-hidden />, list: TOOLS }, { id: 'voice', title: 'Voice and rhythm', icon: <Gauge className="size-5 text-fg-2" aria-hidden />, list: VOICE_TOOLS }].map((g) => (
+      {[{ id: 'instrument', title: 'Instrument tools', icon: <AudioLines className="size-5 text-fg-2" aria-hidden />, list: TOOLS }, { id: 'indian', title: 'Classical Indian', icon: <Drum className="size-5 text-fg-2" aria-hidden />, list: INDIAN_TOOLS }, { id: 'voice', title: 'Voice and rhythm', icon: <Gauge className="size-5 text-fg-2" aria-hidden />, list: VOICE_TOOLS }].map((g) => (
         <section key={g.id}>
           <Reveal className="mt-8"><h2 className="mb-4 flex items-center gap-2 text-section font-semibold">{g.icon} {g.title}</h2></Reveal>
           <Stagger>
