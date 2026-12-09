@@ -21,5 +21,3 @@ serviceAccount*.json
 .firebase/
 RomanjiClip-main.zip
 
-# Demo videos are hosted outside the repo (Google Drive)
-snapshots/video/
