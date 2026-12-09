@@ -40,6 +40,12 @@ An adaptive vocal coach covering singing, speaking and career voice work. It is 
 - **Demo kit**: `docs/demo/`.
 - Open items: piano and drone ignore the A4 reference setting (tuner and pitch pipe honour it); real-device tests of share target, YouTube playlists and APK mic; train VoxSense on Kaggle.
 
+## 1d. Added 2026-12-09
+- **Classical Indian instruments** (Instruments hub, "Classical Indian"): Tabla tala player (`tabla`), Harmonium, Shruti box, Swarmandal, Raga explorer with sing along (`raga`, 20 ragas), Sargam mode in the Tuner, Indian string presets. Code in `app/src/audio/indian/` (theory, ragas, talas, synth, scheduler) and `app/src/screens/instruments/tools/*Tool.tsx`; shared Sa and intonation in `indianStore.ts`. Audit section `indian` (71 checks) in `app/e2e/audit.indian.mjs`; full `npm run test:audit` is 334/334. Worth a musician's review: Carnatic vadi/samvadi shown as amsa notes, Ektaal markers and some vadi/samvadi choices, sitar/sarod/veena presets are common settings only.
+- **Demo assets**: `snapshots/` holds 22 stills and a README; the demo video and teaser are NOT in the repo (`snapshots/video/` is gitignored, the user hosts them on Google Drive). Re-record with `node app/e2e/demo-video.mjs` (supports `--scenes`, `--assemble`, `--stills`; needs the dev server on a spare port, never 5173; keep it light: one browser at a time). `docs/demo/` has the feature catalogue, demo script, workflows and pitch copy.
+- **Profile normalisation**: saved profiles are completed from defaults on load and on cloud restore (`normalizeProfile` in `store/user.ts`); this fixed the daily session stuck on "Planning...".
+- Release v1.4.0 (dev-signed, no Firebase) is the only release. Still pending from the user: GitHub secrets (section 6), VoxSense Kaggle training, and the Google Cloud steps before the local branch `feat/yt-playlist-sync` can be merged.
+
 ## 2. Stack and layout
 
 Vite 8, React 19, TS, Tailwind v4 (`@theme` tokens in `app/src/index.css`), react-router 7 **HashRouter**, zustand persist (keys `sonaq-*`), pitchy, motion, Capacitor 8 (Android), Firebase (Auth + Firestore, lazy-loaded), and IndexedDB for on-device audio.
