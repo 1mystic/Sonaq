@@ -100,20 +100,20 @@ export default function SwarmandalTool() {
               onPointerMove={onMove}
               onPointerUp={onUp}
               onPointerCancel={onUp}
-              className="relative flex h-64 touch-none select-none rounded-xl bg-[var(--color-ink-800)] px-1 sm:h-80 lg:h-96"
+              className="relative flex h-64 touch-none select-none rounded-xl bg-[linear-gradient(180deg,#2c2e3a,#1c1e26)] px-1 shadow-[inset_0_2px_14px_rgba(0,0,0,0.45)] sm:h-80 lg:h-96"
             >
               {strings.map((s, i) => (
                 <div key={s} className="relative flex-1" data-string={swaraName(s, true)}>
                   <motion.span
                     key={vib[i]?.n ?? 0}
                     aria-hidden
-                    className="absolute bottom-8 top-3 left-1/2 w-[2px] -translate-x-1/2 rounded-full bg-[var(--color-flare)]"
+                    className="absolute bottom-8 top-3 left-1/2 w-[2px] -translate-x-1/2 rounded-full bg-[var(--color-flare)] shadow-[0_0_6px_rgba(232,176,140,0.45)]"
                     style={{ opacity: s % 12 === 0 ? 1 : 0.7 }}
                     initial={vib[i] ? { x: 3 * vib[i].amp } : false}
                     animate={{ x: [3 * (vib[i]?.amp ?? 0), -2.5 * (vib[i]?.amp ?? 0), 1.8 * (vib[i]?.amp ?? 0), -1 * (vib[i]?.amp ?? 0), 0] }}
                     transition={{ duration: 0.9 * (0.4 + (vib[i]?.amp ?? 0)), ease: 'easeOut' }}
                   />
-                  <span className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center text-[9px] text-white/80 sm:text-micro">
+                  <span className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center text-[9px] text-white/85 sm:text-micro">
                     <SwaraLabel semi={s} plain />
                   </span>
                 </div>

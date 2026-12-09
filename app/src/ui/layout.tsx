@@ -93,15 +93,16 @@ export function BackButton({ to, onClick, className }: { to?: string; onClick?: 
 export interface TopBarProps { title: string; /** Show the back arrow (default true). */ back?: boolean; onBack?: () => void; backTo?: string; action?: ReactNode; /** Optional pills/meta rendered under the title, aligned to the title column. */ meta?: ReactNode; /** Optional description under the title, aligned to the title column (not under the back button). */ subtitle?: ReactNode; className?: string }
 export function TopBar({ title, back = true, onBack, backTo, action, meta, subtitle, className }: TopBarProps) {
   if (meta || subtitle) {
+    // Grid so the description and pills can run under the action button too: on phones a subtitle
+    // squeezed into the title column (beside the action) wrapped into a tall, narrow strip.
+    const c1 = back ? 'col-start-2' : 'col-start-1'
     return (
-      <header className={cn('flex items-start gap-3 py-2', className)}>
-        {back && <BackButton to={backTo} onClick={onBack} />}
-        <div className="min-w-0 flex-1 pt-0.5">
-          <h1 className="line-clamp-2 text-section font-semibold leading-snug lg:text-title">{title}</h1>
-          {subtitle && <div className="mt-1 max-w-[72ch] text-meta text-fg-2 lg:text-body">{subtitle}</div>}
-          {meta && <div className="mt-2 flex flex-wrap items-center gap-2">{meta}</div>}
-        </div>
-        {action && <div className="flex shrink-0 justify-end">{action}</div>}
+      <header className={cn('grid items-start gap-x-3 py-2', back ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]', className)}>
+        {back && <div className="col-start-1 row-start-1"><BackButton to={backTo} onClick={onBack} /></div>}
+        <h1 className={cn('row-start-1 min-w-0 pt-0.5 line-clamp-2 text-section font-semibold leading-snug lg:text-title', c1)}>{title}</h1>
+        {action && <div className="col-end-[-1] row-start-1 flex shrink-0 justify-end">{action}</div>}
+        {subtitle && <div className={cn('row-start-2 mt-1 max-w-[72ch] text-meta text-fg-2 lg:text-body', c1, 'col-end-[-1]')}>{subtitle}</div>}
+        {meta && <div className={cn('mt-2 flex flex-wrap items-center gap-2', c1, 'col-end-[-1]', subtitle ? 'row-start-3' : 'row-start-2')}>{meta}</div>}
       </header>
     )
   }

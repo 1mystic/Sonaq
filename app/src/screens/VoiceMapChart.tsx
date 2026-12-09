@@ -46,8 +46,8 @@ function readTheme(): Theme {
   return {
     fg, fg2: v('--color-fg-2'), fg3: v('--color-fg-3'), line: v('--color-line'), lineStrong: v('--color-line-strong'),
     apricot, light,
-    mid: light ? mix(apricot, [120, 70, 40], 0.35) : flare,
-    hot: light ? [96, 52, 26] : ember,
+    mid: light ? mix(apricot, [214, 128, 88], 0.6) : flare,
+    hot: light ? [176, 82, 48] : ember,
   }
 }
 

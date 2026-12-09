@@ -439,7 +439,7 @@ function Studio({ song, update, player, mono }: StudioProps) {
         backTo={`/songs/${song.id}`}
         action={
           <div className="flex items-center gap-2">
-            <Button size="sm" icon={<Plus />} onClick={openAdd}>{rows.length ? 'Edit lyrics' : 'Add lyrics'}</Button>
+            <Button size="sm" icon={<Plus />} onClick={openAdd} aria-label={rows.length ? 'Edit lyrics' : 'Add lyrics'}><span className="max-sm:sr-only">{rows.length ? 'Edit lyrics' : 'Add lyrics'}</span></Button>
             <Button size="sm" variant="surface" icon={<Save />} onClick={save} disabled={!dirty} aria-label="Save lyrics" className={cn(dirty && 'bg-accent text-on-accent', !dirty && 'text-fg-3')}>
               <span className="max-sm:sr-only">Save</span>
             </Button>
